@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/shortcut_add"
+        android:shortcutId="add"
+        android:shortcutLongLabel="@string/add_task"
+        android:shortcutShortLabel="@string/add_task">
+        <intent
+            android:action="io.github.tanay7.tasks.QUICK_ADD"
+            android:targetClass="io.github.tanay7.tasks.ui.MainActivity"
+            android:targetPackage="io.github.tanay7.tasks" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/shortcut_board"
+        android:shortcutId="board"
+        android:shortcutLongLabel="@string/tab_board"
+        android:shortcutShortLabel="@string/tab_board">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="io.github.tanay7.tasks.ui.MainActivity"
+            android:targetPackage="io.github.tanay7.tasks">
+            <extra android:name="tab" android:value="2" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/shortcut_stats"
+        android:shortcutId="stats"
+        android:shortcutLongLabel="@string/tab_stats"
+        android:shortcutShortLabel="@string/tab_stats">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="io.github.tanay7.tasks.ui.MainActivity"
+            android:targetPackage="io.github.tanay7.tasks">
+            <extra android:name="tab" android:value="4" />
+        </intent>
+    </shortcut>
+</shortcuts>

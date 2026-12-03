@@ -1,0 +1,151 @@
+package io.github.tanay7.tasks.ui;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Context;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.ImageButton;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
+
+import io.github.tanay7.tasks.R;
+import io.github.tanay7.tasks.data.Prefs;
+import io.github.tanay7.tasks.data.Repo;
+
+/** Base for every screen: background theme + accent, font and text size, edge-to-edge insets, back handling. */
+abstract class BaseActivity extends Activity {
+
+    protected Repo repo;
+    protected Prefs prefs;
+    private String appearance;
+
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(Appearance.wrap(base));
+    }
+
+    @Override
+    protected void onCreate(Bundle state) {
+        prefs = new Prefs(this);
+        setTheme(Appearance.themeStyle(this, prefs.theme()));
+        getTheme().applyStyle(Appearance.accentStyle(prefs.accent()), true);
+        Appearance.capture(this, prefs.theme());
+        Typo.load(this, prefs.font());
+        getLayoutInflater().setFactory2(Typo.factory());
+        super.onCreate(state);
+        Ui.edgeToEdge(this);
+        repo = Repo.get(this);
+        appearance = prefs.signature();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (!prefs.signature().equals(appearance)) recreate();
+    }
+
+    /** Shows a dialog in the app font. */
+    static AlertDialog show(AlertDialog.Builder builder) {
+        AlertDialog d = builder.show();
+        if (d.getWindow() != null) {
+            final View decor = d.getWindow().getDecorView();
+            Typo.apply(decor);
+            decor.post(() -> Typo.apply(decor));
+        }
+        return d;
+    }
+
+    // ---------------------------------------------------------------- back (predictive back on Android 16+)
+
+    private OnBackInvokedCallback backCallback;
+
+    /** While {@code on}, Back runs {@code action} instead of leaving the screen. */
+    protected void interceptBack(boolean on, Runnable action) {
+        OnBackInvokedDispatcher d = getOnBackInvokedDispatcher();
+        if (backCallback != null) {
+            d.unregisterOnBackInvokedCallback(backCallback);
+            backCallback = null;
+        }
+        if (on) {
+            backCallback = action::run;
+            d.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, backCallback);
+        }
+    }
+
+    // ---------------------------------------------------------------- standard screen
+
+    protected LinearLayout appbar;
+    protected TextView titleView;
+    protected LinearLayout actions;
+    protected LinearLayout content;
+    protected ScrollView scroll;
+    protected FrameLayout frame;
+
+    /**
+     * App bar (back, title, actions) over a scrolling column kept to a readable width on big
+     * screens. Returns the column to fill.
+     */
+    protected LinearLayout screen(CharSequence title) {
+        LinearLayout root = Kit.column(this);
+        root.setBackgroundColor(getColor(R.color.bg));
+        appbar = Kit.row(this);
+        appbar.setBackgroundColor(getColor(R.color.bg));
+        appbar.setPadding(Ui.dp(this, 4), 0, Ui.dp(this, 4), 0);
+        appbar.setMinimumHeight(Ui.dp(this, 60));
+        ImageButton back = Kit.iconButton(this, R.drawable.ic_back, R.string.back, v -> navigateBack());
+        back.setImageTintList(android.content.res.ColorStateList.valueOf(getColor(R.color.text)));
+        appbar.addView(back);
+        titleView = Kit.single(Kit.bold(this, title, 21, R.color.text));
+        titleView.setAccessibilityHeading(true);
+        LinearLayout.LayoutParams tl = Kit.weight(1);
+        tl.setMarginStart(Ui.dp(this, 8));
+        appbar.addView(titleView, tl);
+        actions = Kit.row(this);
+        appbar.addView(actions);
+        root.addView(appbar, Kit.lp(Kit.MATCH, Kit.WRAP));
+
+        frame = new FrameLayout(this);
+        scroll = new ScrollView(this);
+        scroll.setClipToPadding(false);
+        scroll.setFillViewport(true);
+        content = Kit.column(this);
+        int p = Ui.dp(this, 16);
+        content.setPadding(p, Ui.dp(this, 4), p, Ui.dp(this, 24));
+        Ui.limitWidth(content, 760);
+        scroll.addView(content, new FrameLayout.LayoutParams(Kit.MATCH, Kit.WRAP));
+        frame.addView(scroll, new FrameLayout.LayoutParams(Kit.MATCH, Kit.MATCH));
+        root.addView(frame, new LinearLayout.LayoutParams(Kit.MATCH, 0, 1));
+        setContentView(root);
+        Ui.applyInsets(root, appbar, content);
+        return content;
+    }
+
+    /** What the app bar's back arrow does: the same as the system Back. */
+    protected void navigateBack() {
+        if (backCallback != null) backCallback.onBackInvoked();
+        else finish();
+    }
+
+    protected ImageButton action(int icon, int description, Runnable onClick) {
+        ImageButton b = Kit.iconButton(this, icon, description, v -> onClick.run());
+        b.setImageTintList(android.content.res.ColorStateList.valueOf(getColor(R.color.text)));
+        actions.addView(b);
+        return b;
+    }
+
+    /** A short message at the bottom with an optional action (Undo). */
+    protected void snack(CharSequence text, CharSequence actionText, Runnable action) {
+        Snack.show(frame, text, actionText, action);
+    }
+
+    static FrameLayout.LayoutParams bottom(FrameLayout.LayoutParams lp) {
+        lp.gravity = Gravity.BOTTOM;
+        return lp;
+    }
+}

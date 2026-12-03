@@ -1,0 +1,92 @@
+package io.github.tanay7.tasks.data;
+
+import android.content.ContentValues;
+import android.content.Context;
+import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteOpenHelper;
+
+import io.github.tanay7.tasks.R;
+
+/** The SQLite database (on the phone only: the app never goes online). */
+final class Db extends SQLiteOpenHelper {
+
+    static final String NAME = "tasks.db";
+    static final int VERSION = 1;
+
+    private final Context context;
+
+    Db(Context c, String name) {
+        super(c, name, null, VERSION);
+        context = c;
+        setWriteAheadLoggingEnabled(true);
+    }
+
+    @Override
+    public void onCreate(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE statuses(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,"
+                + " color INTEGER NOT NULL, kind INTEGER NOT NULL, position INTEGER NOT NULL DEFAULT 0)");
+        db.execSQL("CREATE TABLE projects(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,"
+                + " color INTEGER NOT NULL, emoji TEXT NOT NULL DEFAULT '', archived INTEGER NOT NULL DEFAULT 0,"
+                + " position INTEGER NOT NULL DEFAULT 0)");
+        db.execSQL("CREATE TABLE tags(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL COLLATE NOCASE,"
+                + " color INTEGER NOT NULL)");
+        db.execSQL("CREATE TABLE tasks(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL,"
+                + " notes TEXT NOT NULL DEFAULT '', status_id INTEGER NOT NULL, priority INTEGER NOT NULL DEFAULT 0,"
+                + " project_id INTEGER NOT NULL DEFAULT 0, due INTEGER NOT NULL DEFAULT -1,"
+                + " due_time INTEGER NOT NULL DEFAULT -1, start INTEGER NOT NULL DEFAULT -1,"
+                + " remind_at INTEGER NOT NULL DEFAULT 0, remind_offset INTEGER NOT NULL DEFAULT -1,"
+                + " repeat TEXT NOT NULL DEFAULT '', estimate INTEGER NOT NULL DEFAULT 0,"
+                + " spent INTEGER NOT NULL DEFAULT 0, timer_start INTEGER NOT NULL DEFAULT 0,"
+                + " created INTEGER NOT NULL, updated INTEGER NOT NULL, completed INTEGER NOT NULL DEFAULT 0,"
+                + " deleted INTEGER NOT NULL DEFAULT 0, pinned INTEGER NOT NULL DEFAULT 0,"
+                + " position INTEGER NOT NULL DEFAULT 0)");
+        db.execSQL("CREATE TABLE task_tags(task_id INTEGER NOT NULL, tag_id INTEGER NOT NULL,"
+                + " PRIMARY KEY(task_id, tag_id))");
+        db.execSQL("CREATE TABLE subtasks(id INTEGER PRIMARY KEY AUTOINCREMENT, task_id INTEGER NOT NULL,"
+                + " title TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0, position INTEGER NOT NULL DEFAULT 0)");
+        db.execSQL("CREATE TABLE events(id INTEGER PRIMARY KEY AUTOINCREMENT, task_id INTEGER NOT NULL,"
+                + " at INTEGER NOT NULL, kind INTEGER NOT NULL, value TEXT NOT NULL DEFAULT '')");
+        db.execSQL("CREATE INDEX tasks_deleted ON tasks(deleted)");
+        db.execSQL("CREATE INDEX subtasks_task ON subtasks(task_id)");
+        db.execSQL("CREATE INDEX events_task ON events(task_id)");
+        db.execSQL("CREATE INDEX task_tags_tag ON task_tags(tag_id)");
+        seed(db);
+    }
+
+    /** The statuses and projects a new install starts with (all can be renamed, recoloured or removed). */
+    private void seed(SQLiteDatabase db) {
+        Object[][] statuses = {
+                {R.string.status_todo, 0xFF64748B, Model.KIND_TODO},
+                {R.string.status_in_progress, 0xFF2F6BFF, Model.KIND_ACTIVE},
+                {R.string.status_waiting, 0xFFD97706, Model.KIND_WAITING},
+                {R.string.status_review, 0xFF7C3AED, Model.KIND_ACTIVE},
+                {R.string.status_done, 0xFF12A150, Model.KIND_DONE},
+                {R.string.status_cancelled, 0xFF9CA3AF, Model.KIND_CANCELLED},
+        };
+        for (int i = 0; i < statuses.length; i++) {
+            ContentValues v = new ContentValues();
+            v.put("name", context.getString((Integer) statuses[i][0]));
+            v.put("color", (Integer) statuses[i][1]);
+            v.put("kind", (Integer) statuses[i][2]);
+            v.put("position", i);
+            db.insert("statuses", null, v);
+        }
+        Object[][] projects = {
+                {R.string.project_personal, 0xFF0D9488, "🏠"},
+                {R.string.project_work, 0xFF2F6BFF, "💼"},
+        };
+        for (int i = 0; i < projects.length; i++) {
+            ContentValues v = new ContentValues();
+            v.put("name", context.getString((Integer) projects[i][0]));
+            v.put("color", (Integer) projects[i][1]);
+            v.put("emoji", (String) projects[i][2]);
+            v.put("position", i);
+            db.insert("projects", null, v);
+        }
+    }
+
+    @Override
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        // version 1 is the first; later versions add their steps here
+    }
+}

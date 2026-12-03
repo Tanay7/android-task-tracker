@@ -1,0 +1,85 @@
+package io.github.tanay7.tasks.system;
+
+import android.app.NotificationManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.util.Collections;
+
+import io.github.tanay7.tasks.data.Model;
+import io.github.tanay7.tasks.data.Prefs;
+import io.github.tanay7.tasks.data.Repo;
+
+/** Reminder and digest alarms, the notification buttons, and re-scheduling after a restart or a clock change. */
+public class AlarmReceiver extends BroadcastReceiver {
+
+    static final String EXTRA_ID = "id";
+    static final String ACTION_REMIND = "io.github.tanay7.tasks.REMIND";
+    static final String ACTION_DIGEST = "io.github.tanay7.tasks.DIGEST";
+    static final String ACTION_DONE = "io.github.tanay7.tasks.DONE";
+    static final String ACTION_SNOOZE = "io.github.tanay7.tasks.SNOOZE";
+    static final String ACTION_TOMORROW = "io.github.tanay7.tasks.TOMORROW";
+    static final String ACTION_STOP_TIMER = "io.github.tanay7.tasks.STOP_TIMER";
+
+    @Override
+    public void onReceive(Context c, Intent intent) {
+        String action = intent.getAction();
+        if (action == null) return;
+        Repo repo = Repo.get(c);
+        long id = intent.getLongExtra(EXTRA_ID, 0);
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        switch (action) {
+            case ACTION_REMIND: {
+                Model.Task t = repo.task(id);
+                if (t != null && t.deleted == 0 && !Model.isClosed(repo.kind(t.statusId))) Reminders.notifyTask(c, t);
+                break;
+            }
+            case ACTION_DIGEST:
+                Reminders.notifyDigest(c);
+                Reminders.scheduleDigest(c);
+                break;
+            case ACTION_DONE: {
+                if (nm != null) nm.cancel(Reminders.TAG_TASK, (int) id);
+                Model.Task t = repo.task(id);
+                if (t != null && !Model.isClosed(repo.kind(t.statusId))) repo.toggleDone(id);
+                break;
+            }
+            case ACTION_SNOOZE:
+                if (nm != null) nm.cancel(Reminders.TAG_TASK, (int) id);
+                if (repo.task(id) != null) repo.snooze(id, System.currentTimeMillis() + 60 * 60_000L);
+                break;
+            case ACTION_TOMORROW: {
+                if (nm != null) nm.cancel(Reminders.TAG_TASK, (int) id);
+                Model.Task t = repo.task(id);
+                if (t == null) break;
+                LocalDate tomorrow = LocalDate.now().plusDays(1);
+                if (t.hasDue() && t.due < tomorrow.toEpochDay()) {
+                    // moves the due date; an offset reminder moves with it
+                    repo.setDue(Collections.singletonList(id), tomorrow.toEpochDay());
+                } else {
+                    int m = t.dueTime >= 0 ? t.dueTime : new Prefs(c).reminderTime();
+                    long at = tomorrow.atTime(LocalTime.of(m / 60, m % 60)).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
+                    repo.snooze(id, at);
+                }
+                break;
+            }
+            case ACTION_STOP_TIMER:
+                repo.stopTimer(id);
+                break;
+            case Intent.ACTION_BOOT_COMPLETED:
+            case Intent.ACTION_MY_PACKAGE_REPLACED:
+            case Intent.ACTION_TIMEZONE_CHANGED:
+            case Intent.ACTION_TIME_CHANGED:
+            case "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED":
+                Reminders.scheduleAll(c);
+                TaskWidget.updateAll(c);
+                break;
+            default:
+                break;
+        }
+    }
+}

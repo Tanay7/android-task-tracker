@@ -1,0 +1,255 @@
+package io.github.tanay7.tasks.system;
+
+import android.app.AlarmManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.service.notification.StatusBarNotification;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import io.github.tanay7.tasks.R;
+import io.github.tanay7.tasks.data.Model;
+import io.github.tanay7.tasks.data.Prefs;
+import io.github.tanay7.tasks.data.Repo;
+import io.github.tanay7.tasks.ui.MainActivity;
+import io.github.tanay7.tasks.ui.TaskActivity;
+
+/**
+ * Task reminders (exact alarms when allowed, otherwise the closest the system gives), the morning
+ * digest and the ongoing notification of a running timer. All local: nothing leaves the device.
+ */
+public final class Reminders {
+
+    public static final String CHANNEL_REMINDERS = "reminders", CHANNEL_DIGEST = "digest", CHANNEL_TIMER = "timer";
+    static final String TAG_TASK = "task", TAG_TIMER = "timer";
+    static final int DIGEST_ID = 1;
+
+    private Reminders() {}
+
+    public static void createChannels(Context c) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm == null) return;
+        NotificationChannel r = new NotificationChannel(CHANNEL_REMINDERS, c.getString(R.string.channel_reminders),
+                NotificationManager.IMPORTANCE_HIGH);
+        r.setDescription(c.getString(R.string.channel_reminders_desc));
+        nm.createNotificationChannel(r);
+        NotificationChannel d = new NotificationChannel(CHANNEL_DIGEST, c.getString(R.string.channel_digest),
+                NotificationManager.IMPORTANCE_DEFAULT);
+        d.setDescription(c.getString(R.string.channel_digest_desc));
+        nm.createNotificationChannel(d);
+        NotificationChannel t = new NotificationChannel(CHANNEL_TIMER, c.getString(R.string.channel_timer),
+                NotificationManager.IMPORTANCE_LOW);
+        t.setDescription(c.getString(R.string.channel_timer_desc));
+        t.setShowBadge(false);
+        nm.createNotificationChannel(t);
+    }
+
+    // ---------------------------------------------------------------- alarms
+
+    static PendingIntent alarm(Context c, String action, long id) {
+        Intent i = new Intent(c, AlarmReceiver.class).setAction(action).putExtra(AlarmReceiver.EXTRA_ID, id);
+        return PendingIntent.getBroadcast(c, (int) id, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /** When the task should remind, or 0 for never (closed, deleted, past or no reminder). */
+    static long when(Repo repo, Model.Task t, long now) {
+        if (t == null || t.deleted != 0 || Model.isClosed(repo.kind(t.statusId))) return 0;
+        long at = repo.remindTime(t);
+        return at > now ? at : 0;
+    }
+
+    public static void schedule(Context c, Model.Task t) {
+        Repo repo = Repo.get(c);
+        AlarmManager am = c.getSystemService(AlarmManager.class);
+        if (am == null || t == null) return;
+        long at = when(repo, t, System.currentTimeMillis());
+        PendingIntent pi = alarm(c, AlarmReceiver.ACTION_REMIND, t.id);
+        if (at == 0) {
+            am.cancel(pi);
+            return;
+        }
+        if (am.canScheduleExactAlarms()) {
+            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+        } else {
+            // without the exact-alarm permission: within a few minutes of the time
+            am.setWindow(AlarmManager.RTC_WAKEUP, at, 5 * 60_000L, pi);
+        }
+    }
+
+    public static void cancel(Context c, long id) {
+        AlarmManager am = c.getSystemService(AlarmManager.class);
+        if (am != null) am.cancel(alarm(c, AlarmReceiver.ACTION_REMIND, id));
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm != null) nm.cancel(TAG_TASK, (int) id);
+    }
+
+    /** After changes to some tasks (or all of them when {@code ids} is empty). */
+    public static void onChanged(Context c, Collection<Long> ids) {
+        Repo repo = Repo.get(c);
+        if (ids == null || ids.isEmpty()) {
+            scheduleAll(c);
+        } else {
+            for (Long id : ids) {
+                Model.Task t = repo.task(id);
+                if (t == null || t.deleted != 0 || Model.isClosed(repo.kind(t.statusId))) cancel(c, id);
+                else schedule(c, t);
+            }
+        }
+        updateTimers(c);
+    }
+
+    public static void scheduleAll(Context c) {
+        Repo repo = Repo.get(c);
+        for (Model.Task t : repo.tasks()) {
+            if (t.remindAt > 0 || t.remindOffset >= 0) schedule(c, t);
+        }
+        scheduleDigest(c);
+        updateTimers(c);
+    }
+
+    public static void scheduleDigest(Context c) {
+        AlarmManager am = c.getSystemService(AlarmManager.class);
+        if (am == null) return;
+        PendingIntent pi = alarm(c, AlarmReceiver.ACTION_DIGEST, -1);
+        Prefs prefs = new Prefs(c);
+        if (!prefs.digest()) {
+            am.cancel(pi);
+            return;
+        }
+        int m = prefs.digestTime();
+        LocalDateTime at = LocalDate.now().atTime(LocalTime.of(m / 60, m % 60));
+        if (!at.isAfter(LocalDateTime.now())) at = at.plusDays(1);
+        am.setWindow(AlarmManager.RTC_WAKEUP, at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(), 10 * 60_000L, pi);
+    }
+
+    // ---------------------------------------------------------------- notifications
+
+    static PendingIntent openTask(Context c, long id) {
+        Intent i = new Intent(c, TaskActivity.class).putExtra(TaskActivity.EXTRA_ID, id)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        Intent main = new Intent(c, MainActivity.class);
+        return PendingIntent.getActivities(c, (int) id, new Intent[]{main, i},
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    static PendingIntent openApp(Context c, int tab) {
+        Intent i = new Intent(c, MainActivity.class).putExtra(MainActivity.EXTRA_TAB, tab)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        return PendingIntent.getActivity(c, 1000 + tab, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    static String dueText(Context c, Model.Task t) {
+        if (!t.hasDue()) return "";
+        LocalDate d = LocalDate.ofEpochDay(t.due);
+        LocalDate today = LocalDate.now();
+        String day = d.equals(today) ? c.getString(R.string.today) : d.equals(today.plusDays(1)) ? c.getString(R.string.tomorrow)
+                : d.equals(today.minusDays(1)) ? c.getString(R.string.yesterday)
+                : d.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM));
+        if (t.dueTime >= 0) {
+            day += " · " + LocalTime.of(t.dueTime / 60, t.dueTime % 60)
+                    .format(java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT));
+        }
+        return c.getString(R.string.due_x, day);
+    }
+
+    static void notifyTask(Context c, Model.Task t) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm == null || !nm.areNotificationsEnabled()) return;
+        String text = dueText(c, t);
+        if (!t.notes.isEmpty()) text = text.isEmpty() ? t.notes : text + "\n" + t.notes;
+        Notification.Builder b = new Notification.Builder(c, CHANNEL_REMINDERS)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(t.title)
+                .setContentText(text.isEmpty() ? c.getString(R.string.reminder) : text)
+                .setStyle(new Notification.BigTextStyle().bigText(text.isEmpty() ? c.getString(R.string.reminder) : text))
+                .setCategory(Notification.CATEGORY_REMINDER)
+                .setAutoCancel(true)
+                .setColor(c.getColor(R.color.brand))
+                .setContentIntent(openTask(c, t.id))
+                .addAction(new Notification.Action.Builder(null, c.getString(R.string.mark_done),
+                        alarm(c, AlarmReceiver.ACTION_DONE, t.id)).build())
+                .addAction(new Notification.Action.Builder(null, c.getString(R.string.snooze_1h),
+                        alarm(c, AlarmReceiver.ACTION_SNOOZE, t.id)).build())
+                .addAction(new Notification.Action.Builder(null, c.getString(R.string.tomorrow),
+                        alarm(c, AlarmReceiver.ACTION_TOMORROW, t.id)).build());
+        nm.notify(TAG_TASK, (int) t.id, b.build());
+    }
+
+    static void notifyDigest(Context c) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm == null || !nm.areNotificationsEnabled()) return;
+        Repo repo = Repo.get(c);
+        Map<Long, Integer> kinds = repo.kinds();
+        long today = LocalDate.now().toEpochDay();
+        int due = 0, overdue = 0;
+        Notification.InboxStyle inbox = new Notification.InboxStyle();
+        int lines = 0;
+        for (Model.Task t : repo.tasks()) {
+            Integer k = kinds.get(t.statusId);
+            if (k != null && Model.isClosed(k)) continue;
+            if (!t.hasDue() || t.due > today) continue;
+            if (t.due < today) overdue++;
+            else due++;
+            if (lines++ < 6) inbox.addLine((t.due < today ? "⚠ " : "• ") + t.title);
+        }
+        if (due + overdue == 0) return;
+        String title = c.getString(R.string.digest_title, due, overdue);
+        inbox.setBigContentTitle(title);
+        if (lines > 6) inbox.setSummaryText(c.getString(R.string.and_n_more, lines - 6));
+        Notification n = new Notification.Builder(c, CHANNEL_DIGEST)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(title)
+                .setContentText(c.getString(R.string.digest_text))
+                .setStyle(inbox)
+                .setColor(c.getColor(R.color.brand))
+                .setAutoCancel(true)
+                .setContentIntent(openApp(c, Prefs.TAB_TODAY))
+                .build();
+        nm.notify(DIGEST_ID, n);
+    }
+
+    /** Keeps one ongoing notification with a running clock per running timer. */
+    public static void updateTimers(Context c) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm == null) return;
+        Repo repo = Repo.get(c);
+        List<Model.Task> running = repo.runningTimers();
+        Set<Integer> keep = new HashSet<>();
+        long now = System.currentTimeMillis();
+        for (Model.Task t : running) {
+            keep.add((int) t.id);
+            if (!nm.areNotificationsEnabled()) continue;
+            Notification n = new Notification.Builder(c, CHANNEL_TIMER)
+                    .setSmallIcon(R.drawable.ic_timer)
+                    .setContentTitle(t.title)
+                    .setContentText(c.getString(R.string.timer_running))
+                    .setUsesChronometer(true)
+                    .setShowWhen(true)
+                    .setWhen(now - t.spentNow(now) * 1000L)
+                    .setOngoing(true)
+                    .setOnlyAlertOnce(true)
+                    .setCategory(Notification.CATEGORY_STOPWATCH)
+                    .setColor(c.getColor(R.color.brand))
+                    .setContentIntent(openTask(c, t.id))
+                    .addAction(new Notification.Action.Builder(null, c.getString(R.string.stop),
+                            alarm(c, AlarmReceiver.ACTION_STOP_TIMER, t.id)).build())
+                    .build();
+            nm.notify(TAG_TIMER, (int) t.id, n);
+        }
+        for (StatusBarNotification s : nm.getActiveNotifications()) {
+            if (TAG_TIMER.equals(s.getTag()) && !keep.contains(s.getId())) nm.cancel(TAG_TIMER, s.getId());
+        }
+    }
+}

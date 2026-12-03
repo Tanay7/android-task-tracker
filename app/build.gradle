@@ -1,0 +1,44 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace = 'io.github.tanay7.tasks'
+    // Android 17
+    compileSdk = 37
+
+    defaultConfig {
+        applicationId = 'io.github.tanay7.tasks'
+        // Android 16 and 17
+        minSdk = 36
+        targetSdk = 37
+        versionCode = 1
+        versionName = '1.0.0'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled = false
+        }
+    }
+
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+            all {
+                maxHeapSize = '4g'
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    // runs the tests on Android 16 (SDK 36, see src/test/resources/robolectric.properties)
+    testImplementation 'org.robolectric:robolectric:4.18.1'
+}

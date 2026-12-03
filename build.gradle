@@ -1,0 +1,4 @@
+plugins {
+    // 9.3 is the first plugin that compiles against Android 17 (API 37)
+    id 'com.android.application' version '9.3.0' apply false
+}

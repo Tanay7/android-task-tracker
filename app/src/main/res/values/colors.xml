@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fixed colours for places without the app theme: the home-screen widget and notifications. -->
+    <color name="brand">#FF2F6BFF</color>
+    <color name="widget_bg">#F2FFFFFF</color>
+    <color name="widget_text">#FF161A22</color>
+    <color name="widget_text2">#FF5B6472</color>
+    <color name="widget_accent">#FF2F6BFF</color>
+    <color name="widget_danger">#FFDC2626</color>
+    <color name="widget_warning">#FFD97706</color>
+    <color name="widget_button">#1F2F6BFF</color>
+</resources>

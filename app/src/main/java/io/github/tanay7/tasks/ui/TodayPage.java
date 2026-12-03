@@ -1,0 +1,269 @@
+package io.github.tanay7.tasks.ui;
+
+import android.os.Handler;
+import android.os.Looper;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+
+import io.github.tanay7.tasks.R;
+import io.github.tanay7.tasks.data.Model;
+import io.github.tanay7.tasks.data.Repo;
+import io.github.tanay7.tasks.data.Stats;
+import io.github.tanay7.tasks.data.TaskQuery;
+
+/** Today: progress for the day, running timers, overdue, due today, the coming week and what got done. */
+final class TodayPage extends Page {
+
+    private Grid grid;
+    private final List<Model.Task> visible = new ArrayList<>();
+    private final Handler ticker = new Handler(Looper.getMainLooper());
+    private final List<Runnable> clocks = new ArrayList<>();
+    private boolean resumed = true;
+
+    TodayPage(MainActivity a) {
+        super(a);
+    }
+
+    @Override
+    String title() {
+        return c.getString(R.string.tab_today);
+    }
+
+    @Override
+    View create() {
+        grid = new Grid(c, 340);
+        return scrolling(grid, 1280);
+    }
+
+    @Override
+    List<Model.Task> visibleTasks() {
+        return visible;
+    }
+
+    @Override
+    QuickAdd.Defaults quickAddDefaults() {
+        QuickAdd.Defaults d = new QuickAdd.Defaults();
+        d.due = LocalDate.now().toEpochDay();
+        return d;
+    }
+
+    @Override
+    void onResumed() {
+        resumed = true;
+        tick();
+    }
+
+    @Override
+    void onPaused() {
+        resumed = false;
+        ticker.removeCallbacksAndMessages(null);
+    }
+
+    private void tick() {
+        ticker.removeCallbacksAndMessages(null);
+        if (clocks.isEmpty() || !resumed) return;
+        for (Runnable r : clocks) r.run();
+        ticker.postDelayed(this::tick, 1000);
+    }
+
+    @Override
+    void refresh() {
+        view();
+        grid.removeAllViews();
+        visible.clear();
+        clocks.clear();
+        List<Model.Task> all = repo.tasks();
+        if (all.isEmpty()) {
+            welcome();
+            return;
+        }
+        long today = LocalDate.now().toEpochDay();
+        Map<Long, Integer> kinds = repo.kinds();
+        Map<Long, Integer> pos = new java.util.HashMap<>();
+        for (Model.Status s : repo.statuses()) pos.put(s.id, s.position);
+        java.util.Comparator<Model.Task> order = TaskQuery.comparator(TaskQuery.SORT_SMART, pos, kinds);
+
+        List<Model.Task> overdue = new ArrayList<>(), dueToday = new ArrayList<>(), upcoming = new ArrayList<>(),
+                doneToday = new ArrayList<>(), pinned = new ArrayList<>(), running = new ArrayList<>();
+        LocalDate now = LocalDate.now();
+        for (Model.Task t : all) {
+            int kind = kinds.containsKey(t.statusId) ? kinds.get(t.statusId) : Model.KIND_TODO;
+            boolean closed = Model.isClosed(kind);
+            if (t.timerStart > 0) running.add(t);
+            if (closed) {
+                if (kind == Model.KIND_DONE && t.completed > 0 && Stats.day(t.completed, java.time.ZoneId.systemDefault()).equals(now)) {
+                    doneToday.add(t);
+                }
+                continue;
+            }
+            if (t.hasDue() && t.due < today) overdue.add(t);
+            else if (t.hasDue() && t.due == today) dueToday.add(t);
+            else if (t.hasDue() && t.due <= today + 7) upcoming.add(t);
+            else if (t.pinned) pinned.add(t);
+            else if (!t.hasDue() && kind == Model.KIND_ACTIVE) pinned.add(t);
+        }
+        Collections.sort(overdue, order);
+        Collections.sort(dueToday, order);
+        Collections.sort(upcoming, order);
+        Collections.sort(pinned, order);
+        Collections.sort(doneToday, (x, y) -> Long.compare(y.completed, x.completed));
+
+        hero(dueToday.size(), overdue.size(), doneToday.size());
+        if (!running.isEmpty()) timers(running);
+
+        if (!overdue.isEmpty()) {
+            LinearLayout card = taskCard(c.getString(R.string.overdue_n, overdue.size()), c.getString(R.string.move_to_today), () -> {
+                Repo.Change ch = repo.setDue(Repo.ids(overdue), today);
+                a.snack(c.getString(R.string.moved_n_today, overdue.size()), c.getString(R.string.undo), () -> repo.undo(ch));
+            }, overdue, true);
+            ((TextView) ((LinearLayout) card.getChildAt(0)).getChildAt(0)).setTextColor(c.getColor(R.color.danger));
+            grid.addView(card);
+            visible.addAll(overdue);
+        }
+
+        if (dueToday.isEmpty()) {
+            LinearLayout card = Kit.card(c);
+            card.addView(Kit.header(c, c.getString(R.string.due_today), null, null));
+            card.addView(Kit.empty(c, doneToday.isEmpty() ? "☀️" : "🎉", c.getString(doneToday.isEmpty()
+                            ? R.string.nothing_today : R.string.all_done_today), c.getString(R.string.nothing_today_sub),
+                    c.getString(R.string.add_task), () -> QuickAdd.show(a, repo, quickAddDefaults())));
+            grid.addView(card);
+        } else {
+            grid.addView(taskCard(c.getString(R.string.due_today_n, dueToday.size()), null, null, dueToday, true));
+            visible.addAll(dueToday);
+        }
+
+        if (!pinned.isEmpty()) {
+            grid.addView(taskCard(c.getString(R.string.pinned_and_active), null, null, pinned, true));
+            visible.addAll(pinned);
+        }
+
+        if (!upcoming.isEmpty()) {
+            LinearLayout card = Kit.card(c);
+            card.setPadding(Ui.dp(c, 12), Ui.dp(c, 14), Ui.dp(c, 12), Ui.dp(c, 8));
+            LinearLayout h = Kit.header(c, c.getString(R.string.next_7_days), c.getString(R.string.calendar),
+                    () -> a.show(io.github.tanay7.tasks.data.Prefs.TAB_CALENDAR));
+            h.setPadding(Ui.dp(c, 4), 0, 0, Ui.dp(c, 4));
+            card.addView(h);
+            long lastDay = Long.MIN_VALUE;
+            Collections.sort(upcoming, (x, y) -> x.due != y.due ? Long.compare(x.due, y.due) : order.compare(x, y));
+            for (Model.Task t : upcoming) {
+                if (t.due != lastDay) {
+                    lastDay = t.due;
+                    TextView d = Kit.label(c, Ui.day(c, t.due));
+                    d.setPadding(Ui.dp(c, 6), Ui.dp(c, 10), 0, Ui.dp(c, 2));
+                    card.addView(d);
+                }
+                card.addView(TaskRow.build(c, repo, a, t, true, a.prefs.compact()));
+            }
+            grid.addView(card);
+            visible.addAll(upcoming);
+        }
+
+        if (!doneToday.isEmpty()) {
+            boolean open = a.prefs.completedTodayOpen();
+            LinearLayout card = Kit.card(c);
+            card.setPadding(Ui.dp(c, 12), Ui.dp(c, 14), Ui.dp(c, 12), Ui.dp(c, 8));
+            LinearLayout h = Kit.header(c, c.getString(R.string.done_today_n, doneToday.size()),
+                    c.getString(open ? R.string.hide : R.string.show), () -> {
+                        a.prefs.completedTodayOpen(!open);
+                        refresh();
+                    });
+            h.setPadding(Ui.dp(c, 4), 0, 0, Ui.dp(c, 4));
+            card.addView(h);
+            if (open) for (Model.Task t : doneToday) card.addView(TaskRow.build(c, repo, a, t, true, true));
+            grid.addView(card);
+            if (open) visible.addAll(doneToday);
+        }
+        tick();
+    }
+
+    private void hero(int dueToday, int overdue, int doneToday) {
+        Stats s = repo.stats(7);
+        LinearLayout hero = Kit.hero(c);
+        Grid.wide(hero);
+        LinearLayout top = Kit.row(c);
+        LinearLayout texts = Kit.column(c);
+        texts.addView(Kit.white(c, Ui.greeting(c), 22, true, 1f));
+        texts.addView(Kit.white(c, Ui.longDay(LocalDate.now().toEpochDay()), 14, false, 0.85f));
+        String summary;
+        if (s.today.total == 0) summary = c.getString(R.string.hero_free);
+        else if (s.today.done == s.today.total) summary = c.getString(R.string.hero_all_done);
+        else summary = c.getString(R.string.hero_left, s.today.total - s.today.done);
+        TextView sum = Kit.white(c, summary, 15, false, 0.95f);
+        sum.setPadding(0, Ui.dp(c, 10), 0, 0);
+        texts.addView(sum);
+        top.addView(texts, Kit.weight(1));
+        RingView ring = new RingView(c, 0x40FFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xD9FFFFFF);
+        ring.set(s.today.value(), s.today.total == 0 ? "–" : Ui.percent(s.today.value()),
+                c.getString(R.string.n_of_m, s.today.done, s.today.total));
+        top.addView(ring, Kit.lp(Ui.dp(c, 96), Ui.dp(c, 96)));
+        hero.addView(top);
+
+        LinearLayout stats = Kit.row(c);
+        stats.setPadding(0, Ui.dp(c, 16), 0, 0);
+        stats.addView(heroStat(String.valueOf(dueToday), c.getString(R.string.stat_due_today)), Kit.weight(1));
+        stats.addView(heroStat(String.valueOf(overdue), c.getString(R.string.stat_overdue)), Kit.weight(1));
+        stats.addView(heroStat(String.valueOf(doneToday), c.getString(R.string.stat_done_today)), Kit.weight(1));
+        stats.addView(heroStat(s.streak + (s.streak > 0 ? " 🔥" : ""), c.getString(R.string.stat_streak)), Kit.weight(1));
+        hero.addView(stats);
+        Kit.tappableCard(hero, v -> a.show(io.github.tanay7.tasks.data.Prefs.TAB_STATS));
+        grid.addView(hero);
+    }
+
+    private View heroStat(String value, String label) {
+        LinearLayout col = Kit.column(c);
+        TextView v = Kit.single(Kit.white(c, value, 20, true, 1f));
+        Kit.fit(v, 12);
+        col.addView(v);
+        TextView l = Kit.single(Kit.white(c, label, 12, false, 0.8f));
+        Kit.fit(l, 8);
+        col.addView(l);
+        return col;
+    }
+
+    private void timers(List<Model.Task> running) {
+        LinearLayout card = Kit.card(c);
+        Grid.wide(card);
+        card.addView(Kit.header(c, c.getString(R.string.tracking_time), null, null));
+        for (Model.Task t : running) {
+            LinearLayout row = Kit.row(c);
+            row.setMinimumHeight(Ui.dp(c, 52));
+            row.addView(Kit.glyph(c, R.drawable.ic_timer, c.getColor(R.color.primary), 36));
+            row.addView(Kit.hspace(c, 12));
+            LinearLayout texts = Kit.column(c);
+            texts.addView(Kit.single(Kit.text(c, t.title, 16, R.color.text)));
+            TextView clock = Kit.bold(c, Ui.clock(t.spentNow(System.currentTimeMillis())), 14, R.color.primary);
+            clock.setFontFeatureSettings("tnum");
+            texts.addView(clock);
+            clocks.add(() -> clock.setText(Ui.clock(t.spentNow(System.currentTimeMillis()))));
+            row.addView(texts, Kit.weight(1));
+            row.addView(Kit.button(c, c.getString(R.string.stop), 1, v -> repo.stopTimer(t.id)));
+            Kit.clickable(row, v -> a.open(t));
+            card.addView(row);
+        }
+        grid.addView(card);
+    }
+
+    private void welcome() {
+        LinearLayout card = Kit.card(c);
+        Grid.wide(card);
+        LinearLayout box = Kit.empty(c, "✅", c.getString(R.string.welcome_title), c.getString(R.string.welcome_sub),
+                c.getString(R.string.add_first_task), () -> QuickAdd.show(a, repo, quickAddDefaults()));
+        TextView samples = Kit.button(c, c.getString(R.string.add_samples), 2, v -> repo.addSamples());
+        LinearLayout.LayoutParams lp = Kit.lp(Kit.WRAP, Kit.WRAP);
+        lp.gravity = Gravity.CENTER_HORIZONTAL;
+        lp.topMargin = Ui.dp(c, 4);
+        box.addView(samples, lp);
+        card.addView(box);
+        grid.addView(card);
+    }
+}
