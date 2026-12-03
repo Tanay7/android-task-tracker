@@ -107,6 +107,14 @@ public class ScreensTest {
         return false;
     }
 
+    /** Somewhere on the screen, also below the fold. */
+    private static boolean hasText(Activity a, String text) {
+        for (TextView t : texts(a.getWindow().getDecorView(), new ArrayList<>())) {
+            if (t.getText() != null && t.getText().toString().equals(text)) return true;
+        }
+        return false;
+    }
+
     private static String fields(Activity a) {
         StringBuilder b = new StringBuilder();
         for (TextView t : texts(a.getWindow().getDecorView(), new ArrayList<>())) {
@@ -311,6 +319,7 @@ public class ScreensTest {
         idle();
         shot(s, "phone-settings");
         assertTrue(shows(s, s.getString(R.string.backup_restore)));
+        assertTrue("the About section says who built it", hasText(s, "Built by Tanay C"));
         Activity ap = Robolectric.buildActivity(AppearanceActivity.class).setup().get();
         idle();
         shot(ap, "phone-appearance");

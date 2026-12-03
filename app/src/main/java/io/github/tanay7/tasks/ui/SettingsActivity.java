@@ -210,6 +210,7 @@ public class SettingsActivity extends BaseActivity {
             version = "";
         }
         row(card, R.drawable.ic_info, getString(R.string.app_name), getString(R.string.version_x, version), null, null);
+        row(card, R.drawable.ic_sparkle, getString(R.string.built_by), null, null, null);
         row(card, R.drawable.ic_lock, getString(R.string.privacy), getString(R.string.privacy_sub), null, null);
         row(card, R.drawable.ic_note, getString(R.string.quick_add_help), getString(R.string.quick_add_help_sub), null, null);
         row(card, R.drawable.ic_font, getString(R.string.licenses), getString(R.string.licenses_sub), null, null);

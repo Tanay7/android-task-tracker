@@ -634,4 +634,5 @@
         <item quantity="one">%1$d task is back, with your statuses, projects, tags and settings.</item>
         <item quantity="other">%1$d tasks are back, with your statuses, projects, tags and settings.</item>
     </plurals>
+    <string name="built_by" translatable="false">Built by Tanay C</string>
 </resources>
