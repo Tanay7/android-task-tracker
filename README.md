@@ -1,76 +1,176 @@
 # Task Tracker
 
-A feature-rich, fully offline task tracker for Android 16 and Android 17. Custom statuses on a
-board, completion rates and statistics, reminders, repeating tasks, subtasks, time tracking and
-the 59 background themes of Budget Tracker. No account, no internet permission, no tracking:
-your tasks never leave the device unless you export them.
+A feature-rich, fully offline task tracker for **Android 16 and Android 17**. It has custom statuses on a board,
+completion rates and statistics, reminders, repeating tasks, subtasks and time tracking. It also has
+password-protected and automatic backups, and the 59 background themes of Budget Tracker.
+
+There's no account, no internet permission and no tracking. Your tasks stay on the device unless you back them up
+or export them yourself.
 
 ![Today, Tasks, Board, Calendar and Stats on a phone](docs/phone.png)
 
+- [Features](#features)
+- [Backup and restore](#backup-and-restore)
+- [Every screen size](#every-screen-size)
+- [Android 16 and 17](#android-16-and-17)
+- [Privacy and permissions](#privacy-and-permissions)
+- [Install](#install)
+- [Building](#building)
+- [Tests](#tests)
+- [Project layout](#project-layout)
+
 ## Features
 
-**Planning**
-- **Today**: greeting with today's completion ring, due / overdue / done-today / streak counts,
-  overdue tasks with *Move to today*, due today, pinned and in-progress work, the next 7 days,
-  and running timers with live clocks.
-- **Tasks**: search, filters (status, project, tag, priority, due date), seven sort orders,
-  grouping by status, project, due date or priority, and a completion bar for what is shown.
-- **Board**: one column per status; drag cards between columns (or use the ⋯ menu), filter by
-  project, add straight into a column.
-- **Calendar**: month view with dots (or task titles on wide screens), the chosen day's tasks and
-  progress, add to any day.
-- **Quick add** understands plain text: `Call mum tomorrow 6pm #family !high`,
-  `Gym every mon and thu 7am +Health`, `Pay rent monthly`, `Report fri 5pm`, `in 2 weeks`,
-  `dec 24`, `every 3 days`, `!1`–`!4`. A live preview shows what it picked up.
-- **Select several tasks** (long press) to finish, move, re-date, re-prioritise, tag, pin or
-  delete them at once. Every change can be undone from the snackbar.
+### Planning
+- **Today** shows:
+  - a greeting with today's completion ring
+  - counts of tasks due, overdue, done today, and your streak
+  - overdue tasks, with *Move to today*
+  - tasks due today, pinned tasks and work in progress
+  - the next 7 days
+  - running timers, with live clocks
+- **Tasks**:
+  - search
+  - filters by status, project, tag, priority and due date
+  - seven sort orders
+  - grouping by status, project, due date or priority
+  - a completion bar for what's shown
+- **Board**:
+  - one column per status
+  - drag cards between columns, or use the ⋯ menu
+  - filter by project
+  - add a task straight into a column
+- **Calendar**:
+  - a month view with dots, or task titles on wide screens
+  - the chosen day's tasks and progress
+  - add a task to any day
+- **Quick add** understands plain text. A live preview shows what it picked up. Examples:
+  - `Call mum tomorrow 6pm #family !high`
+  - `Gym every mon and thu 7am +Health`
+  - `Pay rent monthly`
+  - `Report fri 5pm`
+  - `in 2 weeks`, `dec 24`, `every 3 days`
+  - `!1` to `!4` for priority
+- **Select several tasks** with a long press, then finish, move, re-date, re-prioritise, tag, pin or delete them all at
+  once. You can undo every change from the snackbar.
 
-**Tasks**
-- Title, notes, status, priority (none → urgent), project, tags, due date and time, start date,
-  estimate, pin.
-- **Custom statuses**: rename, recolour, reorder, add your own; each counts as *To do*,
+### Tasks
+- **Fields**: title, notes, status, priority (none to urgent), project, tags, due date and time, start date,
+  estimate and pin.
+- **Custom statuses**: rename, recolour and reorder them, or add your own. Each one counts as *To do*,
   *In progress*, *Waiting*, *Done* or *Cancelled* for progress and statistics.
-- **Subtasks** with their own progress (add several at once with `;`).
-- **Repeats**: daily, weekly on chosen days, every weekday, monthly (incl. the last day),
-  yearly, every N days/weeks/months/years, and "repeat from when it's done". Finishing a late
-  repeating task does not leave a trail of overdue copies.
-- **Reminders** at the due time or 10 min / 30 min / 1 h / 1 day before, or at any date and time;
-  notification buttons *Mark done*, *In 1 hour* and *Tomorrow*. Optional morning summary.
-- **Time tracking**: start/stop a timer (an ongoing notification with a running clock), add or
-  remove time by hand, compare with the estimate.
-- Activity log per task, duplicate, share as text, trash with restore (emptied after 7, 30 or 90
-  days, or never).
+- **Subtasks** have their own progress. Add several at once by separating them with `;`.
+- **Repeats** can be:
+  - daily
+  - weekly, on the days you choose
+  - every weekday
+  - monthly, including the last day of the month
+  - yearly
+  - every N days, weeks, months or years
+  - "repeat from when it's done"
 
-**Statistics** (7 days, 30 days, 90 days or all time)
-- Completion rate, on-time rate, today / this week / subtask rates
-- Completed per day, created vs completed per week, a heatmap of finished tasks per day
-- By status (donut), by project, priority and tag, with rates — tap one to see its tasks
-- Current and best streak, average time to finish, most productive weekday and hour
-- Time tracked per project and estimate accuracy
+  Finishing a late repeating task doesn't leave a trail of overdue copies.
+- **Reminders**:
+  - at the due time, or 10 min, 30 min, 1 h or 1 day before, or at any date and time
+  - notification buttons: *Mark done*, *In 1 hour* and *Tomorrow*
+  - an optional morning summary
+- **Time tracking**:
+  - start and stop a timer, which shows an ongoing notification with a running clock
+  - add or remove time by hand
+  - compare the time spent with the estimate
+- **Also**:
+  - an activity log for each task
+  - duplicate a task, or share it as text
+  - a trash you can restore from, emptied after 7, 30 or 90 days, or never
 
-**Look**
-- The 59 backgrounds of Budget Tracker (classic, light and pastel, dark, papers, high
-  contrast), each with its matching accent, 52 accent colours, 11 fonts (incl. Calibri-compatible
-  Carlito, Inter, Poppins, Lato), five text sizes on top of the system size, compact lists.
+### Statistics
+Statistics cover the last 7, 30 or 90 days, or all time:
+- completion rate, on-time rate, and today, this week and subtask rates
+- tasks completed per day, tasks created vs completed per week, and a heatmap of finished tasks per day
+- tasks by status (a donut chart), and by project, priority and tag with their rates. Tap one to see its tasks.
+- current and best streak, average time to finish, and your most productive weekday and hour
+- time tracked per project, and how accurate your estimates are
 
-**System**
-- Home-screen widget: today's progress and the tasks due today or overdue; tick them off or open
-  them from the widget.
-- App shortcuts (Add task, Board, Stats).
-- Backups: export everything as one JSON file and restore it, or export a CSV spreadsheet
-  (formula-safe), through the system file picker.
+### Look
+- The 59 backgrounds of Budget Tracker: classic, light and pastel, dark, papers and high contrast. Each one comes with
+  its matching accent.
+- 52 accent colours.
+- 11 fonts, including Carlito (compatible with Calibri), Inter, Poppins and Lato.
+- Five text sizes, on top of the system size.
+- Compact lists.
+
+### System
+- **Home-screen widget**: today's progress and the tasks due today or overdue. Tick them off, or open them, from the
+  widget.
+- **App shortcuts**: Add task, Board and Stats.
+- **Backup & restore**: see below.
+- **CSV export** for Excel, Sheets or LibreOffice. It's formula-safe: a cell starting with `=`, `+`, `-` or `@` is never
+  run as a formula.
+
+## Backup and restore
+
+![Backup & restore and Restore backup](docs/backup.png)
+
+**Settings → Backup & restore** works like the backups of Budget Tracker. Everything is a file, on the phone or in a
+folder you choose. The app has no internet access, so it never uploads anything.
+
+| Backup | File | Has | Password |
+|---|---|---|---|
+| **Back up now** | `tasks-backup-2026-12-03.db` | the whole database (tasks, statuses, projects, tags, subtasks, activity, trash) and every setting | yes, when a backup password is set (`.db.enc`) |
+| **Readable backup** | `tasks-backup-2026-12-03.json` | the same data and settings, as plain text you can read or process | never; it leaves out the backup password |
+| **Automatic backup** | `tasks-backup-2026-12-03_143005.db` | the same as *Back up now* | yes, when set (`.db.enc`) |
+| **Export as spreadsheet** | `tasks-2026-12-03.csv` | one row per task, for spreadsheets | no; this is an export, not a backup |
+
+### Automatic backups
+- Choose a **backup folder** with the system folder picker. It can be on the phone, on an SD card, or in a folder
+  that your file app keeps somewhere else.
+- **How often**: daily, weekly or monthly. The backup runs when it's due: an inexact alarm (so the phone isn't woken
+  for it), when the app starts, and after a restart of the phone.
+- **Back up every time you leave the app**: a backup in the background whenever something changed since the last one.
+  Opening the file picker from the app doesn't count as leaving it.
+- **Backups to keep**: each backup is a new file, named with its date and time. The folder keeps the latest 3 (or
+  1, 2, 5, 10, 20 or 30) and deletes older automatic backups. Files you saved there yourself are never deleted.
+- **A new installation never pushes your backups out.** While the app has no tasks, it won't write a backup into a
+  folder that already has backups, which could otherwise push your real backups out of the folder.
+- If a backup fails, the screen says why. A scheduled backup that fails also shows a notification, then tries again
+  6 hours later. A failure can happen if the folder was deleted, the SD card was removed, the folder's permission was
+  taken back, or the storage is full. A half-written file is always deleted, so it can never pass for a backup.
+
+### Password-protected backups
+Set a **backup password** (at least 6 characters). From then on, backups made by hand and automatic backups are
+encrypted with AES-256-GCM. The key comes from the password via PBKDF2-HMAC-SHA256, with 600,000 rounds and a random
+salt for each file. A wrong password, or a file that was changed or damaged, is detected rather than restored as
+garbage. The password can't be recovered, so keep it somewhere safe.
+
+### Restore
+**Restore backup**:
+- lists the backups in the backup folder, the latest first, with their date, time and size. Password-protected
+  backups show a lock.
+- restores a backup when you tap it.
+- lets you pick any other `.db`, `.json` or `.enc` backup file from anywhere on the phone.
+
+A restore replaces every task, status, project, tag and setting with the backup's. Before anything is replaced, the
+file is checked: it must be a Task Tracker backup, undamaged, and not made by a newer version of the app. If the
+check fails, nothing changes. Afterwards, the app:
+- reschedules reminders, the morning summary, timers, the widget and automatic backups to match the backup
+- cancels the reminders of the tasks that were replaced
+- asks for notification permission if the restored tasks need it
+
+**Moving to a new phone.** Install the app, then tap **Restore a backup** on the welcome screen and choose the folder
+with your backups. The latest backup is offered at once. Android gives each installation its own access to folders,
+so a backup folder saved in a backup is kept only where the app can still use it. Otherwise the folder you restored
+from becomes the backup folder.
 
 ## Every screen size
 
-The layout is built in code and adapts to the window, not to the device type, so it works on
-small phones, large phones, foldables (folded and unfolded), tablets, landscape, split screen,
-free-form and desktop windows:
+The layout is built in code and adapts to the window, not to the type of device. It works on small and large phones,
+foldables (folded and unfolded), tablets, in landscape, in split screen, and in free-form and desktop windows:
 
-- below 600 dp: bottom navigation; from 600 dp: a navigation rail
-- pages flow into 1–3 columns as the width allows; text columns keep a readable width
-- the board's columns, the calendar's cells (dots → titles) and the charts size to the window
-- rotation, folding and resizing keep the current tab, filters, scroll, selection and any
-  unsaved edits
+- Below 600 dp wide, navigation is at the bottom. From 600 dp, it's a navigation rail.
+- Pages flow into 1 to 3 columns as the width allows, and text columns keep a readable width.
+- The board's columns, the calendar's cells (dots, or titles when there's room) and the charts size themselves to the
+  window.
+- Rotating, folding or resizing keeps the current tab, filters, scroll position, selection and any unsaved edits.
 
 | Tablet (landscape) | Foldable (unfolded) |
 |---|---|
@@ -82,29 +182,51 @@ free-form and desktop windows:
 
 ## Android 16 and 17
 
-- `minSdk 36` (Android 16), `targetSdk 37` / `compileSdk 37` (Android 17).
-- Edge-to-edge throughout with insets handled on every screen; transparent system bars.
-- Predictive back (`OnBackInvokedCallback`): Back clears a selection or search first, and the
-  editor asks before dropping unsaved changes.
-- No orientation locks or size restrictions (large-screen resizability rules of Android 16+).
-- Exact reminders when *Alarms & reminders* is allowed; otherwise within a few minutes.
-- Notification permission is asked for only when a reminder or the summary needs it.
+- `minSdk 36` (Android 16), and `targetSdk 37` / `compileSdk 37` (Android 17).
+- Edge-to-edge on every screen, with insets handled and transparent system bars.
+- Predictive back (`OnBackInvokedCallback`). Back clears a selection or a search first, and the editor asks before
+  dropping unsaved changes.
+- No orientation locks or size restrictions, following the large-screen resizability rules of Android 16 and later.
+- Exact reminders when *Alarms & reminders* is allowed. Otherwise, reminders come within a few minutes of the time.
+- The app asks for notification permission only when a reminder or the morning summary needs it.
+- Backups use the Storage Access Framework (the system file and folder pickers), so the app needs no storage
+  permission.
+
+## Privacy and permissions
+
+| Permission | Why |
+|---|---|
+| `POST_NOTIFICATIONS` | reminders, the morning summary, running timers, a failed automatic backup |
+| `SCHEDULE_EXACT_ALARM` | reminders at the exact minute (optional; you can turn it off in system settings) |
+| `RECEIVE_BOOT_COMPLETED` | to set reminders and the backup schedule again after a restart |
+| `VIBRATE` | haptic feedback |
+
+The app doesn't request `INTERNET`, so it can't send anything anywhere. Android's own cloud backup is turned off
+(`allowBackup="false"`). Your data leaves the phone only as files you choose to make.
+
+## Install
+
+Download `TaskTracker.apk` and open it on a phone with Android 16 or later. You may need to allow installs from your
+browser or file app. To install from a computer, run `adb install TaskTracker.apk`.
+
+An update installs only over an app signed with the same key. If you build the app yourself, keep your keystore
+safe. Your backups work with any build, because they don't depend on the signing key.
 
 ## Building
 
-**Android Studio**: open the folder and run the `app` configuration. Uses the Android Gradle
-plugin 9.3.0 and Gradle 9.5.0 (the first plugin release that supports API 37).
+**Android Studio**: open the folder and run the `app` configuration. It uses the Android Gradle plugin 9.3.0 and
+Gradle 9.5.0 (the first plugin release that supports API 37).
 
-**Without Android Studio or the SDK** (Linux, Java 17+):
+**Without Android Studio or the SDK** (on Linux, with Java 17 or later):
 
 ```sh
 scripts/build-apks.sh            # → build/manual/TaskTracker.apk, TaskTracker.apks, app.aab
 scripts/build-apks.sh --check    # only compile
 ```
 
-The script downloads (once, checksum-verified) Google's bundletool, which ships `aapt2`, the d8
-dexer and the Android framework jars, and signs with `~/.task-tracker/release.jks` (created on
-first use; set `KEYSTORE_PASS` afterwards). Install with `adb install build/manual/TaskTracker.apk`.
+The script downloads Google's bundletool once, and checks its checksum. Bundletool ships `aapt2`, the d8 dexer and the
+Android framework jars. The script signs with `~/.task-tracker/release.jks`, which it creates on first use; set
+`KEYSTORE_PASS` for later builds.
 
 ## Tests
 
@@ -114,31 +236,66 @@ scripts/test.sh RepoTest                                # one class
 SCREENSHOTS=build/screenshots scripts/test.sh ScreensTest   # also saves screenshots
 ```
 
-or `./gradlew test` in Android Studio. 60 tests: the quick-add parser, repeat rules, statistics
-and filters (plain JUnit); the database, undo, repeating tasks, timers, reminders and backups
-(Robolectric); and every screen on six window sizes, in all 59 themes and every font and text
-size, the editor's unsaved-changes flow, quick add and selection (Robolectric). Robolectric runs
-them on Android 16 (SDK 36), the newest it supports. `scripts/test.sh` fetches JUnit and
-Robolectric from Maven Central; the few `androidx.test` classes Robolectric calls are stood in
-for by `scripts/test-stubs` (that library is only on Google's Maven).
+In Android Studio, run `./gradlew test` instead. There are 95 tests.
+
+**Plain JUnit tests**
+- `QuickParseTest`, `RecurrenceTest`, `StatsTest`, `TaskQueryTest`: the quick-add parser, repeat rules, statistics,
+  and filters and sorting.
+- `CryptoTest`: password-protected backups. It covers the round trip, Unicode passwords, a salt and IV for each file,
+  and that wrong passwords, every changed byte, files cut short and absurd round counts are all refused.
+
+**Robolectric tests**
+- `RepoTest`: the database, undo, repeating tasks, timers and reminders.
+- `BackupTest`: the JSON backup and the CSV export.
+- `DbBackupTest`: database backups bring back every task and setting, and the backup password only from a database
+  backup. It also checks:
+  - a backup is one consistent moment, and doesn't write to the app's own database
+  - other apps' databases, damaged files, files cut short and backups from a newer version are refused, with nothing
+    changed
+  - damaged settings are skipped
+- `AutoBackupTest`: automatic backups. It covers:
+  - file names, and the folder's backups listed latest first
+  - the folder keeping the latest backups, never deleting files saved by hand
+  - what counts as a change
+  - the schedule, and the wait after a failure
+  - encrypted automatic backups
+  - a new installation never pushing backups out
+  - half-written files deleted
+  - backup folders from another phone forgotten
+  - opening the file picker not counting as leaving the app
+  - the backup made on leaving the app
+- `RestoreTest`: the Restore screen with its real dialogs. It covers:
+  - a new phone offered the latest backup, with everything back
+  - a password-protected backup (wrong password, then the right one)
+  - a readable backup
+  - a file that isn't a backup
+  - reminders of replaced tasks cancelled
+- `ScreensTest`: every screen on six window sizes, in all 59 themes and every font and text size. It also covers the
+  editor's unsaved-changes flow, quick add, selection, and the Backup and Restore screens on a phone and a tablet.
+
+Robolectric runs the tests on Android 16 (SDK 36), the newest version it supports. `scripts/test.sh` fetches JUnit
+and Robolectric from Maven Central. Robolectric calls a few `androidx.test` classes that are only on Google's Maven,
+so `scripts/test-stubs` stands in for them.
 
 ## Project layout
 
 ```
 app/src/main/java/io/github/tanay7/tasks/
-  data/    Model, Db (SQLite), Repo (all reads and writes, undo), QuickParse, Recurrence,
-           Stats, TaskQuery (filter/sort/group), Prefs, Backup (JSON + CSV)
+  data/    Model, Db (SQLite), Repo (all reads and writes, undo), QuickParse, Recurrence, Stats,
+           TaskQuery (filter/sort/group), Prefs (settings, and those a backup carries),
+           Backup (JSON + CSV), DbBackup (database backups), Crypto (AES-256-GCM, PBKDF2)
   ui/      MainActivity + Today/Tasks/Board/Calendar/Stats pages, TaskActivity (editor),
-           Settings, Appearance, Manage (statuses, projects, tags, trash), QuickAdd, Batch,
-           Pickers, charts (Ring, Bar, Donut, Heatmap), Kit/Ui helpers, themes (Appearance, Typo)
-  system/  TasksApp, Reminders (alarms, notifications, timers), AlarmReceiver, TaskWidget,
-           WidgetAction
-app/src/test/  unit and Robolectric tests
+           Settings, Appearance, Manage (statuses, projects, tags, trash), BackupActivity,
+           RestoreActivity, QuickAdd, Batch, Pickers, charts (Ring, Bar, Donut, Heatmap),
+           Kit/Ui helpers, themes (Appearance, Typo)
+  system/  TasksApp, Reminders (alarms, notifications, timers), AlarmReceiver, AutoBackup,
+           TaskWidget, WidgetAction
+app/src/test/  unit and Robolectric tests (TestFolder: a backup folder in memory)
 scripts/       build-apks.sh, test.sh
+docs/          screenshots
 ```
 
-Plain Java and the Android framework only (no AndroidX, no third-party libraries), so the APK is
-about 2 MB, most of it fonts.
+The app uses plain Java and the Android framework only: no AndroidX and no third-party libraries. The APK is about
+2 MB, most of it fonts.
 
-Fonts: Carlito, Inter, Poppins and Lato under the SIL Open Font License (see
-`app/src/main/assets/fonts`).
+The fonts Carlito, Inter, Poppins and Lato are under the SIL Open Font License (see `app/src/main/assets/fonts`).

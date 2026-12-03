@@ -11,24 +11,18 @@ import android.provider.Settings;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import io.github.tanay7.tasks.R;
-import io.github.tanay7.tasks.data.Backup;
 import io.github.tanay7.tasks.data.Model;
 import io.github.tanay7.tasks.data.Prefs;
 import io.github.tanay7.tasks.system.Reminders;
 
-/** Appearance, organising, behaviour, notifications, backups and exports. Everything stays on the device. */
+/** Appearance, organising, behaviour, notifications, backup and data. Everything stays on the device. */
 public class SettingsActivity extends BaseActivity {
 
-    private static final int REQ_EXPORT = 1, REQ_IMPORT = 2, REQ_CSV = 3, REQ_NOTIFY = 4;
+    private static final int REQ_NOTIFY = 4;
     private static final int[] TRASH_DAYS = {7, 30, 90, 0};
 
     private LinearLayout list;
@@ -60,24 +54,15 @@ public class SettingsActivity extends BaseActivity {
     }
 
     private LinearLayout section(int title) {
-        list.addView(Kit.label(this, getString(title)));
-        LinearLayout card = Kit.card(this);
-        card.setPadding(Ui.dp(this, 14), Ui.dp(this, 4), Ui.dp(this, 14), Ui.dp(this, 4));
-        list.addView(card, Kit.lp(Kit.MATCH, Kit.WRAP));
-        return card;
+        return Kit.section(this, list, getString(title));
     }
 
     private LinearLayout row(LinearLayout card, int icon, CharSequence title, CharSequence subtitle, CharSequence value, Runnable onClick) {
-        LinearLayout row = Kit.listRow(this, icon == 0 ? null : Kit.glyph(this, icon, getColor(R.color.primary), 36), title, subtitle, value);
-        if (onClick != null) Kit.clickable(row, v -> onClick.run());
-        if (card.getChildCount() > 0) card.addView(Kit.divider(this));
-        card.addView(row);
-        return row;
+        return Kit.settingRow(this, card, icon, title, subtitle, value, onClick);
     }
 
     private void toggle(LinearLayout card, CharSequence title, CharSequence subtitle, boolean on, Kit.BoolCallback cb) {
-        if (card.getChildCount() > 0) card.addView(Kit.divider(this));
-        card.addView(Kit.switchRow(this, title.toString(), subtitle == null ? null : subtitle.toString(), on, cb));
+        Kit.settingSwitch(this, card, title, subtitle, on, cb);
     }
 
     // ---------------------------------------------------------------- sections
@@ -204,17 +189,8 @@ public class SettingsActivity extends BaseActivity {
 
     private void data() {
         LinearLayout card = section(R.string.data);
-        Map<String, Integer> counts = Backup.counts(repo);
-        row(card, R.drawable.ic_download, getString(R.string.export_backup), getString(R.string.export_backup_sub,
-                counts.containsKey("tasks") ? counts.get("tasks") : 0), null, () -> create(REQ_EXPORT, "application/json",
-                "tasks-backup-" + LocalDate.now() + ".json"));
-        row(card, R.drawable.ic_upload, getString(R.string.import_backup), getString(R.string.import_backup_sub), null, () -> {
-            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
-                    .putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/json", "text/plain", "application/octet-stream"});
-            launch(i, REQ_IMPORT);
-        });
-        row(card, R.drawable.ic_table, getString(R.string.export_csv), getString(R.string.export_csv_sub), null,
-                () -> create(REQ_CSV, "text/csv", "tasks-" + LocalDate.now() + ".csv"));
+        row(card, R.drawable.ic_save, getString(R.string.backup_restore), BackupActivity.summary(this, prefs), null,
+                () -> startActivity(new Intent(this, BackupActivity.class)));
         row(card, R.drawable.ic_sparkle, getString(R.string.add_samples), getString(R.string.add_samples_sub), null, () -> {
             repo.addSamples();
             Ui.toast(this, getString(R.string.samples_added));
@@ -246,58 +222,6 @@ public class SettingsActivity extends BaseActivity {
             d.dismiss();
             cb.on(w);
         }).setNegativeButton(android.R.string.cancel, null));
-    }
-
-    private void create(int req, String type, String name) {
-        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(type)
-                .putExtra(Intent.EXTRA_TITLE, name);
-        launch(i, req);
-    }
-
-    private void launch(Intent i, int req) {
-        try {
-            startActivityForResult(i, req);
-        } catch (RuntimeException e) {
-            Ui.toast(this, getString(R.string.no_file_app));
-        }
-    }
-
-    @Override
-    protected void onActivityResult(int req, int result, Intent data) {
-        super.onActivityResult(req, result, data);
-        if (result != RESULT_OK || data == null || data.getData() == null) return;
-        Uri uri = data.getData();
-        if (req == REQ_EXPORT) {
-            try (OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
-                if (out == null) throw new IOException("no stream");
-                Backup.write(repo, out);
-                Ui.toast(this, getString(R.string.backup_saved));
-            } catch (IOException | RuntimeException e) {
-                Ui.toast(this, getString(R.string.backup_failed, String.valueOf(e.getMessage())));
-            }
-        } else if (req == REQ_CSV) {
-            try (OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
-                if (out == null) throw new IOException("no stream");
-                Backup.writeCsv(repo, out, getResources().getStringArray(R.array.csv_header), Ui.priorities(this));
-                Ui.toast(this, getString(R.string.csv_saved));
-            } catch (IOException | RuntimeException e) {
-                Ui.toast(this, getString(R.string.backup_failed, String.valueOf(e.getMessage())));
-            }
-        } else if (req == REQ_IMPORT) {
-            Ui.confirm(this, getString(R.string.import_q), getString(R.string.import_msg), getString(R.string.replace), () -> {
-                try (InputStream in = getContentResolver().openInputStream(uri)) {
-                    if (in == null) throw new IOException("no stream");
-                    int n = Backup.restore(repo, in);
-                    Reminders.scheduleAll(this);
-                    Ui.toast(this, getResources().getQuantityString(R.plurals.restored_n, n, n));
-                    build();
-                } catch (Backup.NotABackup e) {
-                    Ui.toast(this, getString(R.string.not_a_backup));
-                } catch (IOException | RuntimeException e) {
-                    Ui.toast(this, getString(R.string.import_failed, String.valueOf(e.getMessage())));
-                }
-            });
-        }
     }
 
     @Override

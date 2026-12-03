@@ -310,7 +310,7 @@ public class ScreensTest {
         Activity s = Robolectric.buildActivity(SettingsActivity.class).setup().get();
         idle();
         shot(s, "phone-settings");
-        assertTrue(shows(s, s.getString(R.string.export_backup)));
+        assertTrue(shows(s, s.getString(R.string.backup_restore)));
         Activity ap = Robolectric.buildActivity(AppearanceActivity.class).setup().get();
         idle();
         shot(ap, "phone-appearance");
@@ -320,6 +320,49 @@ public class ScreensTest {
             idle();
             shot(m, "phone-manage-" + mode);
         }
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-port-xxhdpi")
+    public void backupAndRestoreScreens() {
+        backupAndRestore("phone");
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
+    public void backupAndRestoreScreens_tablet() {
+        backupAndRestore("tablet");
+    }
+
+    private void backupAndRestore(String size) {
+        repo.addSamples();
+        io.github.tanay7.tasks.system.TestFolder folder = io.github.tanay7.tasks.system.TestFolder.create("test.screens." + size);
+        folder.put("tasks-backup-2026-12-01_080000.db", new byte[48_000], 0);
+        folder.put("tasks-backup-2026-12-02_080000.db.enc", new byte[52_000], 0);
+        folder.put("tasks-backup-2026-12-03_080000.db", new byte[53_000], 0);
+        prefs.backupFolder(folder.tree().toString());
+        prefs.backupDays(7);
+        prefs.backupOnLeave(true);
+        prefs.lastBackup(System.currentTimeMillis() - 3_600_000L);
+        prefs.backupPassword("pw123456");
+        Activity b = Robolectric.buildActivity(BackupActivity.class).setup().get();
+        idle();
+        assertTrue(shows(b, b.getString(R.string.backup_now)));
+        assertTrue(shows(b, b.getString(R.string.backup_password_on)));
+        assertTrue(shows(b, b.getString(R.string.weekly)));
+        shot(b, size + "-backup");
+        Activity r = Robolectric.buildActivity(RestoreActivity.class).setup().get();
+        for (int i = 0; i < 100 && !shows(r, r.getString(R.string.restore_latest)); i++) {
+            idle();
+            try {
+                Thread.sleep(20);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        }
+        assertTrue(shows(r, "tasks-backup-2026-12-03_080000.db"));
+        assertTrue(shows(r, r.getString(R.string.restore_latest)));
+        shot(r, size + "-restore");
     }
 
     @Test

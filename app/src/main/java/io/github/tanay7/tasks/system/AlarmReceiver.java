@@ -70,16 +70,40 @@ public class AlarmReceiver extends BroadcastReceiver {
             case ACTION_STOP_TIMER:
                 repo.stopTimer(id);
                 break;
+            case AutoBackup.ACTION_BACKUP: {
+                final PendingResult result = goAsync();
+                final Context app = c.getApplicationContext();
+                new Thread(() -> {
+                    try {
+                        scheduledBackup(app);
+                    } finally {
+                        result.finish();
+                    }
+                }, "scheduled-backup").start();
+                break;
+            }
             case Intent.ACTION_BOOT_COMPLETED:
             case Intent.ACTION_MY_PACKAGE_REPLACED:
             case Intent.ACTION_TIMEZONE_CHANGED:
             case Intent.ACTION_TIME_CHANGED:
             case "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED":
                 Reminders.scheduleAll(c);
+                AutoBackup.schedule(c);
                 TaskWidget.updateAll(c);
                 break;
             default:
                 break;
         }
+    }
+
+    /** The scheduled backup: made when due; a notification when it failed; then the next one is set. */
+    static void scheduledBackup(Context c) {
+        Prefs prefs = new Prefs(c);
+        if (AutoBackup.runIfDue(c)) {
+            Reminders.cancelBackupFailed(c);
+        } else if (prefs.backupError() != null && AutoBackup.isDue(prefs, System.currentTimeMillis())) {
+            Reminders.notifyBackupFailed(c, prefs.backupError());
+        }
+        AutoBackup.schedule(c);
     }
 }

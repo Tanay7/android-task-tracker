@@ -54,8 +54,9 @@ public final class Repo {
     }
 
     private final Context app;
-    private final Db helper;
-    private final SQLiteDatabase db;
+    private final String name;
+    private Db helper;
+    private volatile SQLiteDatabase db;
     private final List<Listener> listeners = new CopyOnWriteArrayList<>();
 
     private List<Model.Status> statuses;
@@ -65,8 +66,47 @@ public final class Repo {
 
     private Repo(Context app, String name) {
         this.app = app;
+        this.name = name;
+        open();
+    }
+
+    private void open() {
         helper = new Db(app, name);
         db = helper.getWritableDatabase();
+    }
+
+    /** The database file. */
+    public java.io.File databaseFile() {
+        return app.getDatabasePath(name);
+    }
+
+    /**
+     * Replaces the database with {@code file} (checked by {@link DbBackup#check} first), which
+     * is moved into place. The Repo stays the same object, so screens and listeners keep working;
+     * a file from an older version is upgraded when it is opened. Hold {@link DbBackup#SWAP}.
+     */
+    void replaceDatabase(java.io.File file) throws java.io.IOException {
+        helper.close();
+        java.io.File target = databaseFile();
+        try {
+            for (String suffix : new String[]{"-wal", "-shm", "-journal"}) {
+                java.io.File f = new java.io.File(target.getPath() + suffix);
+                if (f.exists() && !f.delete()) throw new java.io.IOException("Cannot replace " + f.getName());
+            }
+            java.io.File parent = target.getParentFile();
+            if (parent != null && !parent.isDirectory() && !parent.mkdirs()) throw new java.io.IOException("No folder");
+            java.nio.file.Files.copy(file.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            open();
+        }
+        changed(Collections.emptyList());
+    }
+
+    /** Every task, also the finished ones and those in the trash (safe on any thread). */
+    public int taskCount() {
+        try (Cursor c = db.rawQuery("SELECT COUNT(*) FROM tasks", null)) {
+            return c.moveToFirst() ? c.getInt(0) : 0;
+        }
     }
 
     SQLiteDatabase db() {

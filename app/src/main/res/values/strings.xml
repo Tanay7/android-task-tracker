@@ -141,8 +141,6 @@
     <string name="exact_alarms">Alarms and reminders</string>
     <string name="exact_alarms_off">Not allowed: reminders may come a few minutes late. Tap to allow.</string>
     <string name="exact_alarms_on">Allowed: reminders come on the minute</string>
-    <string name="export_backup">Export a backup</string>
-    <string name="export_backup_sub">Everything (%1$d tasks) in one JSON file you keep</string>
     <string name="export_csv">Export as spreadsheet</string>
     <string name="export_csv_sub">A CSV file for Excel, Sheets or LibreOffice</string>
     <string name="filter_everything">Everything</string>
@@ -182,11 +180,7 @@
     <string name="hide">Hide</string>
     <string name="hours">Hours</string>
     <string name="icon">Icon</string>
-    <string name="import_backup">Restore a backup</string>
-    <string name="import_backup_sub">Replaces what is on this device</string>
     <string name="import_failed">Could not restore: %1$s</string>
-    <string name="import_msg">Everything on this device will be replaced by the backup.</string>
-    <string name="import_q">Restore this backup?</string>
     <string name="in_progress_now">In progress</string>
     <string name="kind_active">In progress</string>
     <string name="kind_cancelled">Cancelled</string>
@@ -328,7 +322,6 @@
     <string name="repeat_weekdays">Every weekday</string>
     <string name="repeat_weekly">Every week</string>
     <string name="repeat_yearly">Every year</string>
-    <string name="replace">Replace</string>
     <string name="reset_appearance">Reset appearance</string>
     <string name="restore">Restore</string>
     <string name="restore_all">Restore all</string>
@@ -543,10 +536,6 @@
         <item quantity="one">Move the task in “%2$s” to</item>
         <item quantity="other">Move the %1$d tasks in “%2$s” to</item>
     </plurals>
-    <plurals name="restored_n">
-        <item quantity="one">Restored %1$d task</item>
-        <item quantity="other">Restored %1$d tasks</item>
-    </plurals>
 
     <string-array name="csv_header">
         <item>Title</item>
@@ -564,4 +553,85 @@
         <item>Subtasks</item>
         <item>Notes</item>
     </string-array>
+    <!-- backup & restore -->
+    <string name="backup_restore">Backup &amp; restore</string>
+    <string name="backup_summary_off">Back up now, restore, password, automatic backups</string>
+    <string name="backup_summary_on_leave">Automatic: each time you leave the app</string>
+    <string name="backup_summary_on">Automatic: %1$s · last backup %2$s</string>
+    <string name="backup_section">Back up</string>
+    <string name="backup_now">Back up now</string>
+    <string name="backup_now_sub">Every task and setting in one database file (.db) you keep</string>
+    <string name="backup_now_sub_locked">Every task and setting in one password-protected file (.db.enc)</string>
+    <string name="backup_json">Readable backup (JSON)</string>
+    <string name="backup_json_sub">Every task and setting as plain text. Never password-protected, and leaves out the backup password</string>
+    <string name="restore_backup">Restore backup</string>
+    <string name="restore_backup_sub">From your backup folder, or any .db, .json or .enc backup file</string>
+    <string name="restore_a_backup">Restore a backup</string>
+    <string name="backup_password">Backup password</string>
+    <string name="backup_password_on">On: backups are encrypted (AES-256)</string>
+    <string name="backup_password_off">Off: anyone with a backup file can open it</string>
+    <string name="backup_password_explain">Backups made from now on, by hand and automatic, are encrypted with this password. They can’t be restored without it, and it can’t be recovered, so keep it somewhere safe.</string>
+    <string name="new_password">New password</string>
+    <string name="repeat_password">Repeat the password</string>
+    <string name="remove_password">Remove</string>
+    <string name="password_too_short">At least %1$d characters</string>
+    <string name="passwords_differ">The passwords are not the same</string>
+    <string name="backup_password_set">Backups will be password-protected</string>
+    <string name="backup_password_removed">Backups will no longer be password-protected</string>
+    <string name="auto_backup">Automatic backups</string>
+    <string name="backup_folder">Backup folder</string>
+    <string name="choose_folder">Choose a folder</string>
+    <string name="backup_frequency">How often</string>
+    <string name="daily">Daily</string>
+    <string name="weekly">Weekly</string>
+    <string name="monthly">Monthly</string>
+    <string name="backup_keep">Backups to keep</string>
+    <string name="backup_on_leave">Back up every time you leave the app</string>
+    <string name="backup_on_leave_sub">When something changed since the last backup</string>
+    <string name="backup_to_folder_now">Back up to the folder now</string>
+    <string name="last_backup">Last backup: %1$s</string>
+    <string name="backup_failed_line">The last automatic backup failed: %1$s</string>
+    <string name="auto_backup_note">Each backup is a new file named with its date and time. The folder keeps the latest ones and deletes older automatic backups; files you saved there yourself are never deleted. Choose a folder on an SD card, or one your file app copies elsewhere, to keep backups safe if the phone is lost.</string>
+    <string name="backup_no_folder">No backup folder chosen</string>
+    <string name="backup_nothing_yet">Nothing to back up yet: the folder has backups and this phone has no tasks. Restore a backup first, or add a task.</string>
+    <string name="folder_no_access">This folder can’t be used: the file app didn’t give lasting access to it</string>
+    <string name="export_section">Export</string>
+    <string name="backup_privacy">Backups are files on this phone, or in the folder you choose. The app has no internet access and never uploads them.</string>
+    <string name="cannot_open_file">The file can’t be opened</string>
+    <string name="file_too_large">The file is too large to be a backup</string>
+    <string name="channel_backup">Backups</string>
+    <string name="channel_backup_desc">When an automatic backup fails</string>
+    <string name="backup_failed_title">Automatic backup failed</string>
+    <string name="backup_failed_auto">%1$s. Tap to check Backup &amp; restore.</string>
+    <string name="restore_folder_title">Your backup folder</string>
+    <string name="restore_choose_folder">Choose the backup folder</string>
+    <string name="restore_choose_folder_sub">The folder your backups are in, to list them here</string>
+    <string name="restore_change_folder">Tap to choose another folder</string>
+    <string name="restore_looking">Looking for backups…</string>
+    <string name="restore_none">No backups in this folder yet</string>
+    <string name="restore_no_access">This folder can’t be read any more. Choose it again.</string>
+    <string name="restore_latest">Latest</string>
+    <string name="restore_other_title">Other files</string>
+    <string name="restore_other_file">Restore another file</string>
+    <string name="restore_other_file_sub">A .db, .json or password-protected .enc backup from anywhere on the phone</string>
+    <string name="restore_latest_q">Restore the latest backup?</string>
+    <string name="restore_this_q">Restore this backup?</string>
+    <string name="restore_warning">Every task, status, project, tag and setting on this phone is replaced by the backup’s.</string>
+    <string name="backup_is_protected">This backup is password-protected. Enter its password.</string>
+    <string name="wrong_backup_password">Wrong password, or the file is damaged</string>
+    <string name="restore_reading">Reading the backup…</string>
+    <string name="restore_working">Restoring…</string>
+    <string name="restore_done">Backup restored</string>
+    <string name="restore_newer">This backup was made by a newer version of Task Tracker. Update the app, then restore it.</string>
+    <string name="restore_password_from_backup">Backups are now password-protected with the backup password saved in the backup.</string>
+    <string name="restore_no_password">The backup had no backup password, so backups are no longer password-protected.</string>
+    <string name="restore_choose_backup_folder">Choose the backup folder again in Backup &amp; restore: this installation has no access to the one saved in the backup.</string>
+    <plurals name="backup_keep_value">
+        <item quantity="one">The latest backup</item>
+        <item quantity="other">The latest %1$d</item>
+    </plurals>
+    <plurals name="restore_n_tasks">
+        <item quantity="one">%1$d task is back, with your statuses, projects, tags and settings.</item>
+        <item quantity="other">%1$d tasks are back, with your statuses, projects, tags and settings.</item>
+    </plurals>
 </resources>

@@ -1,13 +1,18 @@
 package io.github.tanay7.tasks.system;
 
+import android.app.Activity;
 import android.app.Application;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 
 import io.github.tanay7.tasks.data.Prefs;
 import io.github.tanay7.tasks.data.Repo;
 
-/** Wires reminders and the widget to every data change, and tidies the trash once per start. */
+/**
+ * Wires reminders and the widget to every data change, tidies the trash once per start, runs a
+ * backup that is due and notices when the app is left (for "Back up every time you leave the app").
+ */
 public class TasksApp extends Application {
 
     @Override
@@ -32,6 +37,34 @@ public class TasksApp extends Application {
             Repo repo = Repo.get(this);
             if (prefs.trashDays() > 0) repo.purgeOldTrash(prefs.trashDays());
             Reminders.scheduleAll(this);
+            AutoBackup.schedule(this);
+            if (AutoBackup.isDue(prefs, System.currentTimeMillis())) {
+                new Thread(() -> AutoBackup.runIfDue(this), "backup-due").start();
+            }
         });
+        registerActivityLifecycleCallbacks(new Leaving());
+    }
+
+    /** Counts the app's started screens: when the last one stops (not for a rotation), the app was left. */
+    static final class Leaving implements ActivityLifecycleCallbacks {
+        private int started;
+
+        @Override
+        public void onActivityStarted(Activity a) {
+            started++;
+            AutoBackup.awayOnPurpose = false;
+        }
+
+        @Override
+        public void onActivityStopped(Activity a) {
+            started = Math.max(0, started - 1);
+            if (started == 0 && !a.isChangingConfigurations()) AutoBackup.onLeave(a);
+        }
+
+        @Override public void onActivityCreated(Activity a, Bundle b) {}
+        @Override public void onActivityResumed(Activity a) {}
+        @Override public void onActivityPaused(Activity a) {}
+        @Override public void onActivitySaveInstanceState(Activity a, Bundle b) {}
+        @Override public void onActivityDestroyed(Activity a) {}
     }
 }

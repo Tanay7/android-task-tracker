@@ -288,6 +288,34 @@ final class Kit {
         return row;
     }
 
+    /** A titled card in a list of settings; returns the card to fill with {@link #settingRow}. */
+    static LinearLayout section(Context c, LinearLayout list, CharSequence title) {
+        list.addView(label(c, title));
+        LinearLayout card = card(c);
+        card.setPadding(dp(c, 14), dp(c, 4), dp(c, 14), dp(c, 4));
+        list.addView(card, lp(MATCH, WRAP));
+        return card;
+    }
+
+    /** A row of a settings card (with a divider above all but the first). */
+    static LinearLayout settingRow(Context c, LinearLayout card, int icon, CharSequence title, CharSequence subtitle,
+                                   CharSequence value, Runnable onClick) {
+        LinearLayout row = listRow(c, icon == 0 ? null : glyph(c, icon, c.getColor(R.color.primary), 36), title, subtitle, value);
+        if (onClick != null) clickable(row, v -> onClick.run());
+        if (card.getChildCount() > 0) card.addView(divider(c));
+        card.addView(row);
+        return row;
+    }
+
+    /** An on/off row of a settings card. */
+    static LinearLayout settingSwitch(Context c, LinearLayout card, CharSequence title, CharSequence subtitle, boolean on,
+                                      BoolCallback cb) {
+        if (card.getChildCount() > 0) card.addView(divider(c));
+        LinearLayout row = switchRow(c, title.toString(), subtitle == null ? null : subtitle.toString(), on, cb);
+        card.addView(row);
+        return row;
+    }
+
     static LinearLayout switchRow(Context c, String title, String subtitle, boolean checked, final BoolCallback cb) {
         LinearLayout row = listRow(c, null, title, subtitle, null);
         final android.widget.Switch sw = new android.widget.Switch(c);

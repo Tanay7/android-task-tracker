@@ -32,9 +32,10 @@ import io.github.tanay7.tasks.ui.TaskActivity;
  */
 public final class Reminders {
 
-    public static final String CHANNEL_REMINDERS = "reminders", CHANNEL_DIGEST = "digest", CHANNEL_TIMER = "timer";
+    public static final String CHANNEL_REMINDERS = "reminders", CHANNEL_DIGEST = "digest", CHANNEL_TIMER = "timer",
+            CHANNEL_BACKUP = "backup";
     static final String TAG_TASK = "task", TAG_TIMER = "timer";
-    static final int DIGEST_ID = 1;
+    static final int DIGEST_ID = 1, BACKUP_ID = 2;
 
     private Reminders() {}
 
@@ -54,6 +55,34 @@ public final class Reminders {
         t.setDescription(c.getString(R.string.channel_timer_desc));
         t.setShowBadge(false);
         nm.createNotificationChannel(t);
+        NotificationChannel b = new NotificationChannel(CHANNEL_BACKUP, c.getString(R.string.channel_backup),
+                NotificationManager.IMPORTANCE_DEFAULT);
+        b.setDescription(c.getString(R.string.channel_backup_desc));
+        nm.createNotificationChannel(b);
+    }
+
+    /** A scheduled backup failed: says why; a tap opens Backup & restore. */
+    public static void notifyBackupFailed(Context c, String why) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm == null || !nm.areNotificationsEnabled()) return;
+        Intent i = new Intent().setClassName(c, "io.github.tanay7.tasks.ui.BackupActivity")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        String text = c.getString(R.string.backup_failed_auto, why);
+        Notification n = new Notification.Builder(c, CHANNEL_BACKUP)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(c.getString(R.string.backup_failed_title))
+                .setContentText(text)
+                .setStyle(new Notification.BigTextStyle().bigText(text))
+                .setColor(c.getColor(R.color.brand))
+                .setAutoCancel(true)
+                .setContentIntent(PendingIntent.getActivity(c, 4000, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE))
+                .build();
+        nm.notify(BACKUP_ID, n);
+    }
+
+    public static void cancelBackupFailed(Context c) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm != null) nm.cancel(BACKUP_ID);
     }
 
     // ---------------------------------------------------------------- alarms

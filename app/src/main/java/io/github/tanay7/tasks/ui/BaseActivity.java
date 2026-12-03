@@ -50,6 +50,22 @@ abstract class BaseActivity extends Activity {
         if (!prefs.signature().equals(appearance)) recreate();
     }
 
+    /**
+     * Opening another app for a result (the file picker) isn't leaving the app: no backup on
+     * leaving for that. A phone without an app for it gets a message instead of a crash.
+     */
+    @Override
+    public void startActivityForResult(android.content.Intent intent, int requestCode, Bundle options) {
+        boolean other = intent.getComponent() == null || !getPackageName().equals(intent.getComponent().getPackageName());
+        if (other) io.github.tanay7.tasks.system.AutoBackup.awayOnPurpose = true;
+        try {
+            super.startActivityForResult(intent, requestCode, options);
+        } catch (android.content.ActivityNotFoundException e) {
+            if (other) io.github.tanay7.tasks.system.AutoBackup.awayOnPurpose = false;
+            Ui.toast(this, getString(R.string.no_file_app));
+        }
+    }
+
     /** Shows a dialog in the app font. */
     static AlertDialog show(AlertDialog.Builder builder) {
         AlertDialog d = builder.show();

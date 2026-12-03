@@ -3,6 +3,11 @@ package io.github.tanay7.tasks.data;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
 /** Settings, kept in one SharedPreferences file. */
 public final class Prefs {
 
@@ -30,7 +35,11 @@ public final class Prefs {
     private boolean b(String k, boolean d) { return sp.getBoolean(k, d); }
     private void put(String k, int v) { sp.edit().putInt(k, v).apply(); }
     private void put(String k, boolean v) { sp.edit().putBoolean(k, v).apply(); }
-    private void put(String k, String v) { sp.edit().putString(k, v).apply(); }
+    private void put(String k, String v) {
+        if (v == null) sp.edit().remove(k).apply();
+        else sp.edit().putString(k, v).apply();
+    }
+    private void put(String k, long v) { sp.edit().putLong(k, v).apply(); }
 
     // ---- appearance (same choices as Budget Tracker)
     public int theme() { return i("theme", THEME_SYSTEM); }
@@ -84,6 +93,118 @@ public final class Prefs {
     public void seenWelcome(boolean v) { put("seen_welcome", v); }
     public boolean completedTodayOpen() { return b("today_done_open", false); }
     public void completedTodayOpen(boolean v) { put("today_done_open", v); }
+
+    // ---- backups
+    /** The folder for automatic backups (a document tree URI), or null. */
+    public String backupFolder() { return sp.getString("backup_folder", null); }
+    public void backupFolder(String v) { put("backup_folder", v); }
+    /** Days between automatic backups: 0 (off), 1, 7 or 30. */
+    public int backupDays() { return i("backup_days", 0); }
+    public void backupDays(int v) { put("backup_days", v); }
+    /** How many automatic backups the folder keeps. */
+    public int backupKeep() { return Math.max(1, i("backup_keep", 3)); }
+    public void backupKeep(int v) { put("backup_keep", v); }
+    public boolean backupOnLeave() { return b("backup_on_leave", false); }
+    public void backupOnLeave(boolean v) { put("backup_on_leave", v); }
+    /** The password backups are encrypted with, or null. */
+    public String backupPassword() { return sp.getString("backup_password", null); }
+    public void backupPassword(String v) { put("backup_password", v); }
+    public long lastBackup() { return sp.getLong("last_backup", 0); }
+    public void lastBackup(long v) { put("last_backup", v); }
+    /** When an automatic backup was last tried (to wait a while after one failed). */
+    public long backupAttempt() { return sp.getLong("backup_attempt", 0); }
+    public void backupAttempt(long v) { put("backup_attempt", v); }
+    /** Why the last automatic backup failed, or null. */
+    public String backupError() { return sp.getString("backup_error", null); }
+    public void backupError(String v) { put("backup_error", v); }
+    /** What the data and settings were at the last backup (see system.AutoBackup). */
+    public String backupFingerprint() { return sp.getString("backup_fingerprint", ""); }
+    public void backupFingerprint(String v) { put("backup_fingerprint", v); }
+
+    // ---- what a backup carries
+
+    /**
+     * Every setting a backup carries, with its type ('i' whole number, 'b' yes/no, 's' text) and,
+     * for numbers, the allowed range. Not in this list (so never in a backup): how things stand on
+     * this phone (the last tab, the last backup and its error, permissions asked for).
+     */
+    private static final Object[][] SETTINGS = {
+            // look
+            {"theme", 'i', 0, THEME_COUNT - 1}, {"accent", 'i', 0, 51}, {"font", 's'}, {"text_size", 'i', 0, 4},
+            {"compact", 'b'},
+            // behaviour
+            {"start_tab", 'i', 0, 4}, {"week_sunday", 'b'}, {"confirm_delete", 'b'}, {"haptics", 'b'},
+            {"board_cancelled", 'b'}, {"default_priority", 'i', 0, Model.P_URGENT}, {"trash_days", 'i', 0, 3650},
+            // notifications
+            {"remind_time", 'i', 0, 24 * 60 - 1}, {"digest", 'b'}, {"digest_time", 'i', 0, 24 * 60 - 1},
+            // pages
+            {"tasks_query", 's'}, {"stats_period", 'i', 0, 3}, {"today_done_open", 'b'}, {"seen_welcome", 'b'},
+            // backups
+            {"backup_folder", 's'}, {"backup_days", 'i', 0, 366}, {"backup_keep", 'i', 1, 30}, {"backup_on_leave", 'b'},
+            {"backup_password", 's'}};
+
+    /** Only in database backups (which are encrypted with it): never in the readable JSON backup. */
+    private static final List<String> SECRET = Arrays.asList("backup_password");
+
+    /** Change by just using the app: not worth a backup of their own. */
+    public static final List<String> PAGE_STATE = Arrays.asList("tasks_query", "stats_period", "today_done_open");
+
+    /** The version of the settings in backups made now. */
+    public static final int SETTINGS_VERSION = 1;
+
+    /**
+     * The settings a backup carries, as typed text ("i:3", "b:true", "s:inter"): every one that is
+     * set, the secrets only {@code withSecrets}.
+     */
+    public Map<String, String> backedUp(boolean withSecrets) {
+        Map<String, ?> all = sp.getAll();
+        Map<String, String> out = new TreeMap<>();
+        for (Object[] p : SETTINGS) {
+            String key = (String) p[0];
+            if (!withSecrets && SECRET.contains(key)) continue;
+            Object v = all.get(key);
+            char type = (Character) p[1];
+            if (type == 'i' && v instanceof Integer) out.put(key, "i:" + v);
+            else if (type == 'b' && v instanceof Boolean) out.put(key, "b:" + v);
+            else if (type == 's' && v instanceof String) out.put(key, "s:" + v);
+        }
+        return out;
+    }
+
+    /**
+     * Applies the settings of a backup ({@link #backedUp}): a setting the backup doesn't have
+     * goes back to its default, so the result is the state the backup was made in. The secrets are
+     * only touched {@code withSecrets}. A value of the wrong type, out of range or too long is
+     * skipped (the setting stays as it is), so a damaged backup can't break the app.
+     */
+    public void restoreBackedUp(Map<String, String> values, boolean withSecrets) {
+        SharedPreferences.Editor e = sp.edit();
+        for (Object[] p : SETTINGS) {
+            String key = (String) p[0];
+            if (!withSecrets && SECRET.contains(key)) continue;
+            String v = values.get(key);
+            if (v == null) {
+                e.remove(key);
+                continue;
+            }
+            char type = (Character) p[1];
+            if (v.length() < 2 || v.charAt(0) != type || v.charAt(1) != ':' || v.length() > 4000) continue;
+            String raw = v.substring(2);
+            try {
+                if (type == 'i') {
+                    int n = Integer.parseInt(raw);
+                    if (n >= (Integer) p[2] && n <= (Integer) p[3]) e.putInt(key, n);
+                } else if (type == 'b') {
+                    if (raw.equals("true") || raw.equals("false")) e.putBoolean(key, Boolean.parseBoolean(raw));
+                } else {
+                    e.putString(key, raw);
+                }
+            } catch (NumberFormatException ignored) {
+                // stays as it is
+            }
+        }
+        e.commit();
+    }
 
     /** Changes when anything that needs a screen rebuild changes. */
     public String signature() {

@@ -263,6 +263,12 @@ final class TodayPage extends Page {
         lp.gravity = Gravity.CENTER_HORIZONTAL;
         lp.topMargin = Ui.dp(c, 4);
         box.addView(samples, lp);
+        // a new phone: the latest backup from the backup folder, or any backup file
+        TextView restore = Kit.button(c, c.getString(R.string.restore_a_backup), 2, v -> c.startActivity(
+                new android.content.Intent(c, RestoreActivity.class).putExtra(RestoreActivity.EXTRA_OFFER, true)));
+        LinearLayout.LayoutParams rp = Kit.lp(Kit.WRAP, Kit.WRAP);
+        rp.gravity = Gravity.CENTER_HORIZONTAL;
+        box.addView(restore, rp);
         card.addView(box);
         grid.addView(card);
     }

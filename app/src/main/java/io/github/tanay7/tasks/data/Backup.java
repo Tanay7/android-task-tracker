@@ -19,7 +19,11 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-/** Backups (a JSON file with everything) and a CSV of the tasks for spreadsheets. Files only: nothing goes online. */
+/**
+ * Readable backups (a JSON file with every task, status, project, tag, subtask and activity, and
+ * the settings except the backup password) and a CSV of the tasks for spreadsheets. Database-file
+ * backups are {@link DbBackup}. Files only: nothing goes online.
+ */
 public final class Backup {
 
     private Backup() {}
@@ -30,12 +34,22 @@ public final class Backup {
     private static final String[] TABLES = {"statuses", "projects", "tags", "tasks", "task_tags", "subtasks", "events"};
 
     public static void write(Repo repo, OutputStream out) throws IOException {
+        write(repo, null, out);
+    }
+
+    /** Writes everything, with the settings when {@code prefs} is given (never the backup password). */
+    public static void write(Repo repo, Prefs prefs, OutputStream out) throws IOException {
         try {
             JSONObject root = new JSONObject();
             root.put("format", FORMAT);
             root.put("version", FORMAT_VERSION);
             root.put("db_version", Db.VERSION);
             root.put("exported", System.currentTimeMillis());
+            if (prefs != null) {
+                JSONObject settings = new JSONObject();
+                for (Map.Entry<String, String> e : prefs.backedUp(false).entrySet()) settings.put(e.getKey(), e.getValue());
+                root.put("settings", settings);
+            }
             SQLiteDatabase db = repo.db();
             for (String table : TABLES) {
                 JSONArray rows = new JSONArray();
@@ -64,14 +78,30 @@ public final class Backup {
     }
 
     /** Thrown for a file that is not one of this app's backups. */
-    public static final class NotABackup extends IOException {
+    public static class NotABackup extends IOException {
         public NotABackup(String m) {
             super(m);
         }
     }
 
+    /** Thrown for a backup made by a newer version of the app, which this one can't read. */
+    public static final class NewerBackup extends NotABackup {
+        public NewerBackup() {
+            super("newer");
+        }
+    }
+
     /** Replaces everything with the backup. Nothing changes if the file cannot be read. */
     public static int restore(Repo repo, InputStream in) throws IOException {
+        return restore(repo, null, in);
+    }
+
+    /**
+     * Replaces everything with the backup, and the settings with its settings when it has them
+     * and {@code prefs} is given (the backup password stays as it is). Nothing changes if the
+     * file cannot be read. Returns the number of tasks.
+     */
+    public static int restore(Repo repo, Prefs prefs, InputStream in) throws IOException {
         JSONObject root;
         try {
             root = new JSONObject(readAll(in));
@@ -79,7 +109,7 @@ public final class Backup {
             throw new NotABackup("not JSON");
         }
         if (!FORMAT.equals(root.optString("format"))) throw new NotABackup("format");
-        if (root.optInt("version", 0) > FORMAT_VERSION) throw new NotABackup("newer");
+        if (root.optInt("version", 0) > FORMAT_VERSION || root.optInt("db_version", 0) > Db.VERSION) throw new NewerBackup();
         int tasks = 0;
         SQLiteDatabase db = repo.db();
         db.beginTransaction();
@@ -122,6 +152,17 @@ public final class Backup {
             throw new NotABackup(String.valueOf(e.getMessage()));
         } finally {
             db.endTransaction();
+        }
+        JSONObject settings = root.optJSONObject("settings");
+        if (prefs != null && settings != null) {
+            Map<String, String> values = new java.util.HashMap<>();
+            java.util.Iterator<String> keys = settings.keys();
+            while (keys.hasNext()) {
+                String k = keys.next();
+                Object v = settings.opt(k);
+                if (v instanceof String) values.put(k, (String) v);
+            }
+            prefs.restoreBackedUp(values, false);
         }
         repo.changed(Collections.emptyList());
         return tasks;
