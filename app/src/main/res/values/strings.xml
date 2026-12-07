@@ -560,12 +560,12 @@
     <string name="backup_summary_on">Automatic: %1$s · last backup %2$s</string>
     <string name="backup_section">Back up</string>
     <string name="backup_now">Back up now</string>
-    <string name="backup_now_sub">Every task and setting in one database file (.db) you keep</string>
-    <string name="backup_now_sub_locked">Every task and setting in one password-protected file (.db.enc)</string>
+    <string name="backup_now_sub">Every task, setting and attachment in one file (.zip) you keep</string>
+    <string name="backup_now_sub_locked">Every task, setting and attachment in one password-protected file (.zip.enc)</string>
     <string name="backup_json">Readable backup (JSON)</string>
-    <string name="backup_json_sub">Every task and setting as plain text. Never password-protected, and leaves out the backup password</string>
+    <string name="backup_json_sub">Every task and setting as plain text, without the attached files. Never password-protected, and leaves out the backup password</string>
     <string name="restore_backup">Restore backup</string>
-    <string name="restore_backup_sub">From your backup folder, or any .db, .json or .enc backup file</string>
+    <string name="restore_backup_sub">From your backup folder, or any .zip, .db, .json or .enc backup file</string>
     <string name="restore_a_backup">Restore a backup</string>
     <string name="backup_password">Backup password</string>
     <string name="backup_password_on">On: backups are encrypted (AES-256)</string>
@@ -613,7 +613,7 @@
     <string name="restore_latest">Latest</string>
     <string name="restore_other_title">Other files</string>
     <string name="restore_other_file">Restore another file</string>
-    <string name="restore_other_file_sub">A .db, .json or password-protected .enc backup from anywhere on the phone</string>
+    <string name="restore_other_file_sub">A .zip, .db, .json or password-protected .enc backup from anywhere on the phone</string>
     <string name="restore_latest_q">Restore the latest backup?</string>
     <string name="restore_this_q">Restore this backup?</string>
     <string name="restore_warning">Every task, status, project, tag and setting on this phone is replaced by the backup’s.</string>

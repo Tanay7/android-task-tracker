@@ -1,8 +1,8 @@
 # Task Tracker
 
 A feature-rich, fully offline task tracker for **Android 16 and Android 17**. It has custom statuses on a board,
-completion rates and statistics, reminders, repeating tasks, subtasks and time tracking. It also has
-password-protected and automatic backups, and the 59 background themes of Budget Tracker.
+completion rates and statistics, reminders, repeating tasks, subtasks, attached photos and files, and time tracking.
+It also has password-protected and automatic backups, and the 59 background themes of Budget Tracker.
 
 There's no account, no internet permission and no tracking. Your tasks stay on the device unless you back them up
 or export them yourself.
@@ -60,6 +60,7 @@ or export them yourself.
 - **Custom statuses**: rename, recolour and reorder them, or add your own. Each one counts as *To do*,
   *In progress*, *Waiting*, *Done* or *Cancelled* for progress and statistics.
 - **Subtasks** have their own progress. Add several at once by separating them with `;`.
+- **Attachments**: attach photos and files to a task (see [Attachments](#attachments)).
 - **Repeats** can be:
   - daily
   - weekly, on the days you choose
@@ -107,6 +108,31 @@ Statistics cover the last 7, 30 or 90 days, or all time:
 - **CSV export** for Excel, Sheets or LibreOffice. It's formula-safe: a cell starting with `=`, `+`, `-` or `@` is never
   run as a formula.
 
+## Attachments
+
+![A task's attachments, and a photo in the viewer](docs/attachments.png)
+
+In the task editor, **Attachments → Attach** offers three ways to add something:
+- **Take a photo** with the camera app
+- **Photos from the gallery**, through Android's photo picker (several at once)
+- **Any file**: a PDF, a document, a recording or anything else, through the system file picker (several at once)
+
+Photos show as thumbnails. Tap one to see it full screen, then open it in another app, share it, or remove it.
+Tap any other file to open it in an app that can show it. Long-press any attachment for the same choices. The task
+list shows a paperclip with the number of attachments.
+
+- **Copies are kept in the app.** An attachment stays even if the original is moved or deleted, and it is part of
+  full backups.
+- **Photos are made smaller**: at most 2048 pixels on the long side, turned the way the camera was held, and saved as
+  JPEG (PNG for pictures with transparency). That is about 0.5 MB a photo, still sharp on any screen. Other files are
+  kept exactly as they are, up to 25 MB each.
+- On a saved task, an attachment is kept as soon as it's added. On a new task it is kept when you save the task, and
+  deleted if you discard it.
+- Duplicating a task copies its attachments. Deleting a task for good, from the trash, deletes them.
+- The app needs **no camera or storage permission**. The camera app saves the photo into a place the app gives it,
+  and pickers hand over only the files you choose. Other apps get read-only access to a single attachment, only when
+  you open or share it.
+
 ## Backup and restore
 
 ![Backup & restore and Restore backup](docs/backup.png)
@@ -116,9 +142,9 @@ folder you choose. The app has no internet access, so it never uploads anything.
 
 | Backup | File | Has | Password |
 |---|---|---|---|
-| **Back up now** | `tasks-backup-2026-12-03.db` | the whole database (tasks, statuses, projects, tags, subtasks, activity, trash) and every setting | yes, when a backup password is set (`.db.enc`) |
-| **Readable backup** | `tasks-backup-2026-12-03.json` | the same data and settings, as plain text you can read or process | never; it leaves out the backup password |
-| **Automatic backup** | `tasks-backup-2026-12-03_143005.db` | the same as *Back up now* | yes, when set (`.db.enc`) |
+| **Back up now** | `tasks-backup-2026-12-03.zip` | the whole database (tasks, statuses, projects, tags, subtasks, activity, trash), every setting and every attached file | yes, when a backup password is set (`.zip.enc`) |
+| **Readable backup** | `tasks-backup-2026-12-03.json` | the same data and settings, as plain text you can read or process; it lists attachments but doesn't hold the files | never; it leaves out the backup password |
+| **Automatic backup** | `tasks-backup-2026-12-03_143005.zip` | the same as *Back up now* | yes, when set (`.zip.enc`) |
 | **Export as spreadsheet** | `tasks-2026-12-03.csv` | one row per task, for spreadsheets | no; this is an export, not a backup |
 
 ### Automatic backups
@@ -147,7 +173,8 @@ garbage. The password can't be recovered, so keep it somewhere safe.
 - lists the backups in the backup folder, the latest first, with their date, time and size. Password-protected
   backups show a lock.
 - restores a backup when you tap it.
-- lets you pick any other `.db`, `.json` or `.enc` backup file from anywhere on the phone.
+- lets you pick any other `.zip`, `.db`, `.json` or `.enc` backup file from anywhere on the phone. Backups made
+  before version 1.2 (`.db`, without attachments) still restore.
 
 A restore replaces every task, status, project, tag and setting with the backup's. Before anything is replaced, the
 file is checked: it must be a Task Tracker backup, undamaged, and not made by a newer version of the app. If the
@@ -200,6 +227,8 @@ foldables (folded and unfolded), tablets, in landscape, in split screen, and in 
 | `SCHEDULE_EXACT_ALARM` | reminders at the exact minute (optional; you can turn it off in system settings) |
 | `RECEIVE_BOOT_COMPLETED` | to set reminders and the backup schedule again after a restart |
 | `VIBRATE` | haptic feedback |
+
+Attachments need no permission: see [Attachments](#attachments).
 
 The app doesn't request `INTERNET`, so it can't send anything anywhere. Android's own cloud backup is turned off
 (`allowBackup="false"`). Your data leaves the phone only as files you choose to make.
@@ -270,6 +299,16 @@ In Android Studio, run `./gradlew test` instead. There are 95 tests.
   - a readable backup
   - a file that isn't a backup
   - reminders of replaced tasks cancelled
+- `AttachmentsTest`: attached files. It covers:
+  - big photos made smaller, other files kept as they are, files over 25 MB refused
+  - attachments copied with a duplicated task, and deleted with a task deleted for good or with everything
+  - full `.zip` backups (with and without a password) bringing back every file
+  - a backup from before attachments still restoring
+  - a backup that tries to write outside the attachments folder, or has no database, refused
+  - files no attachment uses cleaned up
+- `AttachmentEditorTest`: attaching in the task editor with the real dialogs. It covers a file from the picker, a
+  photo from the camera app (with the screen turned while the camera is open), the attachments of a new task kept on
+  Save and deleted on Discard, the photo viewer and removing, and that other apps can only read attachments.
 - `ScreensTest`: every screen on six window sizes, in all 59 themes and every font and text size. It also covers the
   editor's unsaved-changes flow, quick add, selection, and the Backup and Restore screens on a phone and a tablet.
 
@@ -283,13 +322,14 @@ so `scripts/test-stubs` stands in for them.
 app/src/main/java/io/github/tanay7/tasks/
   data/    Model, Db (SQLite), Repo (all reads and writes, undo), QuickParse, Recurrence, Stats,
            TaskQuery (filter/sort/group), Prefs (settings, and those a backup carries),
-           Backup (JSON + CSV), DbBackup (database backups), Crypto (AES-256-GCM, PBKDF2)
+           Backup (JSON + CSV), DbBackup (full .zip and database backups), Crypto (AES-256-GCM, PBKDF2),
+           Attachments (copying, shrinking photos, thumbnails, cleanup)
   ui/      MainActivity + Today/Tasks/Board/Calendar/Stats pages, TaskActivity (editor),
            Settings, Appearance, Manage (statuses, projects, tags, trash), BackupActivity,
            RestoreActivity, QuickAdd, Batch, Pickers, charts (Ring, Bar, Donut, Heatmap),
            Kit/Ui helpers, themes (Appearance, Typo)
   system/  TasksApp, Reminders (alarms, notifications, timers), AlarmReceiver, AutoBackup,
-           TaskWidget, WidgetAction
+           AttachmentProvider (files for other apps and the camera), TaskWidget, WidgetAction
 app/src/test/  unit and Robolectric tests (TestFolder: a backup folder in memory)
 scripts/       build-apks.sh, test.sh
 docs/          screenshots
