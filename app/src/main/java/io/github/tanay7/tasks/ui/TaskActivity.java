@@ -3,21 +3,36 @@ package io.github.tanay7.tasks.ui;
 import android.Manifest;
 import android.app.AlarmManager;
 import android.app.AlertDialog;
+import android.app.Dialog;
+import android.content.ClipData;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.Editable;
 import android.text.InputType;
+import android.text.TextUtils;
 import android.text.TextWatcher;
+import android.text.format.Formatter;
+import android.util.LruCache;
+import android.provider.MediaStore;
 import android.view.Gravity;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -25,31 +40,56 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.File;
+import java.io.IOException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import io.github.tanay7.tasks.R;
+import io.github.tanay7.tasks.data.Attachments;
 import io.github.tanay7.tasks.data.Model;
 import io.github.tanay7.tasks.data.Repo;
+import io.github.tanay7.tasks.system.AttachmentProvider;
 
-/** Adds or edits a task. Nothing is saved until Save (subtask ticks and the timer of a saved task are saved at once). */
+/**
+ * Adds or edits a task. Nothing is saved until Save (subtask ticks, the timer and attachments of a
+ * saved task are saved at once; a new task's attachments are kept with it when it is saved).
+ */
 public class TaskActivity extends BaseActivity {
 
     public static final String EXTRA_ID = "id", EXTRA_TITLE = "title", EXTRA_DUE = "due", EXTRA_TIME = "time",
             EXTRA_PRIORITY = "priority", EXTRA_PROJECT = "project", EXTRA_STATUS = "status", EXTRA_TAGS = "tags",
             EXTRA_REPEAT = "repeat";
-    private static final int REQ_NOTIFY = 41;
+    private static final int REQ_NOTIFY = 41, REQ_CAMERA = 42, REQ_PHOTOS = 43, REQ_FILES = 44;
+    /** Copies files in, one at a time; small pictures are made on their own thread. */
+    private static final ExecutorService IMPORT = Executors.newSingleThreadExecutor(), THUMBS = Executors.newSingleThreadExecutor();
+    private static final LruCache<String, Bitmap> THUMB_CACHE = new LruCache<String, Bitmap>(16 * 1024 * 1024) {
+        @Override
+        protected int sizeOf(String key, Bitmap b) {
+            return b.getAllocationByteCount();
+        }
+    };
 
     private Model.Task t;
     private List<Model.Subtask> subs = new ArrayList<>();
+    /** The task's attachments; those with no id belong to a new task and are added when it is saved. */
+    private List<Model.Attachment> atts = new ArrayList<>();
+    /** The photo the camera app is taking (its file name in the cache). */
+    private String capture;
+    private int importing;
+    private boolean discarded;
     private String initial;
     private boolean isNew;
 
     private EditText titleField, notesField;
-    private LinearLayout statusBox, priorityBox, detailsBox, subsBox, timeBox, activityBox;
+    private LinearLayout statusBox, priorityBox, detailsBox, subsBox, attsBox, timeBox, activityBox;
     private final Handler ticker = new Handler(Looper.getMainLooper());
     private TextView clock;
 
@@ -61,6 +101,8 @@ public class TaskActivity extends BaseActivity {
             fromJson(state.getString("task"));
             initial = state.getString("initial");
             isNew = t.id == 0;
+            capture = state.getString("capture");
+            if (t.id > 0) atts = repo.attachments(t.id);
         } else if (id > 0) {
             t = repo.task(id);
             if (t == null || t.deleted != 0) {
@@ -69,6 +111,7 @@ public class TaskActivity extends BaseActivity {
                 return;
             }
             subs = repo.subtasks(id);
+            atts = repo.attachments(id);
             initial = json();
         } else {
             isNew = true;
@@ -98,6 +141,7 @@ public class TaskActivity extends BaseActivity {
         readFields();
         out.putString("task", json());
         out.putString("initial", initial);
+        out.putString("capture", capture);
     }
 
     @Override
@@ -144,6 +188,11 @@ public class TaskActivity extends BaseActivity {
         subsBox.setPadding(Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 8));
         c.addView(subsBox, Kit.lp(Kit.MATCH, Kit.WRAP));
 
+        c.addView(Kit.label(this, getString(R.string.attachments)));
+        attsBox = Kit.card(this);
+        attsBox.setPadding(Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12));
+        c.addView(attsBox, Kit.lp(Kit.MATCH, Kit.WRAP));
+
         c.addView(Kit.label(this, getString(R.string.notes)));
         notesField = Kit.field(this);
         notesField.setHint(R.string.notes_hint);
@@ -175,6 +224,7 @@ public class TaskActivity extends BaseActivity {
         fillPriority();
         fillDetails();
         fillSubtasks();
+        fillAttachments();
         fillTime();
         fillActivity();
     }
@@ -409,6 +459,332 @@ public class TaskActivity extends BaseActivity {
         subsBox.addView(add);
     }
 
+    // ---------------------------------------------------------------- attachments
+
+    private void fillAttachments() {
+        if (attsBox == null) return;
+        attsBox.removeAllViews();
+        if (atts.isEmpty() && importing == 0) {
+            TextView hint = Kit.text(this, getString(R.string.attachments_empty), 13, R.color.text3);
+            hint.setPadding(Ui.dp(this, 4), 0, Ui.dp(this, 4), Ui.dp(this, 10));
+            attsBox.addView(hint);
+        }
+        FlowLayout grid = Kit.flow(this);
+        int size = Ui.dp(this, 96);
+        for (Model.Attachment a : atts) grid.addView(tile(a, size));
+        for (int i = 0; i < importing; i++) {
+            FrameLayout busy = tileFrame(size);
+            TextView adding = Kit.text(this, getString(R.string.attaching), 13, R.color.text2);
+            adding.setGravity(Gravity.CENTER);
+            busy.addView(adding, new FrameLayout.LayoutParams(Kit.MATCH, Kit.MATCH));
+            grid.addView(busy);
+        }
+        FrameLayout add = tileFrame(size);
+        LinearLayout inner = Kit.column(this);
+        inner.setGravity(Gravity.CENTER);
+        inner.addView(Kit.vector(this, R.drawable.ic_attach, getColor(R.color.primary), 26));
+        TextView label = Kit.bold(this, getString(R.string.add_attachment), 13, R.color.primary);
+        label.setPadding(0, Ui.dp(this, 6), 0, 0);
+        inner.addView(label);
+        add.addView(inner, new FrameLayout.LayoutParams(Kit.MATCH, Kit.MATCH));
+        add.setContentDescription(getString(R.string.add_attachment));
+        add.setOnClickListener(v -> chooseSource());
+        grid.addView(add);
+        attsBox.addView(grid, Kit.lp(Kit.MATCH, Kit.WRAP));
+    }
+
+    /** A rounded, tappable square. */
+    private FrameLayout tileFrame(int size) {
+        FrameLayout f = new FrameLayout(this);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(getColor(R.color.surface2));
+        bg.setCornerRadius(Ui.dp(this, 12));
+        f.setBackground(bg);
+        GradientDrawable mask = new GradientDrawable();
+        mask.setColor(Color.WHITE);
+        mask.setCornerRadius(Ui.dp(this, 12));
+        f.setForeground(new RippleDrawable(ColorStateList.valueOf(getColor(R.color.ripple)), null, mask));
+        f.setClipToOutline(true);
+        f.setLayoutParams(new android.view.ViewGroup.LayoutParams(size, size));
+        return f;
+    }
+
+    private View tile(final Model.Attachment a, int size) {
+        FrameLayout f = tileFrame(size);
+        f.setContentDescription(a.name);
+        if (a.isImage()) {
+            ImageView iv = new ImageView(this);
+            iv.setScaleType(ImageView.ScaleType.CENTER);
+            iv.setImageResource(R.drawable.ic_image);
+            iv.setImageTintList(ColorStateList.valueOf(getColor(R.color.text3)));
+            iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            f.addView(iv, new FrameLayout.LayoutParams(Kit.MATCH, Kit.MATCH));
+            loadThumb(iv, a, size);
+            f.setOnClickListener(v -> view(a));
+        } else {
+            LinearLayout col = Kit.column(this);
+            col.setGravity(Gravity.CENTER_HORIZONTAL);
+            col.setPadding(Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 8));
+            col.addView(Kit.vector(this, R.drawable.ic_file, getColor(R.color.info), 28));
+            TextView name = Kit.text(this, a.name, 12, R.color.text);
+            name.setGravity(Gravity.CENTER);
+            name.setMaxLines(2);
+            name.setEllipsize(TextUtils.TruncateAt.MIDDLE);
+            name.setPadding(0, Ui.dp(this, 6), 0, 0);
+            col.addView(name);
+            TextView sz = Kit.text(this, Formatter.formatShortFileSize(this, a.size), 11, R.color.text3);
+            sz.setGravity(Gravity.CENTER);
+            col.addView(sz);
+            f.addView(col, new FrameLayout.LayoutParams(Kit.MATCH, Kit.MATCH));
+            f.setOnClickListener(v -> open(a, false));
+        }
+        f.setOnLongClickListener(v -> {
+            menu(a);
+            return true;
+        });
+        return f;
+    }
+
+    private void loadThumb(final ImageView iv, final Model.Attachment a, final int px) {
+        final String key = a.file + "@" + px;
+        Bitmap cached = THUMB_CACHE.get(key);
+        if (cached != null) {
+            showThumb(iv, cached);
+            return;
+        }
+        iv.setTag(key);
+        final Context app = getApplicationContext();
+        final Handler ui = new Handler(Looper.getMainLooper());
+        THUMBS.execute(() -> {
+            Bitmap b = Attachments.thumbnail(app, a, px);
+            if (b == null) return;
+            THUMB_CACHE.put(key, b);
+            ui.post(() -> {
+                if (key.equals(iv.getTag())) showThumb(iv, b);
+            });
+        });
+    }
+
+    private static void showThumb(ImageView iv, Bitmap b) {
+        iv.setImageTintList(null);
+        iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        iv.setImageBitmap(b);
+    }
+
+    private void chooseSource() {
+        String[] items = {getString(R.string.take_photo), getString(R.string.choose_photos), getString(R.string.choose_files)};
+        show(new AlertDialog.Builder(this).setTitle(R.string.attach_what).setItems(items, (d, which) -> {
+            if (which == 0) takePhoto();
+            else if (which == 1) {
+                startActivityForResult(new Intent(MediaStore.ACTION_PICK_IMAGES).putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, 20), REQ_PHOTOS);
+            } else {
+                startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), REQ_FILES);
+            }
+        }).setNegativeButton(android.R.string.cancel, null));
+    }
+
+    private void takePhoto() {
+        File f = AttachmentProvider.newCapture(this);
+        capture = f.getName();
+        Uri out = AttachmentProvider.captureUri(f);
+        Intent i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, out)
+                .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        i.setClipData(ClipData.newRawUri("", out));
+        startActivityForResult(i, REQ_CAMERA);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_CAMERA) {
+            File photo = AttachmentProvider.capture(this, capture);
+            capture = null;
+            if (photo == null) return;
+            if (resultCode == RESULT_OK && photo.length() > 0) {
+                String name = "Photo " + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH.mm.ss")) + ".jpg";
+                attach(Collections.singletonList(null), photo, name);
+            } else {
+                //noinspection ResultOfMethodCallIgnored
+                photo.delete();
+            }
+        } else if ((requestCode == REQ_PHOTOS || requestCode == REQ_FILES) && resultCode == RESULT_OK && data != null) {
+            List<Uri> uris = new ArrayList<>();
+            ClipData clip = data.getClipData();
+            if (clip != null) for (int i = 0; i < clip.getItemCount(); i++) {
+                if (clip.getItemAt(i).getUri() != null) uris.add(clip.getItemAt(i).getUri());
+            }
+            if (uris.isEmpty() && data.getData() != null) uris.add(data.getData());
+            if (!uris.isEmpty()) attach(uris, null, null);
+        }
+    }
+
+    /** Copies picked files (or the photo just taken) into the app on a background thread. */
+    private void attach(List<Uri> uris, File photo, String photoName) {
+        importing += uris.size();
+        fillAttachments();
+        final Context app = getApplicationContext();
+        final Handler ui = new Handler(Looper.getMainLooper());
+        IMPORT.execute(() -> {
+            for (Uri uri : uris) {
+                String name = uri != null ? Attachments.displayName(app, uri) : photoName;
+                Model.Attachment a = null;
+                String problem = null;
+                try {
+                    a = uri != null ? Attachments.importUri(app, uri) : Attachments.importFile(app, photo, photoName, "image/jpeg");
+                } catch (Attachments.TooLarge e) {
+                    problem = app.getString(R.string.attachment_too_large, name != null ? name : "?",
+                            Formatter.formatShortFileSize(app, Attachments.MAX_FILE));
+                } catch (IOException | RuntimeException e) {
+                    problem = app.getString(R.string.attachment_failed, name != null ? name : "?");
+                }
+                final Model.Attachment done = a;
+                final String why = problem;
+                ui.post(() -> attached(done, why));
+            }
+            if (photo != null) //noinspection ResultOfMethodCallIgnored
+                photo.delete();
+        });
+    }
+
+    private void attached(Model.Attachment a, String problem) {
+        importing = Math.max(0, importing - 1);
+        if (problem != null) Ui.toast(getApplicationContext(), problem);
+        if (a != null) {
+            boolean open = !isDestroyed() && !discarded;
+            if (t.id > 0) {
+                // a saved task (or a new one saved meanwhile): kept at once
+                a.taskId = t.id;
+                repo.addAttachment(a);
+            } else if (!open) {
+                Attachments.file(this, a.file).delete();
+                return;
+            }
+            if (open) atts.add(a);
+        }
+        if (!isDestroyed()) fillAttachments();
+    }
+
+    /** Shows a photo on its own, with what can be done with it. */
+    private void view(final Model.Attachment a) {
+        final Dialog d = new Dialog(this, android.R.style.Theme_DeviceDefault_NoActionBar);
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.BLACK);
+        ImageView iv = new ImageView(this);
+        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        iv.setContentDescription(a.name);
+        root.addView(iv, new FrameLayout.LayoutParams(Kit.MATCH, Kit.MATCH));
+        int side = Math.min(getResources().getDisplayMetrics().widthPixels, getResources().getDisplayMetrics().heightPixels);
+        final Handler ui = new Handler(Looper.getMainLooper());
+        final Context app = getApplicationContext();
+        THUMBS.execute(() -> {
+            Bitmap b = Attachments.thumbnail(app, a, side);
+            ui.post(() -> {
+                if (b != null) {
+                    iv.setImageBitmap(b);
+                } else if (d.isShowing()) {
+                    // a picture Android can't show (or a missing file): another app may
+                    d.dismiss();
+                    if (Attachments.file(app, a.file) != null && Attachments.file(app, a.file).isFile()) open(a, false);
+                    else Ui.toast(app, app.getString(R.string.attachment_missing));
+                }
+            });
+        });
+
+        LinearLayout top = Kit.row(this);
+        top.setBackgroundColor(0x66000000);
+        top.setPadding(Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 16), Ui.dp(this, 4));
+        ImageButton close = Kit.iconButton(this, R.drawable.ic_close, R.string.attachment_close, v -> d.dismiss());
+        close.setImageTintList(ColorStateList.valueOf(Color.WHITE));
+        top.addView(close);
+        TextView name = Kit.white(this, a.name, 15, true, 1f);
+        name.setSingleLine(true);
+        name.setEllipsize(TextUtils.TruncateAt.MIDDLE);
+        top.addView(name, Kit.weight(1));
+        root.addView(top, new FrameLayout.LayoutParams(Kit.MATCH, Kit.WRAP, Gravity.TOP));
+
+        LinearLayout bar = Kit.row(this);
+        bar.setBackgroundColor(0x66000000);
+        bar.setGravity(Gravity.CENTER);
+        bar.setPadding(Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 8));
+        bar.addView(viewerButton(R.drawable.ic_forward, R.string.attachment_open, () -> open(a, true)), Kit.weight(1));
+        bar.addView(viewerButton(R.drawable.ic_share, R.string.attachment_share, () -> share(a)), Kit.weight(1));
+        bar.addView(viewerButton(R.drawable.ic_delete, R.string.attachment_remove, () -> remove(a, d)), Kit.weight(1));
+        root.addView(bar, new FrameLayout.LayoutParams(Kit.MATCH, Kit.WRAP, Gravity.BOTTOM));
+
+        root.setOnApplyWindowInsetsListener((v, in) -> {
+            android.graphics.Insets bars = in.getInsets(android.view.WindowInsets.Type.systemBars()
+                    | android.view.WindowInsets.Type.displayCutout());
+            top.setPadding(Ui.dp(this, 4) + bars.left, Ui.dp(this, 4) + bars.top, Ui.dp(this, 16) + bars.right, Ui.dp(this, 4));
+            bar.setPadding(Ui.dp(this, 8) + bars.left, Ui.dp(this, 8), Ui.dp(this, 8) + bars.right, Ui.dp(this, 8) + bars.bottom);
+            return in;
+        });
+        d.setContentView(root);
+        if (d.getWindow() != null) {
+            d.getWindow().setLayout(Kit.MATCH, Kit.MATCH);
+            d.getWindow().setDecorFitsSystemWindows(false);
+        }
+        d.show();
+        Typo.apply(root);
+    }
+
+    private View viewerButton(int icon, int label, Runnable action) {
+        LinearLayout b = Kit.column(this);
+        b.setGravity(Gravity.CENTER);
+        b.setMinimumHeight(Ui.dp(this, 56));
+        b.setBackgroundResource(R.drawable.bg_drawer_item);
+        b.addView(Kit.vector(this, icon, Color.WHITE, 22));
+        TextView t = Kit.white(this, getString(label), 12, false, 0.9f);
+        t.setPadding(0, Ui.dp(this, 4), 0, 0);
+        b.addView(t);
+        b.setContentDescription(getString(label));
+        b.setOnClickListener(v -> action.run());
+        return b;
+    }
+
+    private void menu(final Model.Attachment a) {
+        String[] items = {getString(R.string.attachment_open), getString(R.string.attachment_share), getString(R.string.attachment_remove)};
+        show(new AlertDialog.Builder(this).setTitle(a.name).setItems(items, (d, which) -> {
+            if (which == 0) open(a, true);
+            else if (which == 1) share(a);
+            else remove(a, null);
+        }));
+    }
+
+    /** Opens an attachment in another app (always asking which with {@code choose}). */
+    private void open(Model.Attachment a, boolean choose) {
+        Uri uri = AttachmentProvider.uri(a);
+        Intent view = new Intent(Intent.ACTION_VIEW).setDataAndType(uri, a.mime.isEmpty() ? "*/*" : a.mime)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        view.setClipData(ClipData.newRawUri(a.name, uri));
+        startActivity(choose ? Intent.createChooser(view, a.name) : view);
+    }
+
+    private void share(Model.Attachment a) {
+        Uri uri = AttachmentProvider.uri(a);
+        Intent send = new Intent(Intent.ACTION_SEND).setType(a.mime.isEmpty() ? "application/octet-stream" : a.mime)
+                .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        send.setClipData(ClipData.newRawUri(a.name, uri));
+        startActivity(Intent.createChooser(send, getString(R.string.share)));
+    }
+
+    private void remove(final Model.Attachment a, final Dialog viewer) {
+        Ui.confirm(this, getString(R.string.remove_attachment_q, a.name), getString(R.string.remove_attachment_msg),
+                getString(R.string.attachment_remove), () -> {
+                    if (a.id > 0) repo.deleteAttachment(a);
+                    else Attachments.file(this, a.file).delete();
+                    atts.remove(a);
+                    if (viewer != null) viewer.dismiss();
+                    fillAttachments();
+                });
+    }
+
+    /** Deletes the files picked for a new task that isn't kept. */
+    private void discardPending() {
+        discarded = true;
+        for (Model.Attachment a : atts) if (a.id == 0) Attachments.file(this, a.file).delete();
+    }
+
     // ---------------------------------------------------------------- time tracking
 
     private void fillTime() {
@@ -584,7 +960,10 @@ public class TaskActivity extends BaseActivity {
         }
         show(new AlertDialog.Builder(this).setTitle(R.string.unsaved_title).setMessage(R.string.unsaved_msg)
                 .setPositiveButton(R.string.save, (d, w) -> save())
-                .setNegativeButton(R.string.discard, (d, w) -> finish())
+                .setNegativeButton(R.string.discard, (d, w) -> {
+                    discardPending();
+                    finish();
+                })
                 .setNeutralButton(android.R.string.cancel, null));
     }
 
@@ -601,6 +980,11 @@ public class TaskActivity extends BaseActivity {
             t.timerStart = saved.timerStart;
         }
         Repo.Change ch = repo.save(t, subs);
+        for (Model.Attachment a : atts) {
+            if (a.id != 0) continue;
+            a.taskId = t.id;
+            repo.addAttachment(a);
+        }
         initial = json();
         if (ch.nextDue != null) Ui.toast(this, getString(R.string.done_next, Ui.day(this, ch.nextDue.toEpochDay())));
         long remind = t.remindOffset >= 0 ? repo.remindTime(t) : t.remindAt;
@@ -673,6 +1057,13 @@ public class TaskActivity extends BaseActivity {
             JSONArray sa = new JSONArray();
             for (Model.Subtask s : subs) sa.put(new JSONObject().put("id", s.id).put("title", s.title).put("done", s.done));
             o.put("subs", sa);
+            JSONArray aa = new JSONArray();
+            for (Model.Attachment a : atts) {
+                if (a.id != 0) continue;
+                aa.put(new JSONObject().put("name", a.name).put("mime", a.mime).put("file", a.file).put("size", a.size)
+                        .put("added", a.added));
+            }
+            if (aa.length() > 0) o.put("atts", aa);
             return o.toString();
         } catch (JSONException e) {
             return "";
@@ -682,6 +1073,7 @@ public class TaskActivity extends BaseActivity {
     private void fromJson(String s) {
         t = new Model.Task();
         subs = new ArrayList<>();
+        atts = new ArrayList<>();
         try {
             JSONObject o = new JSONObject(s);
             t.id = o.getLong("id");
@@ -713,6 +1105,17 @@ public class TaskActivity extends BaseActivity {
                 st.title = so.getString("title");
                 st.done = so.getBoolean("done");
                 subs.add(st);
+            }
+            JSONArray aa = o.optJSONArray("atts");
+            if (aa != null) for (int i = 0; i < aa.length(); i++) {
+                JSONObject ao = aa.getJSONObject(i);
+                Model.Attachment a = new Model.Attachment();
+                a.name = ao.getString("name");
+                a.mime = ao.getString("mime");
+                a.file = ao.getString("file");
+                a.size = ao.getLong("size");
+                a.added = ao.getLong("added");
+                if (Attachments.safeName(a.file)) atts.add(a);
             }
         } catch (JSONException e) {
             if (t.statusId == 0) t.statusId = repo.todoStatus();

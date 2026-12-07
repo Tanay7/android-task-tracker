@@ -136,6 +136,11 @@ final class TaskRow {
             meta.addView(Kit.meta(c, R.drawable.ic_checklist, t.subDone + "/" + t.subTotal,
                     c.getColor(t.subDone == t.subTotal ? R.color.success : R.color.text3)));
         }
+        if (t.attachments > 0) {
+            TextView clip = Kit.meta(c, R.drawable.ic_attach, String.valueOf(t.attachments), c.getColor(R.color.text3));
+            clip.setContentDescription(c.getResources().getQuantityString(R.plurals.n_attachments, t.attachments, t.attachments));
+            meta.addView(clip);
+        }
         if (t.timerStart > 0) {
             meta.addView(Kit.meta(c, R.drawable.ic_timer, c.getString(R.string.timer_running), c.getColor(R.color.primary)));
         } else if (t.estimate > 0 || t.spent > 0) {

@@ -62,6 +62,13 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
 
+        <!-- Lets an app the user picks open or share an attached file, or save a photo just taken. -->
+        <provider
+            android:name=".system.AttachmentProvider"
+            android:authorities="io.github.tanay7.tasks.attachments"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
         <receiver
             android:name=".system.AlarmReceiver"
             android:exported="true">

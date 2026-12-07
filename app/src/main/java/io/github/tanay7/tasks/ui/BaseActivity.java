@@ -62,7 +62,9 @@ abstract class BaseActivity extends Activity {
             super.startActivityForResult(intent, requestCode, options);
         } catch (android.content.ActivityNotFoundException e) {
             if (other) io.github.tanay7.tasks.system.AutoBackup.awayOnPurpose = false;
-            Ui.toast(this, getString(R.string.no_file_app));
+            String action = intent.getAction();
+            Ui.toast(this, getString(android.provider.MediaStore.ACTION_IMAGE_CAPTURE.equals(action) ? R.string.no_camera_app
+                    : android.content.Intent.ACTION_VIEW.equals(action) ? R.string.no_app_to_open : R.string.no_file_app));
         }
     }
 

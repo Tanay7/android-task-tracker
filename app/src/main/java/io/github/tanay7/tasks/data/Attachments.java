@@ -88,12 +88,7 @@ public final class Attachments {
      */
     public static Model.Attachment importUri(Context c, Uri uri) throws IOException {
         ContentResolver cr = c.getContentResolver();
-        String name = null, mime = cr.getType(uri);
-        try (Cursor cur = cr.query(uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
-            if (cur != null && cur.moveToFirst() && !cur.isNull(0)) name = cur.getString(0);
-        } catch (RuntimeException ignored) {
-            // a provider without names
-        }
+        String name = displayName(c, uri), mime = cr.getType(uri);
         File tmp = new File(c.getCacheDir(), "import-" + UUID.randomUUID());
         try {
             try (InputStream in = cr.openInputStream(uri); OutputStream out = new FileOutputStream(tmp)) {
@@ -112,6 +107,16 @@ public final class Attachments {
             //noinspection ResultOfMethodCallIgnored
             tmp.delete();
         }
+    }
+
+    /** The name a picked file has in the app it came from, or null. */
+    public static String displayName(Context c, Uri uri) {
+        try (Cursor cur = c.getContentResolver().query(uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (cur != null && cur.moveToFirst() && !cur.isNull(0)) return cur.getString(0);
+        } catch (RuntimeException ignored) {
+            // a provider without names
+        }
+        return null;
     }
 
     /** {@link #importUri} of a file already on the device (a photo just taken). */

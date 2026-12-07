@@ -635,4 +635,29 @@
         <item quantity="other">%1$d tasks are back, with your statuses, projects, tags and settings.</item>
     </plurals>
     <string name="built_by" translatable="false">Built by Tanay C</string>
+
+    <!-- attachments -->
+    <string name="attachments">Attachments</string>
+    <string name="add_attachment">Attach</string>
+    <string name="attach_what">Attach</string>
+    <string name="take_photo">Take a photo</string>
+    <string name="choose_photos">Photos from the gallery</string>
+    <string name="choose_files">Any file</string>
+    <string name="attachments_empty">Add photos, PDFs or any other file. Copies are kept in the app, so they stay even if the original is moved or deleted.</string>
+    <string name="attaching">Adding…</string>
+    <string name="attachment_open">Open with…</string>
+    <string name="attachment_share">Share</string>
+    <string name="attachment_remove">Remove</string>
+    <string name="remove_attachment_q">Remove “%1$s”?</string>
+    <string name="remove_attachment_msg">The app’s copy of the file is deleted. The original, if it still exists, isn’t touched.</string>
+    <string name="attachment_too_large">“%1$s” is over %2$s and wasn’t attached</string>
+    <string name="attachment_failed">“%1$s” couldn’t be attached</string>
+    <string name="attachment_missing">The file is missing</string>
+    <string name="no_app_to_open">No app on this device can open this file</string>
+    <string name="no_camera_app">No camera app was found</string>
+    <string name="attachment_close">Close</string>
+    <plurals name="n_attachments">
+        <item quantity="one">%d attachment</item>
+        <item quantity="other">%d attachments</item>
+    </plurals>
 </resources>
