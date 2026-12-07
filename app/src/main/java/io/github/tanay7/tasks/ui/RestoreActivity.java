@@ -38,7 +38,7 @@ import io.github.tanay7.tasks.system.TaskWidget;
 
 /**
  * Restore backup: the backups in the backup folder, the latest first, with their date, time and
- * size; tap one to restore it. Any other backup file (.db, .json, password-protected .enc) can be
+ * size; tap one to restore it. Any other backup file (.zip, .db, .json, password-protected .enc) can be
  * picked too. With {@link #EXTRA_OFFER} (a new installation), it asks for the folder when there is
  * none and offers the latest backup as soon as it is found.
  */
@@ -273,8 +273,10 @@ public class RestoreActivity extends BaseActivity {
         for (Model.Task t : repo.trash()) before.add(t.id);
 
         int tasks;
-        boolean database = DbBackup.looksLikeDatabase(data);
-        if (database) {
+        boolean database = DbBackup.looksLikeDatabase(data) || DbBackup.looksLikeZip(data);
+        if (DbBackup.looksLikeZip(data)) {
+            tasks = DbBackup.restoreZip(c, repo, prefs, data).tasks;
+        } else if (database) {
             tasks = DbBackup.restore(c, repo, prefs, data).tasks;
         } else {
             tasks = Backup.restore(repo, prefs, new ByteArrayInputStream(data));

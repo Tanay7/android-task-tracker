@@ -29,13 +29,13 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import io.github.tanay7.tasks.R;
-import io.github.tanay7.tasks.data.Crypto;
 import io.github.tanay7.tasks.data.DbBackup;
 import io.github.tanay7.tasks.data.Prefs;
 import io.github.tanay7.tasks.data.Repo;
 
 /**
- * Automatic backups: "tasks-backup-2026-12-03_143005.db" (".db.enc" with a password) in the
+ * Automatic backups: "tasks-backup-2026-12-03_143005.zip" (the database, every setting and every
+ * attached file; ".zip.enc" with a password; ".db" before 1.2) in the
  * folder the user picked, on schedule (daily, weekly or monthly) and, when chosen, each time the
  * app is left with something changed. The folder keeps the latest backups, as many as chosen
  * ({@link Prefs#backupKeep}, 3 at first); backups saved there by hand are never deleted. A new
@@ -121,13 +121,10 @@ public final class AutoBackup {
             if (repo.taskCount() == 0 && !backups(cr, tree).isEmpty()) {
                 throw new IllegalStateException(c.getString(R.string.backup_nothing_yet));
             }
-            byte[] data = DbBackup.export(c, repo, prefs);
-            String password = prefs.backupPassword();
-            if (password != null) data = Crypto.encrypt(data, password);
-            final byte[] bytes = data;
-            String name = PREFIX + stamp(LocalDateTime.now()) + ".db" + (password != null ? ".enc" : "");
+            String name = PREFIX + stamp(LocalDateTime.now()) + ".zip" + (prefs.backupPassword() != null ? ".enc" : "");
             Uri parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree));
-            write(cr, DocumentsContract.createDocument(cr, parent, "application/octet-stream", name), out -> out.write(bytes));
+            write(cr, DocumentsContract.createDocument(cr, parent, "application/octet-stream", name),
+                    out -> DbBackup.writeFull(c, repo, prefs, out));
             prefs.lastBackup(System.currentTimeMillis());
             prefs.backupError(null);
             prefs.backupFingerprint(fingerprint(c, prefs));
@@ -263,7 +260,7 @@ public final class AutoBackup {
         /** When it was made; {@link #withTime} is false when only its day is known. */
         public final long time;
         public final boolean withTime;
-        /** Made by an automatic backup (date and time in its name, a database file). */
+        /** Made by an automatic backup (date and time in its name, a .zip or .db file). */
         public final boolean automatic;
 
         Found(String id, String name, long size, long time, boolean withTime, boolean automatic) {
@@ -285,7 +282,7 @@ public final class AutoBackup {
      * hand), with ".enc" for a password, and " (1)" for a copy a file app renamed.
      */
     private static final Pattern NAME = Pattern.compile(
-            "tasks-backup-(\\d{4})-(\\d{2})-(\\d{2})(?:_(\\d{2})(\\d{2})(\\d{2}))?(?: ?\\(\\d+\\))?\\.(db|json)(\\.enc)?",
+            "tasks-backup-(\\d{4})-(\\d{2})-(\\d{2})(?:_(\\d{2})(\\d{2})(\\d{2}))?(?: ?\\(\\d+\\))?\\.(db|zip|json)(\\.enc)?",
             Pattern.CASE_INSENSITIVE);
 
     /**
@@ -332,7 +329,7 @@ public final class AutoBackup {
                 time = modified;
                 withTime = true;
             }
-            boolean automatic = m.group(4) != null && m.group(7).equalsIgnoreCase("db") && !name.contains("(");
+            boolean automatic = m.group(4) != null && !m.group(7).equalsIgnoreCase("json") && !name.contains("(");
             out.add(new Found(r[0], name, size, time, withTime, automatic));
         }
         Collections.sort(out, (a, b) -> a.time != b.time ? Long.compare(b.time, a.time) : b.name.compareTo(a.name));

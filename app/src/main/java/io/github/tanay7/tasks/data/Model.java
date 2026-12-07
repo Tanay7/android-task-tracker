@@ -59,6 +59,23 @@ public final class Model {
         public int color;
     }
 
+    /** A photo or file attached to a task; the file is a copy kept by the app ({@link Attachments}). */
+    public static final class Attachment {
+        public long id;
+        public long taskId;
+        /** The name it had when attached ("receipt.jpg"). */
+        public String name = "";
+        public String mime = "";
+        /** The app's own file name, in {@link Attachments#dir}. */
+        public String file = "";
+        public long size;
+        public long added;
+
+        public boolean isImage() {
+            return mime.startsWith("image/");
+        }
+    }
+
     public static final class Subtask {
         public long id;
         public long taskId;
@@ -125,6 +142,8 @@ public final class Model {
         public List<Long> tagIds = new ArrayList<>();
         public int subTotal;
         public int subDone;
+        /** How many files are attached. */
+        public int attachments;
 
         public boolean hasDue() {
             return due != NO_DATE;
@@ -165,6 +184,7 @@ public final class Model {
             t.tagIds = new ArrayList<>(tagIds);
             t.subTotal = subTotal;
             t.subDone = subDone;
+            t.attachments = attachments;
             return t;
         }
     }

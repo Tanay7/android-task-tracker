@@ -11,7 +11,7 @@ import io.github.tanay7.tasks.R;
 final class Db extends SQLiteOpenHelper {
 
     static final String NAME = "tasks.db";
-    static final int VERSION = 1;
+    static final int VERSION = 2;
 
     private final Context context;
 
@@ -50,6 +50,7 @@ final class Db extends SQLiteOpenHelper {
         db.execSQL("CREATE INDEX subtasks_task ON subtasks(task_id)");
         db.execSQL("CREATE INDEX events_task ON events(task_id)");
         db.execSQL("CREATE INDEX task_tags_tag ON task_tags(tag_id)");
+        createAttachments(db);
         seed(db);
     }
 
@@ -85,8 +86,16 @@ final class Db extends SQLiteOpenHelper {
         }
     }
 
+    /** Version 2: files and photos attached to tasks (the files themselves are in data.Attachments#dir). */
+    static void createAttachments(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS attachments(id INTEGER PRIMARY KEY AUTOINCREMENT, task_id INTEGER NOT NULL,"
+                + " name TEXT NOT NULL, mime TEXT NOT NULL DEFAULT '', file TEXT NOT NULL,"
+                + " size INTEGER NOT NULL DEFAULT 0, added INTEGER NOT NULL DEFAULT 0)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS attachments_task ON attachments(task_id)");
+    }
+
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // version 1 is the first; later versions add their steps here
+        if (oldVersion < 2) createAttachments(db);
     }
 }

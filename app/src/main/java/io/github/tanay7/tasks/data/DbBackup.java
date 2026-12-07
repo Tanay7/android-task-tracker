@@ -33,8 +33,14 @@ public final class DbBackup {
 
     private static final byte[] MAGIC = "SQLite format 3\u0000".getBytes(StandardCharsets.US_ASCII);
     private static final String[] TABLES = {"statuses", "projects", "tags", "tasks", "task_tags", "subtasks", "events"};
-    /** Refuse anything bigger: a picked video, not a backup. */
-    public static final long MAX_SIZE = 64L * 1024 * 1024;
+    /** Refuse a backup file bigger than this (a picked video, not a backup). */
+    public static final long MAX_SIZE = 200L * 1024 * 1024;
+    /** The largest database inside a backup. */
+    private static final long MAX_DB = 64L * 1024 * 1024;
+    /** In a .zip backup: the database, and the attached files under "attachments/". */
+    static final String DB_ENTRY = "tasks.db", FILES = "attachments/";
+    /** Refuse to unpack more than this (a damaged or hostile file). */
+    private static final long MAX_UNPACKED = 1L << 30;
 
     private DbBackup() {}
 
@@ -95,6 +101,99 @@ public final class DbBackup {
         }
         out.write(data);
         out.flush();
+    }
+
+    public static boolean looksLikeZip(byte[] head) {
+        return head != null && head.length >= 4 && head[0] == 'P' && head[1] == 'K' && head[2] == 3 && head[3] == 4;
+    }
+
+    /**
+     * A full backup: a zip with the database and every setting ({@link #export}, "tasks.db") and
+     * every attached file ("attachments/…"), encrypted when a backup password is set. Safe on any
+     * thread.
+     */
+    public static void writeFull(Context c, Repo repo, Prefs prefs, OutputStream out) throws IOException {
+        String password = prefs.backupPassword();
+        if (password == null) {
+            zip(c, repo, prefs, out);
+        } else {
+            java.io.ByteArrayOutputStream plain = new java.io.ByteArrayOutputStream();
+            zip(c, repo, prefs, plain);
+            try {
+                out.write(Crypto.encrypt(plain.toByteArray(), password));
+            } catch (java.security.GeneralSecurityException e) {
+                throw new IOException("Could not encrypt the backup", e);
+            }
+        }
+        out.flush();
+    }
+
+    private static void zip(Context c, Repo repo, Prefs prefs, OutputStream out) throws IOException {
+        byte[] db = export(c, repo, prefs);
+        java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(out);
+        zip.putNextEntry(new java.util.zip.ZipEntry(DB_ENTRY));
+        zip.write(db);
+        zip.closeEntry();
+        for (String name : repo.attachmentFiles()) {
+            File f = Attachments.file(c, name);
+            if (f == null || !f.isFile()) continue;
+            zip.putNextEntry(new java.util.zip.ZipEntry(FILES + name));
+            try (InputStream in = new FileInputStream(f)) {
+                byte[] buf = new byte[16384];
+                int n;
+                while ((n = in.read(buf)) > 0) zip.write(buf, 0, n);
+            }
+            zip.closeEntry();
+        }
+        zip.finish();
+    }
+
+    /**
+     * Restores a full backup: the database (checked first, as for a .db file), then its attached
+     * files. Files of the replaced tasks go. Call on the main thread.
+     */
+    public static Info restoreZip(Context c, Repo repo, Prefs prefs, byte[] data) throws IOException {
+        byte[] db = null;
+        try (java.util.zip.ZipInputStream zip = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(data))) {
+            java.util.zip.ZipEntry e;
+            while ((e = zip.getNextEntry()) != null) {
+                if (!DB_ENTRY.equals(e.getName())) continue;
+                java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
+                copyLimited(zip, b, MAX_DB);
+                db = b.toByteArray();
+                break;
+            }
+        }
+        if (db == null) throw new Backup.NotABackup("no database in the zip");
+        Info info = restore(c, repo, prefs, db);
+        File dir = Attachments.dir(c);
+        long total = 0;
+        try (java.util.zip.ZipInputStream zip = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(data))) {
+            java.util.zip.ZipEntry e;
+            while ((e = zip.getNextEntry()) != null) {
+                String name = e.getName();
+                if (e.isDirectory() || !name.startsWith(FILES)) continue;
+                name = name.substring(FILES.length());
+                if (!Attachments.safeName(name)) continue;
+                try (OutputStream out = new FileOutputStream(new File(dir, name))) {
+                    total += copyLimited(zip, out, MAX_UNPACKED - total);
+                }
+            }
+        }
+        Attachments.cleanup(c, repo, 0);
+        return info;
+    }
+
+    private static long copyLimited(InputStream in, OutputStream out, long limit) throws IOException {
+        byte[] buf = new byte[16384];
+        long done = 0;
+        int n;
+        while ((n = in.read(buf)) > 0) {
+            done += n;
+            if (done > limit) throw new Backup.NotABackup("too big");
+            out.write(buf, 0, n);
+        }
+        return done;
     }
 
     private static void put(SQLiteDatabase d, String key, String value) {
@@ -202,6 +301,7 @@ public final class DbBackup {
                 repo.replaceDatabase(tmp);
             }
             if (info.settings != null) prefs.restoreBackedUp(info.settings, true);
+            Attachments.cleanup(c, repo, 0);
             return info;
         } finally {
             deleteWithSidecars(tmp);

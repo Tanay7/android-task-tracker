@@ -473,7 +473,72 @@ public final class Repo {
                 }
             }
         }
+        try (Cursor c = db.rawQuery("SELECT task_id, COUNT(*) FROM attachments GROUP BY task_id", null)) {
+            while (c.moveToNext()) {
+                Model.Task t = byId.get(c.getLong(0));
+                if (t != null) t.attachments = c.getInt(1);
+            }
+        }
         return list;
+    }
+
+    // ================================================================ attachments
+
+    public List<Model.Attachment> attachments(long taskId) {
+        List<Model.Attachment> out = new ArrayList<>();
+        try (Cursor c = db.rawQuery("SELECT id, task_id, name, mime, file, size, added FROM attachments WHERE task_id=? ORDER BY id",
+                args(taskId))) {
+            while (c.moveToNext()) {
+                Model.Attachment a = new Model.Attachment();
+                a.id = c.getLong(0);
+                a.taskId = c.getLong(1);
+                a.name = c.getString(2);
+                a.mime = c.getString(3);
+                a.file = c.getString(4);
+                a.size = c.getLong(5);
+                a.added = c.getLong(6);
+                out.add(a);
+            }
+        }
+        return out;
+    }
+
+    /** Every attached file's own name (safe on any thread). */
+    public Set<String> attachmentFiles() {
+        Set<String> out = new java.util.HashSet<>();
+        try (Cursor c = db.rawQuery("SELECT file FROM attachments", null)) {
+            while (c.moveToNext()) out.add(c.getString(0));
+        }
+        return out;
+    }
+
+    /** Attaches a file the app already keeps ({@link Attachments#importUri}) to a task. */
+    public long addAttachment(Model.Attachment a) {
+        ContentValues v = new ContentValues();
+        v.put("task_id", a.taskId);
+        v.put("name", a.name);
+        v.put("mime", a.mime);
+        v.put("file", a.file);
+        v.put("size", a.size);
+        v.put("added", a.added > 0 ? a.added : System.currentTimeMillis());
+        a.id = db.insert("attachments", null, v);
+        touch(a.taskId);
+        changed(one(a.taskId));
+        return a.id;
+    }
+
+    /** Removes an attachment and its file. */
+    public void deleteAttachment(Model.Attachment a) {
+        db.delete("attachments", "id=?", args(a.id));
+        Attachments.delete(app, a.file);
+        touch(a.taskId);
+        changed(one(a.taskId));
+    }
+
+    private void touch(long taskId) {
+        ContentValues v = new ContentValues();
+        v.put("updated", System.currentTimeMillis());
+        db.update("tasks", v, "id=?", args(taskId));
     }
 
     /** Every task that is not in the trash. */
@@ -850,6 +915,8 @@ public final class Repo {
     }
 
     private void purgeOne(long id) {
+        for (Model.Attachment a : attachments(id)) Attachments.delete(app, a.file);
+        db.delete("attachments", "task_id=?", args(id));
         db.delete("tasks", "id=?", args(id));
         db.delete("task_tags", "task_id=?", args(id));
         db.delete("subtasks", "task_id=?", args(id));
@@ -906,6 +973,15 @@ public final class Repo {
         t.deleted = 0;
         t.title = app.getString(R.string.copy_of, t.title);
         save(t, subs);
+        // the copy has its own copies of the files
+        for (Model.Attachment a : attachments(id)) {
+            String copy = Attachments.copy(app, a.file);
+            if (copy == null) continue;
+            a.taskId = t.id;
+            a.file = copy;
+            a.added = 0;
+            addAttachment(a);
+        }
         return t.id;
     }
 
@@ -968,12 +1044,13 @@ public final class Repo {
     public void deleteEverything() {
         db.beginTransaction();
         try {
-            for (String table : new String[]{"tasks", "task_tags", "subtasks", "events", "tags"}) db.delete(table, null, null);
+            for (String table : new String[]{"tasks", "task_tags", "subtasks", "events", "tags", "attachments"}) db.delete(table, null, null);
             db.setTransactionSuccessful();
         } finally {
             db.endTransaction();
         }
         changed(Collections.emptyList());
+        Attachments.cleanup(app, this, 0);
     }
 
     /** A few example tasks to look around with. */

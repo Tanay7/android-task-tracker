@@ -27,7 +27,8 @@ import io.github.tanay7.tasks.system.AutoBackup;
 import io.github.tanay7.tasks.system.Reminders;
 
 /**
- * Backup & restore: database backups by hand (.db, password-protected .db.enc), the readable JSON
+ * Backup & restore: full backups by hand (.zip with the database, settings and attachments;
+ * password-protected .zip.enc), the readable JSON
  * backup, the backup password, automatic backups to a folder (how often, how many to keep, on
  * leaving the app) and the CSV export. Restoring is {@link RestoreActivity}. Everything stays on
  * the device or in the folder chosen: the app has no internet access.
@@ -95,7 +96,8 @@ public class BackupActivity extends BaseActivity {
         LinearLayout now = Kit.section(this, list, getString(R.string.backup_section));
         Kit.settingRow(this, now, R.drawable.ic_save, getString(R.string.backup_now),
                 getString(locked ? R.string.backup_now_sub_locked : R.string.backup_now_sub), null,
-                () -> create(REQ_DB, "application/octet-stream", AutoBackup.PREFIX + stamp + ".db" + (locked ? ".enc" : "")));
+                () -> create(REQ_DB, locked ? "application/octet-stream" : "application/zip",
+                        AutoBackup.PREFIX + stamp + ".zip" + (locked ? ".enc" : "")));
         Kit.settingRow(this, now, R.drawable.ic_note, getString(R.string.backup_json), getString(R.string.backup_json_sub), null,
                 () -> create(REQ_JSON, "application/json", AutoBackup.PREFIX + stamp + ".json"));
         Kit.settingRow(this, now, R.drawable.ic_upload, getString(R.string.restore_backup), getString(R.string.restore_backup_sub),
@@ -276,7 +278,7 @@ public class BackupActivity extends BaseActivity {
             try (OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
                 if (out == null) throw new IOException(getString(R.string.cannot_open_file));
                 if (request == REQ_DB) {
-                    DbBackup.write(app, repo, prefs, out);
+                    DbBackup.writeFull(app, repo, prefs, out);
                     return getString(R.string.backup_saved);
                 } else if (request == REQ_JSON) {
                     Backup.write(repo, prefs, out);
