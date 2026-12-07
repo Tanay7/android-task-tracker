@@ -265,7 +265,7 @@ scripts/test.sh RepoTest                                # one class
 SCREENSHOTS=build/screenshots scripts/test.sh ScreensTest   # also saves screenshots
 ```
 
-In Android Studio, run `./gradlew test` instead. There are 95 tests.
+In Android Studio, run `./gradlew test` instead. There are 110 tests.
 
 **Plain JUnit tests**
 - `QuickParseTest`, `RecurrenceTest`, `StatsTest`, `TaskQueryTest`: the quick-add parser, repeat rules, statistics,
