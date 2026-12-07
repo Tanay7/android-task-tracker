@@ -779,6 +779,12 @@ public class TaskActivity extends BaseActivity {
                 });
     }
 
+    /** Waits until files being attached and small pictures being made are done (for tests). */
+    static void waitForFiles() throws Exception {
+        IMPORT.submit(() -> { }).get();
+        THUMBS.submit(() -> { }).get();
+    }
+
     /** Deletes the files picked for a new task that isn't kept. */
     private void discardPending() {
         discarded = true;

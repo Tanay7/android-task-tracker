@@ -15,6 +15,8 @@ import io.github.tanay7.tasks.data.Repo;
  */
 public class TasksApp extends Application {
 
+    private static final long DAY = 24L * 60 * 60 * 1000;
+
     @Override
     public void onCreate() {
         super.onCreate();
@@ -41,6 +43,15 @@ public class TasksApp extends Application {
             if (AutoBackup.isDue(prefs, System.currentTimeMillis())) {
                 new Thread(() -> AutoBackup.runIfDue(this), "backup-due").start();
             }
+            // files left by an editor closed while a file was being attached, or a photo never taken
+            new Thread(() -> {
+                try {
+                    io.github.tanay7.tasks.data.Attachments.cleanup(this, repo, DAY);
+                    AttachmentProvider.cleanupCaptures(this, DAY);
+                } catch (RuntimeException ignored) {
+                    // tried again at the next start
+                }
+            }, "attachments-cleanup").start();
         });
         registerActivityLifecycleCallbacks(new Leaving());
     }

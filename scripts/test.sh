@@ -53,6 +53,6 @@ else
 fi
 
 echo "Running ${#CLASSES[@]} test classes…"
-java -Xmx4g -Djava.awt.headless=true \
+java -Xmx4g -Djava.awt.headless=true --add-opens=java.base/java.io=ALL-UNNAMED \
   -Drobolectric.logging.enabled=false \
   -cp "$TEST/classes:$TEST/config:$CP:$ROOT/.tools/android.jar" org.junit.runner.JUnitCore "${CLASSES[@]}"

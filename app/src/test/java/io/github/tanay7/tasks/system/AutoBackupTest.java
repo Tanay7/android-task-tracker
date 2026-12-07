@@ -164,7 +164,7 @@ public class AutoBackupTest {
     }
 
     @Test
-    public void backUpNow_writesADatabase_andKeepsTheLatest() throws Exception {
+    public void backUpNow_writesAZip_andKeepsTheLatest() throws Exception {
         TestFolder folder = TestFolder.create("test.folder");
         prefs.backupFolder(folder.tree().toString());
         prefs.backupKeep(2);
@@ -179,9 +179,9 @@ public class AutoBackupTest {
         String made = null;
         for (String name : folder.files.keySet()) if (name.startsWith("tasks-backup-" + java.time.LocalDate.now())) made = name;
         assertNotNull(made);
-        assertTrue(made.endsWith(".db"));
+        assertTrue(made.endsWith(".zip"));
         byte[] data = folder.files.get(made);
-        assertTrue(DbBackup.looksLikeDatabase(data));
+        assertTrue(DbBackup.looksLikeZip(data));
         assertTrue(prefs.lastBackup() > 0);
         assertNull(prefs.backupError());
 
@@ -195,10 +195,10 @@ public class AutoBackupTest {
         Thread.sleep(1100); // a new name (to the second)
         assertTrue(AutoBackup.runIfChanged(c));
         String enc = null;
-        for (String name : folder.files.keySet()) if (name.endsWith(".db.enc")) enc = name;
+        for (String name : folder.files.keySet()) if (name.endsWith(".zip.enc")) enc = name;
         assertNotNull(enc);
         assertTrue(Crypto.isEncrypted(folder.files.get(enc)));
-        assertTrue(DbBackup.looksLikeDatabase(Crypto.decrypt(folder.files.get(enc), "pass1234")));
+        assertTrue(DbBackup.looksLikeZip(Crypto.decrypt(folder.files.get(enc), "pass1234")));
         int automatic = 0;
         for (AutoBackup.Found f : AutoBackup.backups(c.getContentResolver(), folder.tree())) if (f.automatic) automatic++;
         assertEquals("still the latest 2", 2, automatic);

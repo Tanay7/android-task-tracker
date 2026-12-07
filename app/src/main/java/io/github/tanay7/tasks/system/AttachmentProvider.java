@@ -58,6 +58,15 @@ public final class AttachmentProvider extends ContentProvider {
         return new File(new File(c.getCacheDir(), CAPTURE), name);
     }
 
+    /** Deletes photos the camera app was given but that were never added (older than {@code minAgeMs}). */
+    public static void cleanupCaptures(Context c, long minAgeMs) {
+        File[] files = new File(c.getCacheDir(), CAPTURE).listFiles();
+        if (files == null) return;
+        long now = System.currentTimeMillis();
+        for (File f : files) if (now - f.lastModified() >= minAgeMs) //noinspection ResultOfMethodCallIgnored
+            f.delete();
+    }
+
     @Override
     public boolean onCreate() {
         return true;
