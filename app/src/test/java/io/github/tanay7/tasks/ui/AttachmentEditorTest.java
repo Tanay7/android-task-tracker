@@ -100,6 +100,21 @@ public class AttachmentEditorTest {
         return null;
     }
 
+    /** Scrolls the editor so that {@code v} is near the top. */
+    private static void scrollTo(View v) {
+        int y = 0;
+        View at = v;
+        while (at.getParent() instanceof View && !(at.getParent() instanceof android.widget.ScrollView)) {
+            y += at.getTop();
+            at = (View) at.getParent();
+        }
+        y += at.getTop();
+        if (at.getParent() instanceof android.widget.ScrollView) {
+            ((android.widget.ScrollView) at.getParent()).scrollTo(0, Math.max(0, y - v.getResources().getDisplayMetrics().heightPixels / 3));
+        }
+        idle();
+    }
+
     private static View tile(Activity a, String name) {
         return described(a.getWindow().getDecorView(), name);
     }
@@ -164,6 +179,7 @@ public class AttachmentEditorTest {
         shadowOf(a).receiveResult(camera.intent, Activity.RESULT_OK, new Intent());
         settle();
         List<String> names = new java.util.ArrayList<>();
+        scrollTo(tile(a, "boarding pass.pdf"));
         ScreensTest.shot(a, "phone-new-task-attachments");
 
         // not saved yet: leaving asks first
@@ -231,6 +247,7 @@ public class AttachmentEditorTest {
         settle();
         assertNotNull(tile(a, "passport photo.jpg"));
         assertNotNull(tile(a, "application form.pdf"));
+        scrollTo(tile(a, "application form.pdf"));
         ScreensTest.shot(a, "phone-editor-attachments");
 
         // a file opens in another app, read only
@@ -246,7 +263,7 @@ public class AttachmentEditorTest {
         settle();
         android.app.Dialog viewer = ShadowDialog.getLatestDialog();
         assertTrue(viewer.isShowing());
-        ScreensTest.shot(a, "phone-attachment-viewer");
+        ScreensTest.shot(viewer.getWindow().getDecorView(), "phone-attachment-viewer");
         View remove = described(viewer.getWindow().getDecorView(), a.getString(R.string.attachment_remove));
         assertNotNull(remove);
         remove.performClick();

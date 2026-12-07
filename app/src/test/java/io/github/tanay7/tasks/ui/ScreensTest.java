@@ -72,9 +72,13 @@ public class ScreensTest {
     }
 
     static void shot(Activity a, String name) {
+        shot(a.getWindow().getDecorView(), name);
+    }
+
+    /** Saves a window's view (an activity's or a dialog's) as a picture. */
+    static void shot(View root, String name) {
         if (System.getenv("SCREENSHOTS") == null) return;
         idle();
-        View root = a.getWindow().getDecorView();
         int w = root.getWidth(), h = root.getHeight();
         if (w <= 0 || h <= 0) return;
         Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);

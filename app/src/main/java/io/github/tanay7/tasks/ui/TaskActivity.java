@@ -475,6 +475,7 @@ public class TaskActivity extends BaseActivity {
         for (int i = 0; i < importing; i++) {
             FrameLayout busy = tileFrame(size);
             TextView adding = Kit.text(this, getString(R.string.attaching), 13, R.color.text2);
+            adding.setTextAlignment(View.TEXT_ALIGNMENT_GRAVITY);
             adding.setGravity(Gravity.CENTER);
             busy.addView(adding, new FrameLayout.LayoutParams(Kit.MATCH, Kit.MATCH));
             grid.addView(busy);
@@ -484,6 +485,7 @@ public class TaskActivity extends BaseActivity {
         inner.setGravity(Gravity.CENTER);
         inner.addView(Kit.vector(this, R.drawable.ic_attach, getColor(R.color.primary), 26));
         TextView label = Kit.bold(this, getString(R.string.add_attachment), 13, R.color.primary);
+        label.setGravity(Gravity.CENTER);
         label.setPadding(0, Ui.dp(this, 6), 0, 0);
         inner.addView(label);
         add.addView(inner, new FrameLayout.LayoutParams(Kit.MATCH, Kit.MATCH));
@@ -735,6 +737,8 @@ public class TaskActivity extends BaseActivity {
         b.setBackgroundResource(R.drawable.bg_drawer_item);
         b.addView(Kit.vector(this, icon, Color.WHITE, 22));
         TextView t = Kit.white(this, getString(label), 12, false, 0.9f);
+        t.setGravity(Gravity.CENTER);
+        t.setSingleLine(true);
         t.setPadding(0, Ui.dp(this, 4), 0, 0);
         b.addView(t);
         b.setContentDescription(getString(label));
