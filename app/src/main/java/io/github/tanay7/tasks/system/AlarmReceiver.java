@@ -14,7 +14,10 @@ import io.github.tanay7.tasks.data.Model;
 import io.github.tanay7.tasks.data.Prefs;
 import io.github.tanay7.tasks.data.Repo;
 
-/** Reminder and digest alarms, the notification buttons, and re-scheduling after a restart or a clock change. */
+/**
+ * Reminder, digest, backup and focus alarms and the notification buttons. Not exported: only this
+ * app's own alarms and notifications reach it (the system's broadcasts go to {@link SystemReceiver}).
+ */
 public class AlarmReceiver extends BroadcastReceiver {
 
     static final String EXTRA_ID = "id";
@@ -85,16 +88,6 @@ public class AlarmReceiver extends BroadcastReceiver {
                 }, "scheduled-backup").start();
                 break;
             }
-            case Intent.ACTION_BOOT_COMPLETED:
-            case Intent.ACTION_MY_PACKAGE_REPLACED:
-            case Intent.ACTION_TIMEZONE_CHANGED:
-            case Intent.ACTION_TIME_CHANGED:
-            case "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED":
-                Reminders.scheduleAll(c);
-                Focus.restore(c);
-                AutoBackup.schedule(c);
-                TaskWidget.updateAll(c);
-                break;
             default:
                 break;
         }

@@ -76,8 +76,14 @@
             android:exported="false"
             android:grantUriPermissions="true" />
 
+        <!-- The app's own alarms and notification buttons: no other app can send them. -->
         <receiver
             android:name=".system.AlarmReceiver"
+            android:exported="false" />
+
+        <!-- Only the system's broadcasts: alarms are set again after a restart or a clock change. -->
+        <receiver
+            android:name=".system.SystemReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
