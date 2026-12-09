@@ -353,6 +353,33 @@ public class TaskActivity extends BaseActivity {
                     t.tagIds = new ArrayList<>(set);
                     fillDetails();
                 }), () -> t.tagIds.clear()));
+        StringBuilder deps = new StringBuilder();
+        int notDone = 0;
+        java.util.Map<Long, Integer> kinds = repo.kinds();
+        for (Long id : t.dependsOn) {
+            Model.Task d = repo.task(id);
+            if (d == null || d.deleted != 0) continue;
+            if (deps.length() > 0) deps.append(", ");
+            deps.append(d.title);
+            Integer k = kinds.get(d.statusId);
+            if (k == null || !Model.isClosed(k)) notDone++;
+        }
+        String depsValue = deps.length() == 0 ? getString(R.string.nothing)
+                : notDone > 0 ? getResources().getQuantityString(R.plurals.n_not_done, notDone, notDone) + " · " + deps
+                : getString(R.string.all_done) + " · " + deps;
+        detailsBox.addView(detailRow(R.drawable.ic_lock, getString(R.string.waiting_on), depsValue, deps.length() > 0,
+                v -> Pickers.dependencies(this, repo, t.id, new LinkedHashSet<>(t.dependsOn), set -> {
+                    t.dependsOn = new ArrayList<>(set);
+                    fillDetails();
+                }), () -> t.dependsOn.clear()));
+        if (t.id > 0) {
+            int waiting = repo.waitingOn(t.id).size();
+            if (waiting > 0) {
+                TextView w = Kit.text(this, getResources().getQuantityString(R.plurals.n_wait_on_this, waiting, waiting), 13, R.color.text2);
+                w.setPadding(Ui.dp(this, 16), 0, Ui.dp(this, 16), Ui.dp(this, 8));
+                detailsBox.addView(w);
+            }
+        }
         detailsBox.addView(detailRow(R.drawable.ic_today, getString(R.string.start_date),
                 t.start != Model.NO_DATE ? Ui.longDay(t.start) : getString(R.string.none), t.start != Model.NO_DATE,
                 v -> Pickers.date(this, t.start, false, d -> {
@@ -1064,6 +1091,9 @@ public class TaskActivity extends BaseActivity {
             JSONArray tags = new JSONArray();
             for (Long id : t.tagIds) tags.put(id);
             o.put("tags", tags);
+            JSONArray deps = new JSONArray();
+            for (Long id : t.dependsOn) deps.put(id);
+            o.put("deps", deps);
             JSONArray sa = new JSONArray();
             for (Model.Subtask s : subs) sa.put(new JSONObject().put("id", s.id).put("title", s.title).put("done", s.done));
             o.put("subs", sa);
@@ -1107,6 +1137,8 @@ public class TaskActivity extends BaseActivity {
             t.pinned = o.getBoolean("pinned");
             JSONArray tags = o.getJSONArray("tags");
             for (int i = 0; i < tags.length(); i++) t.tagIds.add(tags.getLong(i));
+            JSONArray deps = o.optJSONArray("deps");
+            if (deps != null) for (int i = 0; i < deps.length(); i++) t.dependsOn.add(deps.getLong(i));
             JSONArray sa = o.getJSONArray("subs");
             for (int i = 0; i < sa.length(); i++) {
                 JSONObject so = sa.getJSONObject(i);

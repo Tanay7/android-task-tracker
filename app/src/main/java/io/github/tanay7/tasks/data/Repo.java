@@ -479,7 +479,51 @@ public final class Repo {
                 if (t != null) t.attachments = c.getInt(1);
             }
         }
+        // what each task waits on (tasks in the trash don't count), and whether it is still blocked
+        try (Cursor c = db.rawQuery("SELECT d.task_id, d.depends_on, s.kind FROM task_deps d JOIN tasks o ON o.id = d.depends_on"
+                + " LEFT JOIN statuses s ON s.id = o.status_id WHERE o.deleted = 0 ORDER BY o.position, o.id", null)) {
+            while (c.moveToNext()) {
+                Model.Task t = byId.get(c.getLong(0));
+                if (t == null) continue;
+                t.dependsOn.add(c.getLong(1));
+                if (c.isNull(2) || !Model.isClosed(c.getInt(2))) t.blocked = true;
+            }
+        }
         return list;
+    }
+
+    // ================================================================ dependencies
+
+    /**
+     * Whether {@code task} waits on {@code other}, directly or through tasks in between. A task
+     * can't wait on one that waits on it: that would block both for ever.
+     */
+    public boolean waitsOn(long task, long other) {
+        java.util.ArrayDeque<Long> todo = new java.util.ArrayDeque<>();
+        Set<Long> seen = new java.util.HashSet<>();
+        todo.add(task);
+        while (!todo.isEmpty()) {
+            long at = todo.poll();
+            if (!seen.add(at)) continue;
+            try (Cursor c = db.rawQuery("SELECT depends_on FROM task_deps WHERE task_id=?", args(at))) {
+                while (c.moveToNext()) {
+                    long next = c.getLong(0);
+                    if (next == other) return true;
+                    todo.add(next);
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Open tasks that wait on {@code id} directly (blocked or ready to start). */
+    public List<Model.Task> waitingOn(long id) {
+        List<Model.Task> out = new ArrayList<>();
+        for (Model.Task t : query("deleted = 0 AND id IN (SELECT task_id FROM task_deps WHERE depends_on = ?)", args(id))) {
+            Integer k = kinds().get(t.statusId);
+            if (k == null || !Model.isClosed(k)) out.add(t);
+        }
+        return out;
     }
 
     // ================================================================ attachments
@@ -667,6 +711,14 @@ public final class Repo {
             tv.put("task_id", t.id);
             tv.put("tag_id", tag);
             db.insertWithOnConflict("task_tags", null, tv, SQLiteDatabase.CONFLICT_IGNORE);
+        }
+        db.delete("task_deps", "task_id=?", args(t.id));
+        for (Long on : new LinkedHashSet<>(t.dependsOn)) {
+            if (on == t.id || !exists(on) || waitsOn(on, t.id)) continue;
+            ContentValues dv = new ContentValues();
+            dv.put("task_id", t.id);
+            dv.put("depends_on", on);
+            db.insertWithOnConflict("task_deps", null, dv, SQLiteDatabase.CONFLICT_IGNORE);
         }
         return t.id;
     }
@@ -919,6 +971,7 @@ public final class Repo {
         db.delete("attachments", "task_id=?", args(id));
         db.delete("tasks", "id=?", args(id));
         db.delete("task_tags", "task_id=?", args(id));
+        db.delete("task_deps", "task_id=? OR depends_on=?", args(id, id));
         db.delete("subtasks", "task_id=?", args(id));
         db.delete("events", "task_id=?", args(id));
     }
@@ -1044,7 +1097,7 @@ public final class Repo {
     public void deleteEverything() {
         db.beginTransaction();
         try {
-            for (String table : new String[]{"tasks", "task_tags", "subtasks", "events", "tags", "attachments"}) db.delete(table, null, null);
+            for (String table : new String[]{"tasks", "task_tags", "task_deps", "subtasks", "events", "tags", "attachments"}) db.delete(table, null, null);
             db.setTransactionSuccessful();
         } finally {
             db.endTransaction();
@@ -1101,6 +1154,10 @@ public final class Repo {
 
     static String[] args(long id) {
         return new String[]{String.valueOf(id)};
+    }
+
+    static String[] args(long a, long b) {
+        return new String[]{String.valueOf(a), String.valueOf(b)};
     }
 
     public static Set<Long> ids(List<Model.Task> list) {

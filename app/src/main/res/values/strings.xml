@@ -664,4 +664,20 @@
     <!-- search operators -->
     <string name="search_tips">Search tips</string>
     <string name="search_tips_text">Words look in titles, notes, projects and tags. Every part must match.\n\n"exact phrase"\n-word: leave out what matches (also -#tag, -is:done)\n\n#tag  +project  status:name\nQuotes for spaces: #"to buy"\n\n!urgent  !high  !medium  !low  !none\n\ndue:today  tomorrow  overdue  week  month  none  2026-12-24\nbefore:2026-12-24  after:+7\n\nis:open  done  cancelled  active  waiting  pinned  repeating  overdue  late  blocked  timer\n\nhas:subtasks  attachments  notes  reminder  estimate  time  dependencies</string>
+
+    <!-- dependencies -->
+    <string name="waiting_on">Waiting on</string>
+    <string name="blocked">Blocked</string>
+    <string name="find_task">Find a task</string>
+    <string name="no_open_tasks">No other open tasks</string>
+    <string name="all_done">All done</string>
+    <string name="nothing">Nothing</string>
+    <plurals name="n_not_done">
+        <item quantity="one">%d not done</item>
+        <item quantity="other">%d not done</item>
+    </plurals>
+    <plurals name="n_wait_on_this">
+        <item quantity="one">%d task waits on this one</item>
+        <item quantity="other">%d tasks wait on this one</item>
+    </plurals>
 </resources>

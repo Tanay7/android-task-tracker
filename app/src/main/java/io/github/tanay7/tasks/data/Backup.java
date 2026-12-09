@@ -31,7 +31,7 @@ public final class Backup {
     public static final String FORMAT = "task-tracker-backup";
     public static final int FORMAT_VERSION = 1;
 
-    private static final String[] TABLES = {"statuses", "projects", "tags", "tasks", "task_tags", "subtasks", "events", "attachments"};
+    private static final String[] TABLES = {"statuses", "projects", "tags", "tasks", "task_tags", "task_deps", "subtasks", "events", "attachments"};
 
     public static void write(Repo repo, OutputStream out) throws IOException {
         write(repo, null, out);

@@ -302,12 +302,12 @@ final class TasksPage extends Page {
 
             @Override
             public boolean blocked(Model.Task t) {
-                return false;
+                return t.blocked;
             }
 
             @Override
             public boolean hasDependencies(Model.Task t) {
-                return false;
+                return !t.dependsOn.isEmpty();
             }
 
             @Override

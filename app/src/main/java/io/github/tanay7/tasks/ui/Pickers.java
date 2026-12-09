@@ -191,6 +191,66 @@ final class Pickers {
                 .setNegativeButton(android.R.string.cancel, null));
     }
 
+    /** The tasks a task waits on: open tasks to tick, with a search box. Tasks that wait on it aren't offered. */
+    static void dependencies(Context c, Repo repo, long self, Set<Long> current, SetCallback cb) {
+        final Set<Long> chosen = new LinkedHashSet<>(current);
+        java.util.Map<Long, Integer> kinds = repo.kinds();
+        final List<Model.Task> offered = new ArrayList<>();
+        List<Model.Task> rest = new ArrayList<>();
+        for (Model.Task t : repo.tasks()) {
+            if (t.id == self || (self > 0 && repo.waitsOn(t.id, self))) continue;
+            Integer k = kinds.get(t.statusId);
+            if (k != null && Model.isClosed(k) && !chosen.contains(t.id)) continue;
+            (chosen.contains(t.id) ? offered : rest).add(t);
+        }
+        offered.addAll(rest);
+        LinearLayout box = Kit.column(c);
+        box.setPadding(Ui.dp(c, 20), Ui.dp(c, 8), Ui.dp(c, 20), 0);
+        EditText find = Kit.field(c);
+        find.setHint(R.string.find_task);
+        find.setSingleLine(true);
+        box.addView(find, Kit.lp(Kit.MATCH, Kit.WRAP));
+        LinearLayout list = Kit.column(c);
+        box.addView(list);
+        Runnable fill = () -> {
+            list.removeAllViews();
+            String needle = find.getText().toString().trim().toLowerCase(java.util.Locale.getDefault());
+            int shown = 0;
+            for (Model.Task t : offered) {
+                if (!needle.isEmpty() && !t.title.toLowerCase(java.util.Locale.getDefault()).contains(needle)) continue;
+                if (++shown > 150) break;
+                CheckBox cbx = new CheckBox(c);
+                cbx.setText(t.hasDue() ? t.title + "  ·  " + Ui.day(c, t.due) : t.title);
+                cbx.setTextSize(16);
+                cbx.setTextColor(c.getColor(R.color.text));
+                cbx.setButtonTintList(android.content.res.ColorStateList.valueOf(c.getColor(R.color.primary)));
+                cbx.setChecked(chosen.contains(t.id));
+                cbx.setMinHeight(Ui.dp(c, 48));
+                cbx.setOnCheckedChangeListener((b, on) -> {
+                    if (on) chosen.add(t.id);
+                    else chosen.remove(t.id);
+                });
+                list.addView(cbx);
+            }
+            if (shown == 0) {
+                TextView none = Kit.text(c, c.getString(R.string.no_open_tasks), 14, R.color.text3);
+                none.setPadding(0, Ui.dp(c, 12), 0, Ui.dp(c, 12));
+                list.addView(none);
+            }
+        };
+        find.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int d) {}
+            @Override public void onTextChanged(CharSequence s, int a, int b, int d) {}
+            @Override public void afterTextChanged(android.text.Editable e) { fill.run(); }
+        });
+        fill.run();
+        ScrollView scroll = new ScrollView(c);
+        scroll.addView(box);
+        BaseActivity.show(new AlertDialog.Builder(c).setTitle(R.string.waiting_on).setView(scroll)
+                .setPositiveButton(R.string.done, (d, w) -> cb.on(chosen))
+                .setNegativeButton(android.R.string.cancel, null));
+    }
+
     // ---------------------------------------------------------------- dates and times
 
     /** Today, Tomorrow, This weekend, Next week, a date from the calendar, or No date. */

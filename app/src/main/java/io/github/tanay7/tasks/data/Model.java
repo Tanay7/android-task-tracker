@@ -144,6 +144,10 @@ public final class Model {
         public int subDone;
         /** How many files are attached. */
         public int attachments;
+        /** The tasks this one waits on. */
+        public List<Long> dependsOn = new ArrayList<>();
+        /** Waits on a task that isn't finished or cancelled yet. */
+        public boolean blocked;
 
         public boolean hasDue() {
             return due != NO_DATE;
@@ -185,6 +189,8 @@ public final class Model {
             t.subTotal = subTotal;
             t.subDone = subDone;
             t.attachments = attachments;
+            t.dependsOn = new ArrayList<>(dependsOn);
+            t.blocked = blocked;
             return t;
         }
     }
