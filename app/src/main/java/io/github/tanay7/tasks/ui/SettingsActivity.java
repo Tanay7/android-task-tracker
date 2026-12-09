@@ -257,6 +257,9 @@ public class SettingsActivity extends BaseActivity {
         row(card, R.drawable.ic_lock, getString(R.string.privacy), getString(R.string.privacy_sub), null, null);
         row(card, R.drawable.ic_note, getString(R.string.quick_add_help), getString(R.string.quick_add_help_sub), null, null);
         row(card, R.drawable.ic_font, getString(R.string.licenses), getString(R.string.licenses_sub), null, null);
+        int problems = io.github.tanay7.tasks.system.ProblemReports.list(this).size();
+        row(card, R.drawable.ic_warning, getString(R.string.problem_reports), problems == 0 ? getString(R.string.problem_none)
+                : getResources().getQuantityString(R.plurals.n_problems, problems, problems), null, () -> Problems.list(this));
     }
 
     // ---------------------------------------------------------------- helpers

@@ -117,6 +117,7 @@ public class MainActivity extends BaseActivity implements TaskRow.Host, Repo.Lis
     @Override
     protected void onResume() {
         super.onResume();
+        if (!io.github.tanay7.tasks.system.Lock.needsUnlock(prefs)) Problems.offer(this);
         refreshNow();
         for (Page p : pages) p.onResumed();
         if (pendingText != null) {

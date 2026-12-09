@@ -20,6 +20,7 @@ public class TasksApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        ProblemReports.install(this);
         Reminders.createChannels(this);
         final Handler main = new Handler(Looper.getMainLooper());
         final boolean[] widgetPosted = {false};
@@ -48,6 +49,7 @@ public class TasksApp extends Application {
                 try {
                     io.github.tanay7.tasks.data.Attachments.cleanup(this, repo, DAY);
                     AttachmentProvider.cleanupCaptures(this, DAY);
+                    ProblemReports.collectExits(this);
                 } catch (RuntimeException ignored) {
                     // tried again at the next start
                 }

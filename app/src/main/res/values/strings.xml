@@ -715,4 +715,18 @@
         <item quantity="one">%d digit entered</item>
         <item quantity="other">%d digits entered</item>
     </plurals>
+
+    <!-- problem reports -->
+    <string name="problem_reports">Problem reports</string>
+    <string name="problem_report">Problem report</string>
+    <string name="problem_none">No problems recorded</string>
+    <string name="problem_title">Task Tracker closed unexpectedly</string>
+    <string name="problem_msg">%1$s.\n\nA report was saved on this phone. It has the error and the phone model, none of your tasks. You can share it to help fix the problem.</string>
+    <string name="problem_view">View report</string>
+    <string name="problem_copy">Copy</string>
+    <string name="problem_delete_all">Delete all</string>
+    <plurals name="n_problems">
+        <item quantity="one">%d saved report</item>
+        <item quantity="other">%d saved reports</item>
+    </plurals>
 </resources>
