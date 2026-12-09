@@ -67,6 +67,9 @@ public final class Prefs {
     public boolean confirmDelete() { return b("confirm_delete", false); }
     public void confirmDelete(boolean v) { put("confirm_delete", v); }
     public boolean haptics() { return b("haptics", true); }
+    /** The Board shows the priority matrix (urgent / important) instead of statuses. */
+    public boolean boardMatrix() { return b("board_matrix", false); }
+    public void boardMatrix(boolean v) { put("board_matrix", v); }
 
     // ---------------------------------------------------------------- app lock and privacy
 
@@ -165,7 +168,7 @@ public final class Prefs {
             // notifications
             {"remind_time", 'i', 0, 24 * 60 - 1}, {"digest", 'b'}, {"digest_time", 'i', 0, 24 * 60 - 1},
             // pages
-            {"tasks_query", 's'}, {"stats_period", 'i', 0, 3}, {"today_done_open", 'b'}, {"seen_welcome", 'b'},
+            {"tasks_query", 's'}, {"board_matrix", 'b'}, {"stats_period", 'i', 0, 3}, {"today_done_open", 'b'}, {"seen_welcome", 'b'},
             // backups
             {"backup_folder", 's'}, {"backup_days", 'i', 0, 366}, {"backup_keep", 'i', 1, 30}, {"backup_on_leave", 'b'},
             {"backup_password", 's'},
@@ -175,7 +178,7 @@ public final class Prefs {
     private static final List<String> SECRET = Arrays.asList("backup_password", "pin_hash", "pin_salt");
 
     /** Change by just using the app: not worth a backup of their own. */
-    public static final List<String> PAGE_STATE = Arrays.asList("tasks_query", "stats_period", "today_done_open");
+    public static final List<String> PAGE_STATE = Arrays.asList("tasks_query", "board_matrix", "stats_period", "today_done_open");
 
     /** The version of the settings in backups made now. */
     public static final int SETTINGS_VERSION = 1;

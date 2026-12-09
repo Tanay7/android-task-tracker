@@ -91,6 +91,10 @@ final class BoardPage extends Page {
         view();
         fillFilters();
         columns.removeAllViews();
+        if (a.prefs.boardMatrix()) {
+            matrix();
+            return;
+        }
         List<Model.Status> statuses = new ArrayList<>();
         for (Model.Status s : repo.statuses()) {
             if (s.kind == Model.KIND_CANCELLED && !a.prefs.showCancelledOnBoard()) continue;
@@ -122,8 +126,86 @@ final class BoardPage extends Page {
         }
     }
 
+    // ---------------------------------------------------------------- priority matrix
+
+    /** Open tasks in four boxes: urgent (due by tomorrow or late) and important (high or urgent priority). */
+    static int quadrant(Model.Task t, long today) {
+        boolean important = t.priority >= Model.P_HIGH;
+        boolean urgent = t.hasDue() && t.due <= today + 1;
+        return important ? (urgent ? 0 : 1) : (urgent ? 2 : 3);
+    }
+
+    private void matrix() {
+        List<List<Model.Task>> boxes = new ArrayList<>();
+        for (int i = 0; i < 4; i++) boxes.add(new ArrayList<>());
+        Map<Long, Integer> kinds = repo.kinds();
+        long today = java.time.LocalDate.now().toEpochDay();
+        for (Model.Task t : repo.tasks()) {
+            if (project != -1 && t.projectId != project) continue;
+            Integer k = kinds.get(t.statusId);
+            if (k != null && Model.isClosed(k)) continue;
+            boxes.get(quadrant(t, today)).add(t);
+        }
+        int[] titles = {R.string.matrix_do, R.string.matrix_plan, R.string.matrix_soon, R.string.matrix_later};
+        int[] subs = {R.string.matrix_do_sub, R.string.matrix_plan_sub, R.string.matrix_soon_sub, R.string.matrix_later_sub};
+        int[] colors = {R.color.danger, R.color.primary, R.color.warning, R.color.text3};
+        int width = Ui.widthDp(c) - (a.pageBottomInset > 0 || Ui.widthDp(c) >= 600 ? 88 : 0) - 24;
+        int colDp = Ui.widthDp(c) < 600 ? Math.min(320, (int) (Ui.widthDp(c) * 0.82f)) : Math.max(260, Math.min(360, (width - 48) / 4));
+        for (int i = 0; i < 4; i++) {
+            List<Model.Task> list = boxes.get(i);
+            Collections.sort(list, TaskQuery.comparator(TaskQuery.SORT_SMART, null, kinds));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.dp(c, colDp), Kit.MATCH);
+            lp.setMarginEnd(Ui.dp(c, 12));
+            columns.addView(box(c.getString(titles[i]), c.getString(subs[i]), c.getColor(colors[i]), list), lp);
+        }
+    }
+
+    private View box(String title, String sub, int color, List<Model.Task> tasks) {
+        LinearLayout col = Kit.column(c);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(Ui.dp(c, 18));
+        bg.setColor(c.getColor(R.color.surface2));
+        col.setBackground(bg);
+        col.setPadding(Ui.dp(c, 8), Ui.dp(c, 10), Ui.dp(c, 8), 0);
+        LinearLayout head = Kit.row(c);
+        head.setPadding(Ui.dp(c, 6), 0, Ui.dp(c, 6), Ui.dp(c, 2));
+        head.addView(Kit.dot(c, color, 10));
+        head.addView(Kit.hspace(c, 8));
+        TextView name = Kit.single(Kit.bold(c, title, 15, R.color.text));
+        name.setAccessibilityHeading(true);
+        head.addView(name, Kit.weight(1));
+        head.addView(Kit.pill(c, String.valueOf(tasks.size()), color));
+        col.addView(head);
+        TextView hint = Kit.text(c, sub, 12, R.color.text3);
+        hint.setPadding(Ui.dp(c, 24), 0, Ui.dp(c, 6), Ui.dp(c, 8));
+        col.addView(hint);
+        ScrollView sv = new ScrollView(c);
+        sv.setClipToPadding(false);
+        sv.setFillViewport(true);
+        LinearLayout cards = Kit.column(c);
+        cards.setPadding(0, 0, 0, Ui.dp(c, 100) + a.pageBottomInset);
+        for (Model.Task t : tasks) {
+            Model.Status s = repo.status(t.statusId);
+            if (s == null) continue;
+            LinearLayout.LayoutParams lp = Kit.lp(Kit.MATCH, Kit.WRAP);
+            lp.bottomMargin = Ui.dp(c, 8);
+            cards.addView(card(t, s), lp);
+        }
+        if (tasks.isEmpty()) {
+            TextView empty = Kit.text(c, c.getString(R.string.matrix_empty), 13, R.color.text3);
+            empty.setGravity(Gravity.CENTER);
+            empty.setPadding(Ui.dp(c, 8), Ui.dp(c, 24), Ui.dp(c, 8), Ui.dp(c, 24));
+            cards.addView(empty, Kit.lp(Kit.MATCH, Kit.WRAP));
+        }
+        sv.addView(cards);
+        col.addView(sv, new LinearLayout.LayoutParams(Kit.MATCH, 0, 1));
+        col.setContentDescription(c.getString(R.string.board_column_desc, title, tasks.size()));
+        return col;
+    }
+
     private void fillFilters() {
         filters.removeAllViews();
+        addFilter(c.getString(R.string.priority_matrix), a.prefs.boardMatrix(), 0, () -> a.prefs.boardMatrix(!a.prefs.boardMatrix()));
         addFilter(c.getString(R.string.all_projects), project == -1, 0, () -> project = -1);
         for (Model.Project p : repo.activeProjects()) {
             addFilter((p.emoji + " " + p.name).trim(), project == p.id, p.color, () -> project = p.id);

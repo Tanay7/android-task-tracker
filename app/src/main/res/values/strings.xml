@@ -729,4 +729,16 @@
         <item quantity="one">%d saved report</item>
         <item quantity="other">%d saved reports</item>
     </plurals>
+
+    <!-- priority matrix -->
+    <string name="priority_matrix">⊞ Priority matrix</string>
+    <string name="matrix_do">Do first</string>
+    <string name="matrix_do_sub">Important and due by tomorrow</string>
+    <string name="matrix_plan">Plan</string>
+    <string name="matrix_plan_sub">Important, not due yet</string>
+    <string name="matrix_soon">Quick wins</string>
+    <string name="matrix_soon_sub">Due by tomorrow, lower priority</string>
+    <string name="matrix_later">Later</string>
+    <string name="matrix_later_sub">Neither due soon nor important</string>
+    <string name="matrix_empty">Nothing here</string>
 </resources>
