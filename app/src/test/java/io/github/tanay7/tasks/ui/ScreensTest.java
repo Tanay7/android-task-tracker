@@ -231,6 +231,23 @@ public class ScreensTest {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-port-xxhdpi")
+    public void focusTimer() {
+        repo.addSamples();
+        c.getSharedPreferences("focus", android.content.Context.MODE_PRIVATE).edit().clear().commit();
+        Model.Task t = repo.tasks().get(0);
+        io.github.tanay7.tasks.system.Focus.start(c, t.id);
+        ActivityController<FocusActivity> ctl = Robolectric.buildActivity(FocusActivity.class, FocusActivity.open(c, t.id)).setup();
+        FocusActivity a = ctl.get();
+        idle();
+        shot(a, "phone-focus");
+        assertTrue(shows(a, a.getString(R.string.pause)));
+        assertTrue(shows(a, a.getString(R.string.break_now)));
+        io.github.tanay7.tasks.system.Focus.stop(c);
+        ctl.pause().stop().destroy();
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-port-xxhdpi")
     public void editorSavesAndAsksBeforeLosingChanges() {
         repo.addSamples();
         Model.Task t = repo.tasks().get(0);

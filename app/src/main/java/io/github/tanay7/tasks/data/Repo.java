@@ -1052,10 +1052,15 @@ public final class Repo {
     }
 
     public void startTimer(long id) {
+        startTimer(id, System.currentTimeMillis());
+    }
+
+    /** Starts the task's timer as of {@code at} (a focus session that began then). */
+    public void startTimer(long id, long at) {
         Model.Task t = task(id);
         if (t == null || t.timerStart > 0) return;
         ContentValues v = new ContentValues();
-        v.put("timer_start", System.currentTimeMillis());
+        v.put("timer_start", at);
         // working on it: a to-do task moves to the first In progress status
         if (kind(t.statusId) == Model.KIND_TODO) {
             Model.Status active = firstOfKind(Model.KIND_ACTIVE);
@@ -1069,9 +1074,13 @@ public final class Repo {
     }
 
     public void stopTimer(long id) {
+        stopTimer(id, System.currentTimeMillis());
+    }
+
+    /** Stops the task's timer as of {@code now}: a focus session that ended on time, though noticed later. */
+    public void stopTimer(long id, long now) {
         Model.Task t = task(id);
         if (t == null || t.timerStart == 0) return;
-        long now = System.currentTimeMillis();
         long add = Math.max(0, (now - t.timerStart) / 1000);
         ContentValues v = new ContentValues();
         v.put("timer_start", 0);

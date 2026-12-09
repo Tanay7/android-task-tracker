@@ -33,6 +33,11 @@ final class RingView extends View {
         small.setTextAlign(Paint.Align.CENTER);
     }
 
+    void setArcColor(int color) {
+        arc.setColor(color);
+        invalidate();
+    }
+
     void set(float fraction, String center, String caption) {
         this.fraction = Math.max(0f, Math.min(1f, fraction));
         this.center = center;

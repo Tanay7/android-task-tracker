@@ -871,6 +871,7 @@ public class TaskActivity extends BaseActivity {
         }
         LinearLayout adjust = Kit.row(this);
         adjust.setPadding(0, Ui.dp(this, 10), 0, 0);
+        adjust.addView(Kit.button(this, getString(R.string.focus), 2, v -> startActivity(FocusActivity.open(this, t.id))));
         adjust.addView(Kit.button(this, getString(R.string.add_time), 2, v -> Pickers.minutes(this, getString(R.string.add_time), 0, m -> {
             if (m <= 0) return;
             repo.addTime(t.id, m * 60L);
@@ -885,6 +886,22 @@ public class TaskActivity extends BaseActivity {
         }
         timeBox.addView(adjust);
         if (running) tick();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // the focus timer or a notification button may have started or stopped the timer meanwhile
+        if (t == null || isNew || timeBox == null) return;
+        Model.Task fresh = repo.task(t.id);
+        if (fresh == null || (fresh.timerStart == t.timerStart && fresh.spent == t.spent)) return;
+        t.timerStart = fresh.timerStart;
+        t.spent = fresh.spent;
+        if (fresh.statusId != t.statusId && t.statusId == initialStatus()) t.statusId = fresh.statusId;
+        syncInitial();
+        fillStatus();
+        fillTime();
+        fillActivity();
     }
 
     private long initialStatus() {

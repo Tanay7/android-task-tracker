@@ -147,6 +147,17 @@ public final class Prefs {
     /** Why the last automatic backup failed, or null. */
     public String backupError() { return sp.getString("backup_error", null); }
     public void backupError(String v) { put("backup_error", v); }
+    // ---- focus timer (lengths in minutes)
+    public int focusWork() { return i("focus_work", 25); }
+    public void focusWork(int v) { put("focus_work", v); }
+    public int focusBreak() { return i("focus_break", 5); }
+    public void focusBreak(int v) { put("focus_break", v); }
+    public int focusLongBreak() { return i("focus_long_break", 15); }
+    public void focusLongBreak(int v) { put("focus_long_break", v); }
+    /** A long break after this many focus sessions. */
+    public int focusRounds() { return i("focus_rounds", 4); }
+    public void focusRounds(int v) { put("focus_rounds", v); }
+
     /** What the data and settings were at the last backup (see system.AutoBackup). */
     public String backupFingerprint() { return sp.getString("backup_fingerprint", ""); }
     public void backupFingerprint(String v) { put("backup_fingerprint", v); }
@@ -167,6 +178,8 @@ public final class Prefs {
             {"board_cancelled", 'b'}, {"default_priority", 'i', 0, Model.P_URGENT}, {"trash_days", 'i', 0, 3650},
             // notifications
             {"remind_time", 'i', 0, 24 * 60 - 1}, {"digest", 'b'}, {"digest_time", 'i', 0, 24 * 60 - 1},
+            // focus timer
+            {"focus_work", 'i', 1, 180}, {"focus_break", 'i', 1, 60}, {"focus_long_break", 'i', 1, 120}, {"focus_rounds", 'i', 2, 12},
             // pages
             {"templates", 's'}, {"tasks_query", 's'}, {"board_matrix", 'b'}, {"stats_period", 'i', 0, 3}, {"today_done_open", 'b'}, {"seen_welcome", 'b'},
             // backups

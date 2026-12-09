@@ -758,4 +758,41 @@
         <item quantity="one">%d template · tap to delete</item>
         <item quantity="other">%d templates · tap to delete</item>
     </plurals>
+
+    <!-- focus timer -->
+    <string name="focus_timer">Focus timer</string>
+    <string name="focus">Focus</string>
+    <string name="short_break">Short break</string>
+    <string name="long_break">Long break</string>
+    <string name="paused">Paused</string>
+    <string name="focus_ready">Ready</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="skip_break">Skip break</string>
+    <string name="break_now">Break now</string>
+    <string name="start_focus">Start focus</string>
+    <string name="focus_paused_left">Paused · %s left</string>
+    <string name="focus_session_n">Session %1$d of %2$d</string>
+    <string name="focus_break_now">Time for a break</string>
+    <string name="focus_then">Then back to %s</string>
+    <string name="focus_break_over">Break’s over</string>
+    <string name="focus_next_on">Start the next focus session on %s</string>
+    <string name="focus_ready_hint">Tap Start when you’re ready for the next session.</string>
+    <string name="focus_idle_hint">Sessions count toward this task’s tracked time.</string>
+    <string name="focus_on_other">The focus timer is on “%s”.</string>
+    <string name="focus_switch">Focus on this task instead</string>
+    <string name="focus_no_task">Open a task and tap Focus to start a session on it.</string>
+    <string name="focus_tracked">%s tracked on this task</string>
+    <string name="focus_lengths">Lengths</string>
+    <string name="long_break_after">Long break after</string>
+    <string name="channel_focus">Focus timer</string>
+    <string name="channel_focus_desc">When a focus session or a break ends</string>
+    <plurals name="n_focus_today">
+        <item quantity="one">%d focus session today</item>
+        <item quantity="other">%d focus sessions today</item>
+    </plurals>
+    <plurals name="n_sessions">
+        <item quantity="one">%d session</item>
+        <item quantity="other">%d sessions</item>
+    </plurals>
 </resources>

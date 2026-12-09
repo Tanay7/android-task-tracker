@@ -33,7 +33,7 @@ import io.github.tanay7.tasks.ui.TaskActivity;
 public final class Reminders {
 
     public static final String CHANNEL_REMINDERS = "reminders", CHANNEL_DIGEST = "digest", CHANNEL_TIMER = "timer",
-            CHANNEL_BACKUP = "backup";
+            CHANNEL_BACKUP = "backup", CHANNEL_FOCUS = "focus";
     static final String TAG_TASK = "task", TAG_TIMER = "timer";
     static final int DIGEST_ID = 1, BACKUP_ID = 2;
 
@@ -55,6 +55,11 @@ public final class Reminders {
         t.setDescription(c.getString(R.string.channel_timer_desc));
         t.setShowBadge(false);
         nm.createNotificationChannel(t);
+        NotificationChannel f = new NotificationChannel(CHANNEL_FOCUS, c.getString(R.string.channel_focus),
+                NotificationManager.IMPORTANCE_HIGH);
+        f.setDescription(c.getString(R.string.channel_focus_desc));
+        f.setShowBadge(false);
+        nm.createNotificationChannel(f);
         NotificationChannel b = new NotificationChannel(CHANNEL_BACKUP, c.getString(R.string.channel_backup),
                 NotificationManager.IMPORTANCE_DEFAULT);
         b.setDescription(c.getString(R.string.channel_backup_desc));
@@ -258,6 +263,8 @@ public final class Reminders {
         Set<Integer> keep = new HashSet<>();
         long now = System.currentTimeMillis();
         for (Model.Task t : running) {
+            // a focus session shows its own countdown
+            if (Focus.covers(c, t.id)) continue;
             keep.add((int) t.id);
             if (!nm.areNotificationsEnabled()) continue;
             Notification n = new Notification.Builder(c, CHANNEL_TIMER)

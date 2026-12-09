@@ -49,7 +49,8 @@ public class MonkeyTest {
     @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
     public static Collection<Object[]> screens() {
         String[] names = {"Main:0", "Main:1", "Main:2", "Main:3", "Main:4", "Edit:new", "Edit:existing", "Settings",
-                "Appearance", "Manage:0", "Manage:1", "Manage:2", "Manage:3", "Backup", "Restore", "Lock:set"};
+                "Appearance", "Manage:0", "Manage:1", "Manage:2", "Manage:3", "Backup", "Restore", "Lock:set",
+                "Focus:task", "Focus:running"};
         List<String> all = new ArrayList<>(Arrays.asList(names));
         for (String n : names) if (!n.equals("Edit:existing")) all.add(n + "@empty");
         List<Object[]> out = new ArrayList<>();
@@ -77,6 +78,7 @@ public class MonkeyTest {
         Lock.reset();
         c = RuntimeEnvironment.getApplication();
         new Prefs(c).raw().edit().clear().putBoolean("seen_welcome", !empty).commit();
+        c.getSharedPreferences("focus", Context.MODE_PRIVATE).edit().clear().commit();
         repo = Repo.get(c);
         if (empty) return;
         repo.addSamples();
@@ -107,6 +109,9 @@ public class MonkeyTest {
             case "Backup": return new Intent(c, BackupActivity.class);
             case "Restore": return new Intent(c, RestoreActivity.class);
             case "Lock": return LockActivity.setPin(c);
+            case "Focus":
+                if (p[1].equals("running") && taskId != 0) io.github.tanay7.tasks.system.Focus.start(c, taskId);
+                return FocusActivity.open(c, taskId);
             default: throw new IllegalArgumentException(screen);
         }
     }
@@ -161,7 +166,7 @@ public class MonkeyTest {
             dialogs(1, what);
             dismissAll();
         }
-        int least = screen.equals("Manage:3") || screen.equals("Restore") ? 2 : 10;
+        int least = screen.equals("Manage:3") || screen.equals("Restore") ? 2 : screen.startsWith("Focus:") ? 4 : 10;
         if (taps < least) problems.add("only " + taps + " taps: the screen's controls weren't found");
         if (!problems.isEmpty()) {
             fail(screen + (empty ? "@empty" : "") + " (" + taps + " taps): " + problems.size() + " problem(s)\n  "

@@ -70,6 +70,9 @@ public class AlarmReceiver extends BroadcastReceiver {
             case ACTION_STOP_TIMER:
                 repo.stopTimer(id);
                 break;
+            case Focus.ACTION:
+                Focus.onAction(c, intent.getIntExtra(Focus.EXTRA_OP, Focus.OP_END));
+                break;
             case AutoBackup.ACTION_BACKUP: {
                 final PendingResult result = goAsync();
                 final Context app = c.getApplicationContext();
@@ -88,6 +91,7 @@ public class AlarmReceiver extends BroadcastReceiver {
             case Intent.ACTION_TIME_CHANGED:
             case "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED":
                 Reminders.scheduleAll(c);
+                Focus.restore(c);
                 AutoBackup.schedule(c);
                 TaskWidget.updateAll(c);
                 break;

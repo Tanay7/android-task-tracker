@@ -119,6 +119,7 @@ public class MainActivity extends BaseActivity implements TaskRow.Host, Repo.Lis
         super.onResume();
         if (!io.github.tanay7.tasks.system.Lock.needsUnlock(prefs)) Problems.offer(this);
         refreshNow();
+        updateBar();
         for (Page p : pages) p.onResumed();
         if (pendingText != null) {
             final Repo.Change ch = pendingChange;
@@ -356,6 +357,9 @@ public class MainActivity extends BaseActivity implements TaskRow.Host, Repo.Lis
         tl.setMarginStart(Ui.dp(this, 10));
         appbarRow.addView(title, tl);
         pages[tab].appbarActions(barActions);
+        if (io.github.tanay7.tasks.system.Focus.state(this).active()) {
+            addBarAction(R.drawable.ic_timer, R.string.focus_timer, () -> startActivity(new Intent(this, FocusActivity.class)));
+        }
         if (!wide) addBarAction(R.drawable.ic_settings, R.string.settings, () -> startActivity(new Intent(this, SettingsActivity.class)));
         appbarRow.addView(barActions);
         fab.setVisibility(pages[tab].showFab() ? View.VISIBLE : View.GONE);
