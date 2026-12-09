@@ -9,6 +9,8 @@
     <!-- Puts reminders back after a restart. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Unlocks the app lock with a fingerprint, face or the phone's screen lock (granted at install, nothing asked). -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
     <application
         android:name=".system.TasksApp"

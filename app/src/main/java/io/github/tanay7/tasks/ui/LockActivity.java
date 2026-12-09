@@ -38,8 +38,13 @@ public class LockActivity extends BaseActivity {
     /** A fingerprint, face or the phone's screen lock can be used. */
     static boolean biometricAvailable(Context c) {
         BiometricManager bm = c.getSystemService(BiometricManager.class);
-        return bm != null && bm.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK
-                | BiometricManager.Authenticators.DEVICE_CREDENTIAL) == BiometricManager.BIOMETRIC_SUCCESS;
+        try {
+            return bm != null && bm.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK
+                    | BiometricManager.Authenticators.DEVICE_CREDENTIAL) == BiometricManager.BIOMETRIC_SUCCESS;
+        } catch (SecurityException e) {
+            // never without USE_BIOMETRIC; the PIN always works
+            return false;
+        }
     }
 
     private int mode;

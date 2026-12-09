@@ -1,0 +1,41 @@
+package io.github.tanay7.tasks.system;
+
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import java.util.Arrays;
+import java.util.List;
+
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.pm.PackageManager;
+
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+
+/** What the manifest promises: no internet, the permissions the features need, and nothing other apps can press. */
+@RunWith(RobolectricTestRunner.class)
+public class ManifestTest {
+
+    @Test
+    public void onlyTheSystemReceiverIsExported() throws Exception {
+        Context c = RuntimeEnvironment.getApplication();
+        PackageManager pm = c.getPackageManager();
+        assertFalse(pm.getReceiverInfo(new ComponentName(c, AlarmReceiver.class), 0).exported);
+        assertTrue(pm.getReceiverInfo(new ComponentName(c, SystemReceiver.class), 0).exported);
+    }
+
+    @Test
+    public void permissions() throws Exception {
+        Context c = RuntimeEnvironment.getApplication();
+        List<String> asked = Arrays.asList(c.getPackageManager()
+                .getPackageInfo(c.getPackageName(), PackageManager.GET_PERMISSIONS).requestedPermissions);
+        // the app lock's fingerprint and face unlock: without it, asking whether they can be used throws
+        assertTrue(asked.contains(android.Manifest.permission.USE_BIOMETRIC));
+        assertFalse(asked.contains(android.Manifest.permission.INTERNET));
+        assertFalse(asked.contains(android.Manifest.permission.CAMERA));
+        assertFalse(asked.contains(android.Manifest.permission.READ_EXTERNAL_STORAGE));
+    }
+}
