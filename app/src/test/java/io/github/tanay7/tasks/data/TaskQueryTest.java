@@ -45,7 +45,7 @@ public class TaskQueryTest {
 
     private List<String> titles(TaskQuery q) {
         List<String> out = new ArrayList<>();
-        for (Model.Task t : q.apply(all, kinds, pos, TODAY, null)) out.add(t.title);
+        for (Model.Task t : q.apply(all, kinds, pos, TODAY, (java.util.Map<Long, String>) null)) out.add(t.title);
         return out;
     }
 

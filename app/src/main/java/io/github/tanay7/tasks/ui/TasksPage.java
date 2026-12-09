@@ -19,6 +19,8 @@ import java.util.Map;
 
 import io.github.tanay7.tasks.R;
 import io.github.tanay7.tasks.data.Model;
+import io.github.tanay7.tasks.data.Repo;
+import io.github.tanay7.tasks.data.Search;
 import io.github.tanay7.tasks.data.TaskQuery;
 
 /** Every task, with search, filters (status, project, tag, priority, due), sort order and grouping. */
@@ -79,7 +81,12 @@ final class TasksPage extends Page {
                 a.updateBar();
             }
         });
-        top.addView(search, Kit.lp(Kit.MATCH, Kit.WRAP));
+        LinearLayout bar = Kit.row(c);
+        bar.addView(search, Kit.weight(1));
+        bar.addView(Kit.iconButton(c, R.drawable.ic_help, R.string.search_tips, v -> BaseActivity.show(
+                new android.app.AlertDialog.Builder(c).setTitle(R.string.search_tips).setMessage(R.string.search_tips_text)
+                        .setPositiveButton(android.R.string.ok, null))));
+        top.addView(bar, Kit.lp(Kit.MATCH, Kit.WRAP));
         HorizontalScrollView hs = new HorizontalScrollView(c);
         hs.setHorizontalScrollBarEnabled(false);
         chips = Kit.row(c);
@@ -272,20 +279,49 @@ final class TasksPage extends Page {
 
     // ---------------------------------------------------------------- the list
 
-    private Map<Long, String> searchNames() {
-        Map<Long, String> m = new HashMap<>();
-        if (q.text.trim().isEmpty()) return m;
-        for (Model.Task t : repo.tasks()) {
-            StringBuilder b = new StringBuilder();
-            Model.Project p = repo.project(t.projectId);
-            if (p != null) b.append(p.name).append(' ');
-            for (Long id : t.tagIds) {
-                Model.Tag tag = repo.tag(id);
-                if (tag != null) b.append('#').append(tag.name).append(' ');
+    /** Names for searching by #tag, +project and status:, and for plain words. */
+    static Search.Lookup lookup(final Repo repo) {
+        return new Search.Lookup() {
+            @Override
+            public String project(long id) {
+                Model.Project p = repo.project(id);
+                return p != null ? p.name : null;
             }
-            m.put(t.id, b.toString());
-        }
-        return m;
+
+            @Override
+            public String tag(long id) {
+                Model.Tag t = repo.tag(id);
+                return t != null ? t.name : null;
+            }
+
+            @Override
+            public String status(long id) {
+                Model.Status s = repo.status(id);
+                return s != null ? s.name : null;
+            }
+
+            @Override
+            public boolean blocked(Model.Task t) {
+                return false;
+            }
+
+            @Override
+            public boolean hasDependencies(Model.Task t) {
+                return false;
+            }
+
+            @Override
+            public String extra(Model.Task t) {
+                StringBuilder b = new StringBuilder();
+                String p = project(t.projectId);
+                if (p != null) b.append(p).append(' ');
+                for (Long id : t.tagIds) {
+                    String tag = tag(id);
+                    if (tag != null) b.append('#').append(tag).append(' ');
+                }
+                return b.toString();
+            }
+        };
     }
 
     private void fillList() {
@@ -294,7 +330,7 @@ final class TasksPage extends Page {
         Map<Long, Integer> pos = new HashMap<>();
         for (Model.Status s : repo.statuses()) pos.put(s.id, s.position);
         LocalDate today = LocalDate.now();
-        Map<Long, String> names = searchNames();
+        Search.Lookup names = lookup(repo);
         shown = q.apply(repo.tasks(), kinds, pos, today, names);
 
         // completion of everything this view covers (finished ones included)

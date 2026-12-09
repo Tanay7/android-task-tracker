@@ -342,7 +342,7 @@
     <string name="sample_tag">focus</string>
     <string name="samples_added">Sample tasks added</string>
     <string name="save">Save</string>
-    <string name="search_tasks">Search tasks</string>
+    <string name="search_tasks">Search, or try #tag !high due:today</string>
     <string name="select_all">Select all</string>
     <string name="select_task">Select</string>
     <string name="selected">Selected</string>
@@ -660,4 +660,8 @@
         <item quantity="one">%d attachment</item>
         <item quantity="other">%d attachments</item>
     </plurals>
+
+    <!-- search operators -->
+    <string name="search_tips">Search tips</string>
+    <string name="search_tips_text">Words look in titles, notes, projects and tags. Every part must match.\n\n"exact phrase"\n-word: leave out what matches (also -#tag, -is:done)\n\n#tag  +project  status:name\nQuotes for spaces: #"to buy"\n\n!urgent  !high  !medium  !low  !none\n\ndue:today  tomorrow  overdue  week  month  none  2026-12-24\nbefore:2026-12-24  after:+7\n\nis:open  done  cancelled  active  waiting  pinned  repeating  overdue  late  blocked  timer\n\nhas:subtasks  attachments  notes  reminder  estimate  time  dependencies</string>
 </resources>

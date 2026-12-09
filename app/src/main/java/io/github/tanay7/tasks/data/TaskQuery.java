@@ -104,27 +104,36 @@ public final class TaskQuery {
      * @param names      extra text to search per task id (project and tag names), may be null
      */
     public List<Model.Task> apply(List<Model.Task> all, Map<Long, Integer> kinds, Map<Long, Integer> statusPos,
-                                  LocalDate today, Map<Long, String> names) {
+                                  LocalDate today, final Map<Long, String> names) {
+        return apply(all, kinds, statusPos, today, new Search.Lookup() {
+            @Override public String project(long id) { return null; }
+            @Override public String tag(long id) { return null; }
+            @Override public String status(long id) { return null; }
+            @Override public boolean blocked(Model.Task t) { return false; }
+            @Override public boolean hasDependencies(Model.Task t) { return false; }
+            @Override public String extra(Model.Task t) { return names != null ? names.get(t.id) : null; }
+        });
+    }
+
+    /** As above, with names for #tag, +project and status: in the search text. */
+    public List<Model.Task> apply(List<Model.Task> all, Map<Long, Integer> kinds, Map<Long, Integer> statusPos,
+                                  LocalDate today, Search.Lookup lookup) {
         List<Model.Task> out = new ArrayList<>();
-        String needle = text.trim().toLowerCase(Locale.getDefault());
+        Search search = Search.parse(text);
         long t0 = today.toEpochDay();
         for (Model.Task t : all) {
             Integer k = kinds.get(t.statusId);
             int kind = k == null ? Model.KIND_TODO : k;
             if (!statuses.isEmpty()) {
                 if (!statuses.contains(t.statusId)) continue;
-            } else if (!showClosed && Model.isClosed(kind)) {
+            } else if (!showClosed && Model.isClosed(kind) && !search.wantsClosed()) {
                 continue;
             }
             if (project != -1 && t.projectId != project) continue;
             if (tag != -1 && !t.tagIds.contains(tag)) continue;
             if (!priorities.isEmpty() && !priorities.contains(t.priority)) continue;
             if (!dueMatches(t, t0, kind)) continue;
-            if (!needle.isEmpty()) {
-                String hay = (t.title + "\n" + t.notes + (names != null && names.containsKey(t.id) ? "\n" + names.get(t.id) : ""))
-                        .toLowerCase(Locale.getDefault());
-                if (!hay.contains(needle)) continue;
-            }
+            if (!search.isEmpty() && !search.matches(t, kind, today, lookup)) continue;
             out.add(t);
         }
         Collections.sort(out, comparator(sort, statusPos, kinds));
