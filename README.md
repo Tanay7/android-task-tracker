@@ -2,7 +2,9 @@
 
 A feature-rich, fully offline task tracker for **Android 16 and Android 17**. It has custom statuses on a board,
 completion rates and statistics, reminders, repeating tasks, subtasks, attached photos and files, and time tracking.
-It also has password-protected and automatic backups, and the 59 background themes of Budget Tracker.
+For power users it adds search operators, task dependencies, a priority matrix, templates, a focus timer, calendar
+export and an app lock. It also has password-protected and automatic backups, and the 59 background themes of
+Budget Tracker.
 
 There's no account, no internet permission and no tracking. Your tasks stay on the device unless you back them up
 or export them yourself.
@@ -10,6 +12,8 @@ or export them yourself.
 ![Today, Tasks, Board, Calendar and Stats on a phone](docs/phone.png)
 
 - [Features](#features)
+- [Advanced features](#advanced-features)
+- [Attachments](#attachments)
 - [Backup and restore](#backup-and-restore)
 - [Every screen size](#every-screen-size)
 - [Android 16 and 17](#android-16-and-17)
@@ -30,7 +34,8 @@ or export them yourself.
   - the next 7 days
   - running timers, with live clocks
 - **Tasks**:
-  - search
+  - search, with operators such as `#tag`, `!high`, `due:today` and `is:blocked` (see
+    [Search operators](#search-operators))
   - filters by status, project, tag, priority and due date
   - seven sort orders
   - grouping by status, project, due date or priority
@@ -40,6 +45,7 @@ or export them yourself.
   - drag cards between columns, or use the ⋯ menu
   - filter by project
   - add a task straight into a column
+  - or a **priority matrix** (see [Priority matrix](#priority-matrix))
 - **Calendar**:
   - a month view with dots, or task titles on wide screens
   - the chosen day's tasks and progress
@@ -57,6 +63,10 @@ or export them yourself.
 ### Tasks
 - **Fields**: title, notes, status, priority (none to urgent), project, tags, due date and time, start date,
   estimate and pin.
+- **Waiting on**: a task can wait on other tasks, and shows as blocked until they're finished (see
+  [Dependencies](#dependencies)).
+- **Templates**: save a task with its subtasks as a template, and start new tasks from it (see
+  [Templates](#templates)).
 - **Custom statuses**: rename, recolour and reorder them, or add your own. Each one counts as *To do*,
   *In progress*, *Waiting*, *Done* or *Cancelled* for progress and statistics.
 - **Subtasks** have their own progress. Add several at once by separating them with `;`.
@@ -79,6 +89,7 @@ or export them yourself.
   - start and stop a timer, which shows an ongoing notification with a running clock
   - add or remove time by hand
   - compare the time spent with the estimate
+  - a **focus timer** with work sessions and breaks (see [Focus timer](#focus-timer))
 - **Also**:
   - an activity log for each task
   - duplicate a task, or share it as text
@@ -107,6 +118,95 @@ Statistics cover the last 7, 30 or 90 days, or all time:
 - **Backup & restore**: see below.
 - **CSV export** for Excel, Sheets or LibreOffice. It's formula-safe: a cell starting with `=`, `+`, `-` or `@` is never
   run as a formula.
+- **Calendar export**: open tasks with a due date as an `.ics` file (see [Calendar export](#calendar-export)).
+- **App lock** with a PIN, fingerprint or face, and **Hide in Recent apps** (see [App lock](#app-lock)).
+- **Problem reports**: crashes and freezes are kept on the phone for you to read or share (see
+  [Problem reports](#problem-reports)).
+
+## Advanced features
+
+![The focus timer, and the app lock](docs/focus-lock.png)
+
+### Search operators
+Type them in the search box of **Tasks**, alone or with plain words. The help button next to the box lists them.
+
+| Operator | Finds |
+|---|---|
+| `#work`, `tag:work` | tasks with that tag |
+| `+home`, `project:home` | tasks in that project |
+| `!urgent`, `!high`, `!medium`, `!low`, `!none` | that priority |
+| `status:waiting` | tasks with that status |
+| `due:today`, `tomorrow`, `yesterday`, `overdue`, `week`, `month`, `none`, `any`, `2027-01-15` | by due date |
+| `before:2027-01-01`, `after:today`, `before:+7` | due before or after a date, or a number of days from today |
+| `is:open`, `active`, `waiting`, `done`, `cancelled`, `pinned`, `repeating`, `overdue`, `late`, `blocked`, `timer` | by state |
+| `has:subtasks`, `attachments`, `notes`, `reminder`, `due`, `estimate`, `time`, `dependencies` | tasks that have it |
+| `-word`, `-#tag`, `-is:done` | anything, turned around |
+| `"two words"` | words together |
+
+Searching for finished tasks (`is:done`, `is:cancelled`, `is:late`, or a closed status) shows them even when
+*Show finished* is off.
+
+### Dependencies
+In the editor, **Waiting on** picks the tasks this one waits for. Until each of them is done or cancelled, the task
+shows a lock and *Blocked*, and `is:blocked` finds it. The task those tasks wait on lists how many are waiting on
+it. A task can't wait on itself, or on a task that already waits on it (directly or further down the chain). Deleting
+a task for good removes it from every list.
+
+### Priority matrix
+The first chip on the **Board**, *⊞ Priority matrix*, sorts the open tasks into four boxes:
+
+| | Due by tomorrow | Not due yet |
+|---|---|---|
+| **High or urgent priority** | **Do first** | **Plan** |
+| **Lower priority** | **Quick wins** | **Later** |
+
+The app remembers the choice. The project filter still applies.
+
+![The priority matrix on a tablet](docs/tablet-matrix.png)
+
+### Templates
+**Templates** (the bookmark button in the editor) saves the task as a template. It keeps the title, notes, priority,
+project, tags, repeat, estimate, subtasks, the due date as a number of days from today, the time and the reminder.
+Choose a template in a new task to fill everything in at once. **Settings → Organise → Templates** lists them; tap one
+to delete it. Templates are part of backups.
+
+### Focus timer
+Tap **Focus** in a task's *Time tracking* to open the focus timer:
+- A **focus session** (25 minutes) runs the task's own timer, so the time counts as tracked time and shows in its
+  statistics. Starting moves a *To do* task to *In progress*, like the task's timer.
+- A **short break** (5 minutes) follows each session, and a **long break** (15 minutes) follows every 4 sessions.
+  Each length can be changed on the timer's screen.
+- When a break ends, the next session waits until you tap *Start*.
+- **Pause**, **Break now** (end the session early), **Skip break** and **Stop**. A countdown notification has the
+  same buttons and stays while the timer runs.
+- An alarm ends each session or break on time, even with the app closed. If the phone delays the alarm, the session
+  still ends at the right minute, and its time is tracked only up to then.
+- The timer survives a restart of the phone. While it runs, a timer button on the main screen opens it, and the
+  screen stays on while you watch it.
+
+### Calendar export
+**Backup & restore → Export to calendar** saves the open tasks that have a due date as an `.ics` file. Google
+Calendar, Outlook, Apple Calendar and other calendar apps can import it:
+- one event per task: all day, or at its time, lasting as long as its estimate (else half an hour)
+- the status, project, subtask progress and notes in the description, tags as categories, and the priority
+- the task's reminder as the event's alarm
+- each event keeps the same ID, so importing a newer file updates the events instead of adding copies
+
+### App lock
+**Settings → Privacy → App lock** asks for a PIN of 4 to 8 digits whenever you come back to the app:
+- **Unlock with fingerprint or face** (or the phone's own screen lock) when the phone has one.
+- **Lock again after**: at once, or after 1, 5 or 15 minutes, or an hour away. Opening the camera or a file picker
+  from the app doesn't count as leaving it.
+- After 5 wrong PINs, it makes you wait 30 seconds before trying again.
+- The PIN is stored only as a salted PBKDF2-HMAC-SHA256 hash (120,000 rounds). Database backups carry it so a
+  restore keeps the lock, but the readable JSON backup never does.
+- **Hide in Recent apps** blanks the app in the app switcher and blocks screenshots.
+
+### Problem reports
+If the app crashes, freezes (ANR) or is stopped by Android because of a problem, a short report is saved on the phone.
+It has the time, the app and Android version, the device model, and the error, with no task data. Nothing is sent
+anywhere. The next time you open the app it offers to show the report, and **Settings → About → Problem reports**
+lists the latest 20. You can share or copy any of them, or delete them all.
 
 ## Attachments
 
@@ -146,6 +246,7 @@ folder you choose. The app has no internet access, so it never uploads anything.
 | **Readable backup** | `tasks-backup-2026-12-03.json` | the same data and settings, as plain text you can read or process; it lists attachments but doesn't hold the files | never; it leaves out the backup password |
 | **Automatic backup** | `tasks-backup-2026-12-03_143005.zip` | the same as *Back up now* | yes, when set (`.zip.enc`) |
 | **Export as spreadsheet** | `tasks-2026-12-03.csv` | one row per task, for spreadsheets | no; this is an export, not a backup |
+| **Export to calendar** | `tasks-2026-12-03.ics` | the open tasks with a due date, as calendar events | no; this is an export, not a backup |
 
 ### Automatic backups
 - Choose a **backup folder** with the system folder picker. It can be on the phone, on an SD card, or in a folder
@@ -223,12 +324,16 @@ foldables (folded and unfolded), tablets, in landscape, in split screen, and in 
 
 | Permission | Why |
 |---|---|
-| `POST_NOTIFICATIONS` | reminders, the morning summary, running timers, a failed automatic backup |
-| `SCHEDULE_EXACT_ALARM` | reminders at the exact minute (optional; you can turn it off in system settings) |
-| `RECEIVE_BOOT_COMPLETED` | to set reminders and the backup schedule again after a restart |
+| `POST_NOTIFICATIONS` | reminders, the morning summary, running timers, the focus timer, a failed automatic backup |
+| `SCHEDULE_EXACT_ALARM` | reminders and focus sessions at the exact minute (optional; you can turn it off in system settings) |
+| `RECEIVE_BOOT_COMPLETED` | to set reminders, the focus timer and the backup schedule again after a restart |
 | `VIBRATE` | haptic feedback |
+| `USE_BIOMETRIC` | unlocking the app lock with a fingerprint or face (granted at install; nothing is asked) |
 
 Attachments need no permission: see [Attachments](#attachments).
+
+The notification buttons and alarms go to a receiver that other apps can't reach. Only the system's own broadcasts
+(a restart, an app update, a clock change) go to the one exported receiver.
 
 The app doesn't request `INTERNET`, so it can't send anything anywhere. Android's own cloud backup is turned off
 (`allowBackup="false"`). Your data leaves the phone only as files you choose to make.
@@ -270,6 +375,8 @@ In Android Studio, run `./gradlew test` instead. There are 110 tests.
 **Plain JUnit tests**
 - `QuickParseTest`, `RecurrenceTest`, `StatsTest`, `TaskQueryTest`: the quick-add parser, repeat rules, statistics,
   and filters and sorting.
+- `SearchTest`: words and phrases, tags, projects, statuses, priority, dates, `is:` and `has:`, and text that only
+  looks like an operator.
 - `CryptoTest`: password-protected backups. It covers the round trip, Unicode passwords, a salt and IV for each file,
   and that wrong passwords, every changed byte, files cut short and absurd round counts are all refused.
 
@@ -309,6 +416,23 @@ In Android Studio, run `./gradlew test` instead. There are 110 tests.
 - `AttachmentEditorTest`: attaching in the task editor with the real dialogs. It covers a file from the picker, a
   photo from the camera app (with the screen turned while the camera is open), the attachments of a new task kept on
   Save and deleted on Discard, the photo viewer and removing, and that other apps can only read attachments.
+- `DependenciesTest`: blocked until finished or cancelled, never in a circle, copied with a task and kept in
+  backups, and a backup from before dependencies still restoring.
+- `TemplatesTest`: saving and using templates, and templates in backups.
+- `BoardMatrixTest`: the four boxes of the priority matrix, and the matrix on a tablet.
+- `FocusTest`: sessions as tracked time, breaks and long breaks, pause and resume, a late alarm still ending a session
+  on time, stopping, another task taking over, and a deleted task ending it.
+- `IcsTest`: the calendar file. It covers all-day and timed events in UTC, escaping, priority and alarms, only open
+  tasks with a date, and long lines folded without splitting a character.
+- `LockTest`: the PIN kept only as a slow hash, choosing a PIN (asked twice), unlocking, the wait after wrong PINs,
+  locking again after the chosen time away, turning the lock off (needs the PIN), and Hide in Recent apps.
+- `ProblemReportsTest`: a crash written down and offered once, only the latest 20 kept, and a freeze (ANR) trace cut
+  to what matters.
+- `ManifestTest`: no internet, camera or storage permission, the biometric permission, and only the system receiver
+  exported.
+- `MonkeyTest` (from Budget Tracker): opens every screen, with sample data and empty, turns it, then taps every
+  button and every dialog it opens. It fails on any crash and on a screen whose controls it can't find. Set
+  `MONKEY_ONLY=Settings,Focus:running` to run only some screens.
 - `ScreensTest`: every screen on six window sizes, in all 59 themes and every font and text size. It also covers the
   editor's unsaved-changes flow, quick add, selection, and the Backup and Restore screens on a phone and a tablet.
 
@@ -323,13 +447,16 @@ app/src/main/java/io/github/tanay7/tasks/
   data/    Model, Db (SQLite), Repo (all reads and writes, undo), QuickParse, Recurrence, Stats,
            TaskQuery (filter/sort/group), Prefs (settings, and those a backup carries),
            Backup (JSON + CSV), DbBackup (full .zip and database backups), Crypto (AES-256-GCM, PBKDF2),
-           Attachments (copying, shrinking photos, thumbnails, cleanup)
+           Attachments (copying, shrinking photos, thumbnails, cleanup), Search (search operators),
+           Templates, Ics (calendar export)
   ui/      MainActivity + Today/Tasks/Board/Calendar/Stats pages, TaskActivity (editor),
            Settings, Appearance, Manage (statuses, projects, tags, trash), BackupActivity,
-           RestoreActivity, QuickAdd, Batch, Pickers, charts (Ring, Bar, Donut, Heatmap),
+           RestoreActivity, FocusActivity, LockActivity, Problems, QuickAdd, Batch, Pickers, charts (Ring, Bar, Donut, Heatmap),
            Kit/Ui helpers, themes (Appearance, Typo)
-  system/  TasksApp, Reminders (alarms, notifications, timers), AlarmReceiver, AutoBackup,
-           AttachmentProvider (files for other apps and the camera), TaskWidget, WidgetAction
+  system/  TasksApp, Reminders (alarms, notifications, timers), AlarmReceiver (the app's own alarms and buttons),
+           SystemReceiver (restart and clock changes), AutoBackup, Focus (the focus timer), Lock (PIN and when
+           to lock), ProblemReports (crashes and ANRs), AttachmentProvider (files for other apps and the
+           camera), TaskWidget, WidgetAction
 app/src/test/  unit and Robolectric tests (TestFolder: a backup folder in memory)
 scripts/       build-apks.sh, test.sh
 docs/          screenshots
