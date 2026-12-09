@@ -159,6 +159,7 @@ public class TaskActivity extends BaseActivity {
             action(R.drawable.ic_share, R.string.share, this::share);
             action(R.drawable.ic_delete, R.string.delete, this::delete);
         }
+        action(R.drawable.ic_bookmark, R.string.templates, this::templates);
         action(R.drawable.ic_check, R.string.save, this::save);
 
         titleField = Kit.field(this);
@@ -1049,6 +1050,37 @@ public class TaskActivity extends BaseActivity {
             }
             finish();
         }
+    }
+
+    // ---------------------------------------------------------------- templates
+
+    private void templates() {
+        readFields();
+        List<io.github.tanay7.tasks.data.Templates.Template> all = io.github.tanay7.tasks.data.Templates.list(prefs);
+        List<String> items = new ArrayList<>();
+        items.add(getString(R.string.save_as_template));
+        for (io.github.tanay7.tasks.data.Templates.Template x : all) items.add(getString(R.string.use_template, x.name));
+        show(new AlertDialog.Builder(this).setTitle(R.string.templates).setItems(items.toArray(new String[0]), (d, w) -> {
+            if (w == 0) {
+                Pickers.text(this, getString(R.string.template_name), t.title, 0, false, name -> {
+                    if (name.trim().isEmpty()) return;
+                    io.github.tanay7.tasks.data.Templates.save(prefs, io.github.tanay7.tasks.data.Templates.of(name.trim(), t, subs,
+                            LocalDate.now().toEpochDay()));
+                    Ui.toast(this, getString(R.string.template_saved, name.trim()));
+                });
+                return;
+            }
+            io.github.tanay7.tasks.data.Templates.Template x = all.get(w - 1);
+            Runnable use = () -> {
+                io.github.tanay7.tasks.data.Templates.apply(x, t, subs, LocalDate.now().toEpochDay(), repo);
+                titleField.setText(t.title);
+                notesField.setText(t.notes);
+                fillAll();
+            };
+            if (isNew && t.title.isEmpty() && subs.isEmpty()) use.run();
+            else Ui.confirm(this, getString(R.string.use_template_q, x.name), getString(R.string.use_template_msg),
+                    getString(R.string.use_template_ok), use);
+        }).setNegativeButton(android.R.string.cancel, null));
     }
 
     private void duplicate() {

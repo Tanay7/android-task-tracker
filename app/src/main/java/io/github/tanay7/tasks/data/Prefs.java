@@ -168,7 +168,7 @@ public final class Prefs {
             // notifications
             {"remind_time", 'i', 0, 24 * 60 - 1}, {"digest", 'b'}, {"digest_time", 'i', 0, 24 * 60 - 1},
             // pages
-            {"tasks_query", 's'}, {"board_matrix", 'b'}, {"stats_period", 'i', 0, 3}, {"today_done_open", 'b'}, {"seen_welcome", 'b'},
+            {"templates", 's'}, {"tasks_query", 's'}, {"board_matrix", 'b'}, {"stats_period", 'i', 0, 3}, {"today_done_open", 'b'}, {"seen_welcome", 'b'},
             // backups
             {"backup_folder", 's'}, {"backup_days", 'i', 0, 366}, {"backup_keep", 'i', 1, 30}, {"backup_on_leave", 'b'},
             {"backup_password", 's'},

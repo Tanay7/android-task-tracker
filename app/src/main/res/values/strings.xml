@@ -741,4 +741,21 @@
     <string name="matrix_later">Later</string>
     <string name="matrix_later_sub">Neither due soon nor important</string>
     <string name="matrix_empty">Nothing here</string>
+
+    <!-- templates -->
+    <string name="templates">Templates</string>
+    <string name="save_as_template">Save this task as a template</string>
+    <string name="use_template">Use “%1$s”</string>
+    <string name="template_name">Template name</string>
+    <string name="template_saved">Saved the template “%1$s”</string>
+    <string name="use_template_q">Use “%1$s”?</string>
+    <string name="use_template_msg">The task’s details and subtasks are replaced by the template’s.</string>
+    <string name="use_template_ok">Use template</string>
+    <string name="templates_none">No templates yet. In a task, tap the bookmark at the top and choose Save this task as a template. It keeps the details, tags, subtasks and when it’s due.</string>
+    <string name="delete_template_q">Delete the template “%1$s”?</string>
+    <string name="delete_template_msg">Tasks made from it stay as they are.</string>
+    <plurals name="n_templates">
+        <item quantity="one">%d template · tap to delete</item>
+        <item quantity="other">%d templates · tap to delete</item>
+    </plurals>
 </resources>

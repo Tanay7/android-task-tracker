@@ -85,6 +85,9 @@ public class SettingsActivity extends BaseActivity {
                 String.valueOf(repo.statuses().size()), () -> manage(ManageActivity.STATUSES));
         row(card, R.drawable.ic_folder, getString(R.string.projects), getString(R.string.projects_sub),
                 String.valueOf(repo.projects().size()), () -> manage(ManageActivity.PROJECTS));
+        int templates = io.github.tanay7.tasks.data.Templates.list(prefs).size();
+        row(card, R.drawable.ic_bookmark, getString(R.string.templates), getResources().getQuantityString(R.plurals.n_templates,
+                templates, templates), null, this::manageTemplates);
         row(card, R.drawable.ic_tag, getString(R.string.tags), getString(R.string.tags_sub),
                 String.valueOf(repo.tags().size()), () -> manage(ManageActivity.TAGS));
         int trash = repo.trash().size();
@@ -228,6 +231,23 @@ public class SettingsActivity extends BaseActivity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQ_REMOVE_PIN && resultCode == RESULT_OK) prefs.clearPin();
         if (requestCode == REQ_SET_PIN || requestCode == REQ_REMOVE_PIN) build();
+    }
+
+    private void manageTemplates() {
+        List<io.github.tanay7.tasks.data.Templates.Template> all = io.github.tanay7.tasks.data.Templates.list(prefs);
+        if (all.isEmpty()) {
+            show(new AlertDialog.Builder(this).setTitle(R.string.templates).setMessage(R.string.templates_none)
+                    .setPositiveButton(android.R.string.ok, null));
+            return;
+        }
+        String[] names = new String[all.size()];
+        for (int i = 0; i < names.length; i++) names[i] = all.get(i).name;
+        show(new AlertDialog.Builder(this).setTitle(R.string.templates).setItems(names, (d, w) ->
+                Ui.confirm(this, getString(R.string.delete_template_q, names[w]), getString(R.string.delete_template_msg),
+                        getString(R.string.delete), () -> {
+                            io.github.tanay7.tasks.data.Templates.delete(prefs, names[w]);
+                            build();
+                        })).setNegativeButton(android.R.string.cancel, null));
     }
 
     private void data() {
