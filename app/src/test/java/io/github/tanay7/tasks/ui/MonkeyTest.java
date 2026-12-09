@@ -1,0 +1,284 @@
+package io.github.tanay7.tasks.ui;
+
+import static org.junit.Assert.fail;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.Dialog;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Looper;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.EditText;
+import android.widget.TextView;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.List;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.ParameterizedRobolectricTestRunner;
+import org.robolectric.Robolectric;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowDialog;
+
+import io.github.tanay7.tasks.data.Model;
+import io.github.tanay7.tasks.data.Prefs;
+import io.github.tanay7.tasks.data.Repo;
+import io.github.tanay7.tasks.system.Lock;
+
+/**
+ * Taken from Budget Tracker: taps every control on every screen and in every dialog it opens
+ * (with sample tasks, and on a fresh install), after turning the phone once, and fails on any
+ * crash. Dialogs are saved as they are and with their fields filled in.
+ */
+@RunWith(ParameterizedRobolectricTestRunner.class)
+@Config(qualifiers = "w411dp-h891dp-port-xxhdpi")
+public class MonkeyTest {
+
+    @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
+    public static Collection<Object[]> screens() {
+        String[] names = {"Main:0", "Main:1", "Main:2", "Main:3", "Main:4", "Edit:new", "Edit:existing", "Settings",
+                "Appearance", "Manage:0", "Manage:1", "Manage:2", "Manage:3", "Backup", "Restore", "Lock:set"};
+        List<String> all = new ArrayList<>(Arrays.asList(names));
+        for (String n : names) if (!n.equals("Edit:existing")) all.add(n + "@empty");
+        List<Object[]> out = new ArrayList<>();
+        String only = System.getenv("MONKEY_ONLY");
+        for (String n : all) if (only == null || Arrays.asList(only.split(",")).contains(n)) out.add(new Object[]{n});
+        return out;
+    }
+
+    private final String screen;
+    private final boolean empty;
+    private Context c;
+    private Repo repo;
+    private long taskId;
+    private final List<String> problems = new ArrayList<>();
+    private int taps;
+
+    public MonkeyTest(String name) {
+        empty = name.endsWith("@empty");
+        screen = empty ? name.substring(0, name.length() - 6) : name;
+    }
+
+    @Before
+    public void setUp() {
+        Repo.reset();
+        Lock.reset();
+        c = RuntimeEnvironment.getApplication();
+        new Prefs(c).raw().edit().clear().putBoolean("seen_welcome", !empty).commit();
+        repo = Repo.get(c);
+        if (empty) return;
+        repo.addSamples();
+        List<Model.Task> tasks = repo.tasks();
+        Model.Task t = tasks.get(0);
+        t.dependsOn.add(tasks.get(1).id);
+        repo.save(t, repo.subtasks(t.id));
+        taskId = t.id;
+    }
+
+    @After
+    public void tearDown() {
+        Repo.reset();
+    }
+
+    private static void idle() {
+        shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    private Intent intent() {
+        String[] p = screen.split(":");
+        switch (p[0]) {
+            case "Main": return new Intent(c, MainActivity.class);
+            case "Edit": return new Intent(c, TaskActivity.class).putExtra(TaskActivity.EXTRA_ID, p[1].equals("new") ? 0 : taskId);
+            case "Settings": return new Intent(c, SettingsActivity.class);
+            case "Appearance": return new Intent(c, AppearanceActivity.class);
+            case "Manage": return new Intent(c, ManageActivity.class).putExtra(ManageActivity.EXTRA_MODE, Integer.parseInt(p[1]));
+            case "Backup": return new Intent(c, BackupActivity.class);
+            case "Restore": return new Intent(c, RestoreActivity.class);
+            case "Lock": return LockActivity.setPin(c);
+            default: throw new IllegalArgumentException(screen);
+        }
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private ActivityController<? extends Activity> open() throws Exception {
+        Intent i = intent();
+        Class<? extends Activity> type = (Class<? extends Activity>) Class.forName(i.getComponent().getClassName());
+        ActivityController ctl = Robolectric.buildActivity(type, i).setup();
+        idle();
+        if (screen.startsWith("Main:")) {
+            ((MainActivity) ctl.get()).show(Integer.parseInt(screen.substring(5)));
+            idle();
+        }
+        return ctl;
+    }
+
+    @Test
+    public void tapEverything() throws Exception {
+        ActivityController<? extends Activity> ctl;
+        try {
+            ctl = open();
+        } catch (Throwable t) {
+            fail(screen + " doesn't open: " + trace(t));
+            return;
+        }
+        try {
+            ctl.recreate();
+            idle();
+            if (screen.startsWith("Main:")) {
+                ((MainActivity) ctl.get()).show(Integer.parseInt(screen.substring(5)));
+                idle();
+            }
+        } catch (Throwable t) {
+            problems.add("turning the phone: " + trace(t));
+            ctl = open();
+        }
+        for (int i = 0; i < 300; i++) {
+            Activity a = ctl.get();
+            if (a.isFinishing() || a.isDestroyed()) {
+                ctl = open();
+                a = ctl.get();
+            }
+            List<View> views = clickables(a.getWindow().getDecorView());
+            if (i >= views.size()) break;
+            View v = views.get(i);
+            String what = describe(v);
+            if (what.contains(a.getString(io.github.tanay7.tasks.R.string.delete_everything))) continue;
+            press(v, "screen", what);
+            dialogs(1, what);
+            dismissAll();
+        }
+        if (taps < 5) problems.add("only " + taps + " taps: the screen's controls weren't found");
+        if (!problems.isEmpty()) {
+            fail(screen + (empty ? "@empty" : "") + " (" + taps + " taps): " + problems.size() + " problem(s)\n  "
+                    + String.join("\n  ", problems));
+        }
+    }
+
+    private void press(View v, String where, String what) {
+        taps++;
+        try {
+            v.performClick();
+            idle();
+        } catch (Throwable t) {
+            problems.add(where + " tap \"" + what + "\": " + trace(t));
+        }
+    }
+
+    private final IdentityHashMap<Dialog, Boolean> seen = new IdentityHashMap<>();
+
+    /** Taps the controls of the dialog on top (and of those it opens), then OK as it is and filled in. */
+    private void dialogs(int depth, String from) {
+        Dialog d = ShadowDialog.getLatestDialog();
+        if (d == null || !d.isShowing() || seen.containsKey(d) || depth > 3) return;
+        seen.put(d, true);
+        String where = "dialog from \"" + from + "\"";
+        for (int i = 0; i < 40 && d.isShowing(); i++) {
+            List<View> controls = new ArrayList<>();
+            for (View v : clickables(d.getWindow().getDecorView())) if (!isButton(d, v)) controls.add(v);
+            if (i >= controls.size()) break;
+            View v = controls.get(i);
+            String what = describe(v);
+            press(v, where, what);
+            Dialog top = ShadowDialog.getLatestDialog();
+            if (top != d && top != null && top.isShowing()) {
+                dialogs(depth + 1, what);
+                if (top.isShowing()) top.dismiss();
+                idle();
+            }
+        }
+        if (d.isShowing() && d instanceof AlertDialog) {
+            AlertDialog ad = (AlertDialog) d;
+            for (int pass = 0; pass < 2 && ad.isShowing(); pass++) {
+                if (pass == 1) fill(ad.getWindow().getDecorView());
+                View ok = ad.getButton(AlertDialog.BUTTON_POSITIVE);
+                if (ok == null || ok.getVisibility() != View.VISIBLE) break;
+                press(ok, where, "OK pass " + pass);
+                Dialog top = ShadowDialog.getLatestDialog();
+                if (top != ad && top != null && top.isShowing()) {
+                    dialogs(depth + 1, "OK of " + from);
+                    if (top.isShowing()) top.dismiss();
+                    idle();
+                }
+            }
+        }
+        if (d.isShowing()) {
+            d.dismiss();
+            idle();
+        }
+    }
+
+    private static boolean isButton(Dialog d, View v) {
+        if (!(d instanceof AlertDialog)) return false;
+        AlertDialog a = (AlertDialog) d;
+        return v == a.getButton(AlertDialog.BUTTON_POSITIVE) || v == a.getButton(AlertDialog.BUTTON_NEGATIVE)
+                || v == a.getButton(AlertDialog.BUTTON_NEUTRAL);
+    }
+
+    private static void dismissAll() {
+        for (int i = 0; i < 10; i++) {
+            Dialog d = ShadowDialog.getLatestDialog();
+            if (d == null || !d.isShowing()) break;
+            d.dismiss();
+            idle();
+        }
+    }
+
+    private static void fill(View v) {
+        if (v instanceof EditText && ((EditText) v).getText().length() == 0) ((EditText) v).setText("Test 12");
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) fill(((ViewGroup) v).getChildAt(i));
+    }
+
+    private static List<View> clickables(View root) {
+        List<View> out = new ArrayList<>();
+        walk(root, out);
+        return out;
+    }
+
+    private static void walk(View v, List<View> out) {
+        if (v.getVisibility() != View.VISIBLE) return;
+        if (v.hasOnClickListeners() && v.isEnabled() && !(v instanceof EditText)) out.add(v);
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) walk(g.getChildAt(i), out);
+        }
+    }
+
+    private static String describe(View v) {
+        if (v instanceof TextView && ((TextView) v).getText().length() > 0) return ((TextView) v).getText().toString();
+        if (v.getContentDescription() != null) return v.getContentDescription().toString();
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                String s = describe(g.getChildAt(i));
+                if (!s.startsWith("<")) return s;
+            }
+        }
+        return "<" + v.getClass().getSimpleName() + ">";
+    }
+
+    private static String trace(Throwable t) {
+        Throwable root = t;
+        while (root.getCause() != null && root.getCause() != root) root = root.getCause();
+        StringBuilder b = new StringBuilder(root.toString());
+        int n = 0;
+        for (StackTraceElement e : root.getStackTrace()) {
+            if (!e.getClassName().startsWith("io.github.tanay7")) continue;
+            b.append(" @ ").append(e.getClassName().replace("io.github.tanay7.tasks.", "")).append('.')
+                    .append(e.getMethodName()).append(':').append(e.getLineNumber());
+            if (++n == 3) break;
+        }
+        return b.toString();
+    }
+}
