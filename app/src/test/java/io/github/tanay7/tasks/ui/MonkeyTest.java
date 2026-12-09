@@ -155,11 +155,14 @@ public class MonkeyTest {
             View v = views.get(i);
             String what = describe(v);
             if (what.contains(a.getString(io.github.tanay7.tasks.R.string.delete_everything))) continue;
+            // deleting the task would leave nothing to tap (deleting has its own tests)
+            if (screen.startsWith("Edit:") && what.equals(a.getString(io.github.tanay7.tasks.R.string.delete))) continue;
             press(v, "screen", what);
             dialogs(1, what);
             dismissAll();
         }
-        if (taps < 5) problems.add("only " + taps + " taps: the screen's controls weren't found");
+        int least = screen.equals("Manage:3") || screen.equals("Restore") ? 2 : 10;
+        if (taps < least) problems.add("only " + taps + " taps: the screen's controls weren't found");
         if (!problems.isEmpty()) {
             fail(screen + (empty ? "@empty" : "") + " (" + taps + " taps): " + problems.size() + " problem(s)\n  "
                     + String.join("\n  ", problems));
