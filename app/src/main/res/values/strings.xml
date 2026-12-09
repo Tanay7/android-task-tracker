@@ -680,4 +680,39 @@
         <item quantity="one">%d task waits on this one</item>
         <item quantity="other">%d tasks wait on this one</item>
     </plurals>
+
+    <!-- app lock and privacy -->
+    <string name="privacy_section">Privacy and security</string>
+    <string name="app_lock">App lock</string>
+    <string name="app_lock_sub">Ask for a PIN when the app opens</string>
+    <string name="change_pin">Change PIN</string>
+    <string name="biometric_unlock">Fingerprint, face or screen lock</string>
+    <string name="biometric_unlock_sub">Unlock with what unlocks the phone. Also the way back in if you forget the PIN</string>
+    <string name="lock_after">Lock again after</string>
+    <string name="lock_immediately">Leaving the app</string>
+    <string name="lock_1_min">1 minute away</string>
+    <string name="lock_5_min">5 minutes away</string>
+    <string name="lock_15_min">15 minutes away</string>
+    <string name="lock_1_hour">1 hour away</string>
+    <string name="secure_screen">Hide in Recent apps</string>
+    <string name="secure_screen_sub">Hides tasks in Recent apps and blocks screenshots</string>
+    <string name="choose_pin">Choose a PIN</string>
+    <string name="repeat_pin">Enter it again</string>
+    <string name="enter_pin">Enter your PIN</string>
+    <string name="pin_rules">4 to 8 digits</string>
+    <string name="pin_mismatch">The PINs didn’t match. Choose one again</string>
+    <string name="pin_wrong">Wrong PIN</string>
+    <string name="pin_wait">Too many tries. Wait %1$d s</string>
+    <string name="pin_check_hint">Enter your PIN to turn the lock off</string>
+    <string name="unlock_hint">Your tasks are locked</string>
+    <string name="unlock_title">Unlock Task Tracker</string>
+    <string name="use_biometric">Use fingerprint or screen lock</string>
+    <string name="delete_digit">Delete digit</string>
+    <string name="confirm">Confirm</string>
+    <string name="lock_on">On</string>
+    <string name="lock_off">Off</string>
+    <plurals name="n_digits">
+        <item quantity="one">%d digit entered</item>
+        <item quantity="other">%d digits entered</item>
+    </plurals>
 </resources>

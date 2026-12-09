@@ -49,6 +49,10 @@
             android:name=".ui.ManageActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.LockActivity"
+            android:excludeFromRecents="true"
+            android:exported="false" />
+        <activity
             android:name=".ui.BackupActivity"
             android:exported="false" />
         <activity

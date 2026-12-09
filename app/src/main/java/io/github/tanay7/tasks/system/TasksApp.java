@@ -62,6 +62,7 @@ public class TasksApp extends Application {
 
         @Override
         public void onActivityStarted(Activity a) {
+            if (started == 0) Lock.onReturn(new io.github.tanay7.tasks.data.Prefs(a));
             started++;
             AutoBackup.awayOnPurpose = false;
         }
@@ -69,7 +70,10 @@ public class TasksApp extends Application {
         @Override
         public void onActivityStopped(Activity a) {
             started = Math.max(0, started - 1);
-            if (started == 0 && !a.isChangingConfigurations()) AutoBackup.onLeave(a);
+            if (started == 0 && !a.isChangingConfigurations()) {
+                Lock.onLeave(AutoBackup.awayOnPurpose);
+                AutoBackup.onLeave(a);
+            }
         }
 
         @Override public void onActivityCreated(Activity a, Bundle b) {}

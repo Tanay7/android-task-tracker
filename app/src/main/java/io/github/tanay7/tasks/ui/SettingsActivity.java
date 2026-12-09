@@ -49,6 +49,7 @@ public class SettingsActivity extends BaseActivity {
         behaviour();
         notifications();
         data();
+        privacy();
         about();
         scroll.post(() -> scroll.scrollTo(0, y));
     }
@@ -185,6 +186,48 @@ public class SettingsActivity extends BaseActivity {
                         build();
                     }));
         }
+    }
+
+    private static final int REQ_SET_PIN = 31, REQ_REMOVE_PIN = 32;
+    private static final int[] LOCK_DELAYS = {0, 60, 300, 900, 3600};
+
+    private void privacy() {
+        LinearLayout card = section(R.string.privacy_section);
+        boolean on = prefs.lockEnabled();
+        toggle(card, getString(R.string.app_lock), getString(R.string.app_lock_sub), on, v -> {
+            if (v && !prefs.lockEnabled()) startActivityForResult(LockActivity.setPin(this), REQ_SET_PIN);
+            else if (!v && prefs.lockEnabled()) startActivityForResult(LockActivity.checkPin(this), REQ_REMOVE_PIN);
+        });
+        if (on) {
+            row(card, R.drawable.ic_lock, getString(R.string.change_pin), null, null,
+                    () -> startActivityForResult(LockActivity.setPin(this), REQ_SET_PIN));
+            if (LockActivity.biometricAvailable(this)) {
+                toggle(card, getString(R.string.biometric_unlock), getString(R.string.biometric_unlock_sub), prefs.biometric(),
+                        prefs::biometric);
+            }
+            String[] delays = {getString(R.string.lock_immediately), getString(R.string.lock_1_min), getString(R.string.lock_5_min),
+                    getString(R.string.lock_15_min), getString(R.string.lock_1_hour)};
+            int cur = 0;
+            for (int i = 0; i < LOCK_DELAYS.length; i++) if (LOCK_DELAYS[i] == prefs.lockDelay()) cur = i;
+            final int chosen = cur;
+            row(card, R.drawable.ic_timer, getString(R.string.lock_after), null, delays[cur],
+                    () -> single(R.string.lock_after, delays, chosen, i -> {
+                        prefs.lockDelay(LOCK_DELAYS[i]);
+                        build();
+                    }));
+        }
+        toggle(card, getString(R.string.secure_screen), getString(R.string.secure_screen_sub), prefs.secureScreen(), v -> {
+            prefs.secureScreen(v);
+            if (v) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+            else getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+        });
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_REMOVE_PIN && resultCode == RESULT_OK) prefs.clearPin();
+        if (requestCode == REQ_SET_PIN || requestCode == REQ_REMOVE_PIN) build();
     }
 
     private void data() {

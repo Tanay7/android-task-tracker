@@ -67,6 +67,33 @@ public final class Prefs {
     public boolean confirmDelete() { return b("confirm_delete", false); }
     public void confirmDelete(boolean v) { put("confirm_delete", v); }
     public boolean haptics() { return b("haptics", true); }
+
+    // ---------------------------------------------------------------- app lock and privacy
+
+    public boolean lockEnabled() { return sp.getString("pin_hash", null) != null; }
+    public String pinHash() { return sp.getString("pin_hash", null); }
+    public String pinSalt() { return sp.getString("pin_salt", ""); }
+    public void setPin(String salt, String hash) {
+        sp.edit().putString("pin_salt", salt).putString("pin_hash", hash).commit();
+    }
+    public void clearPin() {
+        sp.edit().remove("pin_salt").remove("pin_hash").remove("biometric").commit();
+    }
+    /** Also unlock with a fingerprint, face or the phone's own screen lock. */
+    public boolean biometric() { return b("biometric", false); }
+    public void biometric(boolean v) { put("biometric", v); }
+    /** Seconds the app may be away before it asks again (0 = every time). */
+    public int lockDelay() { return i("lock_delay", 0); }
+    public void lockDelay(int seconds) { put("lock_delay", seconds); }
+    /** Hides the app in Recent apps and blocks screenshots. */
+    public boolean secureScreen() { return b("secure_screen", false); }
+    public void secureScreen(boolean v) { put("secure_screen", v); }
+    /** Wrong PINs in a row, and until when the PIN pad waits after too many (not in backups). */
+    public int pinFailures() { return i("pin_failures", 0); }
+    public long pinBlockedUntil() { return sp.getLong("pin_blocked_until", 0); }
+    public void setPinFailures(int failures, long blockedUntil) {
+        sp.edit().putInt("pin_failures", failures).putLong("pin_blocked_until", blockedUntil).commit();
+    }
     public void haptics(boolean v) { put("haptics", v); }
     public boolean showCancelledOnBoard() { return b("board_cancelled", false); }
     public void showCancelledOnBoard(boolean v) { put("board_cancelled", v); }
@@ -141,10 +168,11 @@ public final class Prefs {
             {"tasks_query", 's'}, {"stats_period", 'i', 0, 3}, {"today_done_open", 'b'}, {"seen_welcome", 'b'},
             // backups
             {"backup_folder", 's'}, {"backup_days", 'i', 0, 366}, {"backup_keep", 'i', 1, 30}, {"backup_on_leave", 'b'},
-            {"backup_password", 's'}};
+            {"backup_password", 's'},
+            {"secure_screen", 'b'}, {"lock_delay", 'i', 0, 24 * 60 * 60}, {"biometric", 'b'}, {"pin_hash", 's'}, {"pin_salt", 's'}};
 
     /** Only in database backups (which are encrypted with it): never in the readable JSON backup. */
-    private static final List<String> SECRET = Arrays.asList("backup_password");
+    private static final List<String> SECRET = Arrays.asList("backup_password", "pin_hash", "pin_salt");
 
     /** Change by just using the app: not worth a backup of their own. */
     public static final List<String> PAGE_STATE = Arrays.asList("tasks_query", "stats_period", "today_done_open");

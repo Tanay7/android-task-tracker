@@ -40,6 +40,8 @@ abstract class BaseActivity extends Activity {
         getLayoutInflater().setFactory2(Typo.factory());
         super.onCreate(state);
         Ui.edgeToEdge(this);
+        // before the first frame, so Recent apps never gets a picture of it
+        if (prefs.secureScreen()) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
         repo = Repo.get(this);
         appearance = prefs.signature();
     }
@@ -48,6 +50,17 @@ abstract class BaseActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (!prefs.signature().equals(appearance)) recreate();
+        if (prefs.secureScreen()) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+        else getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+        if (!isLockScreen() && io.github.tanay7.tasks.system.Lock.needsUnlock(prefs)) {
+            startActivity(new android.content.Intent(this, LockActivity.class)
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NO_ANIMATION));
+        }
+    }
+
+    /** The PIN pad itself, which never asks for itself. */
+    protected boolean isLockScreen() {
+        return false;
     }
 
     /**
