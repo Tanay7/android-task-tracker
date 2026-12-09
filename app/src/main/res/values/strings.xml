@@ -73,6 +73,10 @@
     <string name="created_updated">Created %1$s · changed %2$s</string>
     <string name="created_vs_completed">Created vs completed per week</string>
     <string name="csv_saved">Spreadsheet saved</string>
+    <plurals name="ics_saved">
+        <item quantity="one">Calendar file saved with %d task</item>
+        <item quantity="other">Calendar file saved with %d tasks</item>
+    </plurals>
     <string name="current_streak">Current streak</string>
     <string name="daily_digest">Morning summary</string>
     <string name="daily_digest_sub">At %1$s: what is due today and overdue</string>
@@ -143,6 +147,8 @@
     <string name="exact_alarms_on">Allowed: reminders come on the minute</string>
     <string name="export_csv">Export as spreadsheet</string>
     <string name="export_csv_sub">A CSV file for Excel, Sheets or LibreOffice</string>
+    <string name="export_ics">Export to calendar</string>
+    <string name="export_ics_sub">Open tasks with a due date, as an .ics file for any calendar app</string>
     <string name="filter_everything">Everything</string>
     <string name="filter_everything_sub">Including done and cancelled</string>
     <string name="filter_open">Open tasks</string>

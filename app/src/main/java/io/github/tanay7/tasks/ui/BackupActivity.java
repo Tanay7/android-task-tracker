@@ -22,6 +22,7 @@ import io.github.tanay7.tasks.R;
 import io.github.tanay7.tasks.data.Backup;
 import io.github.tanay7.tasks.data.Crypto;
 import io.github.tanay7.tasks.data.DbBackup;
+import io.github.tanay7.tasks.data.Ics;
 import io.github.tanay7.tasks.data.Prefs;
 import io.github.tanay7.tasks.system.AutoBackup;
 import io.github.tanay7.tasks.system.Reminders;
@@ -35,7 +36,7 @@ import io.github.tanay7.tasks.system.Reminders;
  */
 public class BackupActivity extends BaseActivity {
 
-    private static final int REQ_DB = 1, REQ_JSON = 2, REQ_CSV = 3, REQ_FOLDER = 4;
+    private static final int REQ_DB = 1, REQ_JSON = 2, REQ_CSV = 3, REQ_FOLDER = 4, REQ_ICS = 5;
     static final int[] FREQUENCIES = {0, 1, 7, 30};
     static final int[] KEEP = {1, 2, 3, 5, 10, 20, 30};
 
@@ -137,6 +138,8 @@ public class BackupActivity extends BaseActivity {
         LinearLayout export = Kit.section(this, list, getString(R.string.export_section));
         Kit.settingRow(this, export, R.drawable.ic_table, getString(R.string.export_csv), getString(R.string.export_csv_sub), null,
                 () -> create(REQ_CSV, "text/csv", "tasks-" + stamp + ".csv"));
+        Kit.settingRow(this, export, R.drawable.ic_calendar, getString(R.string.export_ics), getString(R.string.export_ics_sub), null,
+                () -> create(REQ_ICS, "text/calendar", "tasks-" + stamp + ".ics"));
 
         TextView privacy = Kit.text(this, getString(R.string.backup_privacy), 13, R.color.text3);
         privacy.setPadding(Ui.dp(this, 4), Ui.dp(this, 14), Ui.dp(this, 4), 0);
@@ -283,6 +286,9 @@ public class BackupActivity extends BaseActivity {
                 } else if (request == REQ_JSON) {
                     Backup.write(repo, prefs, out);
                     return getString(R.string.backup_saved);
+                } else if (request == REQ_ICS) {
+                    int n = Ics.write(repo, out, System.currentTimeMillis(), java.time.ZoneId.systemDefault());
+                    return getResources().getQuantityString(R.plurals.ics_saved, n, n);
                 } else {
                     Backup.writeCsv(repo, out, getResources().getStringArray(R.array.csv_header), Ui.priorities(this));
                     return getString(R.string.csv_saved);
