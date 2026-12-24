@@ -54,16 +54,20 @@ fi
 
 # several at a time, each group in its own JVM (JOBS=1 for one after the other); the slow ones first, spread out
 JOBS="${JOBS:-$(nproc)}"
+JOBS_ALL="$JOBS"
 [ "$JOBS" -le "${#CLASSES[@]}" ] || JOBS="${#CLASSES[@]}"
-SLOW='MonkeyTest|ScreensTest|DevicesTest|QuickAddTest|LongListsTest|RestoreTest|AttachmentsTest|LockTest'
+# every part gets its share of the MonkeyTest (much the slowest)
+MONKEY=($(printf '%s\n' "${CLASSES[@]}" | grep '\.MonkeyTest$' || true))
+[ ${#MONKEY[@]} -eq 0 ] || { JOBS="$JOBS_ALL"; CLASSES=($(printf '%s\n' "${CLASSES[@]}" | grep -v '\.MonkeyTest$' || true)); }
+SLOW='ScreensTest|DevicesTest|QuickAddTest|LongListsTest|RestoreTest|AttachmentsTest|LockTest'
 ORDERED=($(printf '%s\n' "${CLASSES[@]}" | grep -E "\.($SLOW)\$" || true) $(printf '%s\n' "${CLASSES[@]}" | grep -vE "\.($SLOW)\$" || true))
-echo "Running ${#CLASSES[@]} test classes in $JOBS part(s)…"
+echo "Running $((${#CLASSES[@]} + ${#MONKEY[@]})) test classes in $JOBS part(s)…"
 rm -f "$TEST"/part-*.log
 PIDS=()
 for ((j = 0; j < JOBS; j++)); do
-  PART=()
+  PART=(${MONKEY[@]+"${MONKEY[@]}"})
   for ((k = j; k < ${#ORDERED[@]}; k += JOBS)); do PART+=("${ORDERED[$k]}"); done
-  java -Xmx2g -Djava.awt.headless=true --add-opens=java.base/java.io=ALL-UNNAMED \
+  MONKEY_PART="$j/$JOBS" java -Xmx2g -Djava.awt.headless=true --add-opens=java.base/java.io=ALL-UNNAMED \
     -Drobolectric.logging.enabled=false \
     -cp "$TEST/classes:$TEST/config:$CP:$ROOT/.tools/android.jar" org.junit.runner.JUnitCore "${PART[@]}" > "$TEST/part-$j.log" 2>&1 &
   PIDS+=($!)

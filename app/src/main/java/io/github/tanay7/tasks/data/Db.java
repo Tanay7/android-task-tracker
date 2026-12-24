@@ -87,8 +87,7 @@ final class Db extends SQLiteOpenHelper {
         }
     }
 
-    /** Version 2: files and photos attached to tasks (the files themselves are in data.Attachments#dir). */
-    /** A task that waits on others: it is blocked until they are finished or cancelled. */
+    /** Version 3: a task that waits on others is blocked until they are finished or cancelled. */
     static void createDependencies(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE IF NOT EXISTS task_deps(task_id INTEGER NOT NULL, depends_on INTEGER NOT NULL,"
                 + " PRIMARY KEY(task_id, depends_on))");

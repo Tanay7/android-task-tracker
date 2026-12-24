@@ -22,6 +22,7 @@ import io.github.tanay7.tasks.data.Model;
 import io.github.tanay7.tasks.data.Repo;
 import io.github.tanay7.tasks.data.Search;
 import io.github.tanay7.tasks.data.TaskQuery;
+import io.github.tanay7.tasks.data.Views;
 
 /** Every task, with search, filters (status, project, tag, priority, due), sort order and grouping. */
 final class TasksPage extends Page {
@@ -30,6 +31,8 @@ final class TasksPage extends Page {
     private EditText search;
     private LinearLayout chips;
     private Grid grid;
+    private LinearLayout views;
+    private HorizontalScrollView viewsBar;
     private Lazy rows;
     /** Rows to have again after a rotation, so the list can go back to where it was. */
     private int rowsBefore;
@@ -81,6 +84,7 @@ final class TasksPage extends Page {
             @Override public void afterTextChanged(Editable e) {
                 q.text = e.toString();
                 fillList(false);
+                fillViews();
                 a.updateBar();
             }
         });
@@ -92,6 +96,12 @@ final class TasksPage extends Page {
         top.addView(bar, Kit.lp(Kit.MATCH, Kit.WRAP));
         HorizontalScrollView hs = new HorizontalScrollView(c);
         hs.setHorizontalScrollBarEnabled(false);
+        viewsBar = new HorizontalScrollView(c);
+        viewsBar.setHorizontalScrollBarEnabled(false);
+        views = Kit.row(c);
+        views.setPadding(0, Ui.dp(c, 10), 0, 0);
+        viewsBar.addView(views);
+        top.addView(viewsBar);
         chips = Kit.row(c);
         chips.setPadding(0, Ui.dp(c, 10), 0, 0);
         hs.addView(chips);
@@ -150,7 +160,115 @@ final class TasksPage extends Page {
 
     // ---------------------------------------------------------------- filter chips
 
+    /** The saved views in a row (none saved: no row), and Save when the page shows something else. */
+    private void fillViews() {
+        views.removeAllViews();
+        List<Views.View> all = Views.list(a.prefs);
+        boolean saved = false;
+        TaskQuery plain = new TaskQuery();
+        if (!all.isEmpty()) {
+            addView(c.getString(R.string.all), plain.encode().equals(q.encode()) && q.text.trim().isEmpty(), v -> show(plain));
+        }
+        for (Views.View x : all) {
+            boolean on = x.shows(q);
+            saved |= on;
+            addView(x.name, on, v -> show(x.open())).setOnLongClickListener(v -> {
+                viewMenu(x);
+                return true;
+            });
+        }
+        boolean something = !q.encode().equals(plain.encode()) || !q.text.trim().isEmpty();
+        if (something && !saved) {
+            TextView save = addView(c.getString(R.string.save_view), false, v -> Pickers.text(c, c.getString(R.string.save_view),
+                    describe(), R.string.view_name_hint, false, name -> {
+                        if (name.isEmpty()) return;
+                        boolean ok = Views.save(a.prefs, name, q);
+                        fillViews();
+                        a.snack(ok ? c.getString(R.string.view_saved, name) : c.getString(R.string.views_full, Views.MAX), null, null);
+                    }));
+            android.graphics.drawable.Drawable i = c.getDrawable(R.drawable.ic_bookmark).mutate();
+            i.setBounds(0, 0, Ui.dp(c, 16), Ui.dp(c, 16));
+            i.setTint(c.getColor(R.color.primary));
+            save.setCompoundDrawablesRelative(i, null, null, null);
+            save.setCompoundDrawablePadding(Ui.dp(c, 6));
+        }
+        viewsBar.setVisibility(views.getChildCount() > 0 ? View.VISIBLE : View.GONE);
+    }
+
+    private TextView addView(String label, boolean on, View.OnClickListener l) {
+        TextView chip = Kit.chip(c, label, on, l);
+        LinearLayout.LayoutParams lp = Kit.lp(Kit.WRAP, Kit.WRAP);
+        lp.setMarginEnd(Ui.dp(c, 8));
+        views.addView(chip, lp);
+        return chip;
+    }
+
+    /** Shows a saved view (or everything). */
+    private void show(TaskQuery to) {
+        q = to;
+        prune();
+        if (!search.getText().toString().equals(q.text)) {
+            search.setText(q.text);
+            search.setSelection(search.length());
+        }
+        saveQuery();
+    }
+
+    private void viewMenu(Views.View x) {
+        String[] items = {c.getString(R.string.rename), c.getString(R.string.view_update), c.getString(R.string.view_first),
+                c.getString(R.string.delete)};
+        BaseActivity.show(new android.app.AlertDialog.Builder(c).setTitle(x.name).setItems(items, (d, i) -> {
+            if (i == 0) {
+                Pickers.text(c, c.getString(R.string.rename), x.name, R.string.view_name_hint, false, name -> {
+                    if (!name.isEmpty() && !Views.rename(a.prefs, x.name, name)) {
+                        a.snack(c.getString(R.string.view_name_taken, name), null, null);
+                    }
+                    fillViews();
+                });
+            } else if (i == 1) {
+                Views.save(a.prefs, x.name, q);
+                a.snack(c.getString(R.string.view_saved, x.name), null, null);
+            } else if (i == 2) {
+                Views.first(a.prefs, x.name);
+            } else {
+                Views.delete(a.prefs, x.name);
+                a.snack(c.getString(R.string.view_deleted, x.name), c.getString(R.string.undo), () -> {
+                    Views.save(a.prefs, x.name, x.open());
+                    fillViews();
+                });
+            }
+            fillViews();
+        }));
+    }
+
+    /** A name for what the page shows: "Work · High · Overdue". */
+    private String describe() {
+        List<String> w = new ArrayList<>();
+        if (q.project > 0 && repo.project(q.project) != null) w.add(repo.project(q.project).name);
+        if (q.tag > 0 && repo.tag(q.tag) != null) w.add("#" + repo.tag(q.tag).name);
+        if (q.statuses.size() == 1) w.add(repo.status(q.statuses.iterator().next()).name);
+        if (q.priorities.size() == 1) w.add(Ui.priority(c, q.priorities.iterator().next()));
+        if (q.due > 0 && q.due < DUE_NAMES.length) w.add(c.getString(DUE_NAMES[q.due]));
+        if (!q.text.trim().isEmpty()) w.add(q.text.trim());
+        String s = String.join(" · ", w);
+        return s.length() > 40 ? s.substring(0, 40) : s;
+    }
+
+    private static final int[] DUE_NAMES = {R.string.due_any, R.string.due_overdue, R.string.due_today, R.string.due_week,
+            R.string.due_none, R.string.due_scheduled};
+
+    /** Drops filters on a status, project or tag that was deleted since: they would show nothing. */
+    private void prune() {
+        java.util.Set<Long> known = repo.kinds().keySet();
+        q.statuses.retainAll(known);
+        if (q.project > 0 && repo.project(q.project) == null) q.project = -1;
+        if (q.tag > 0 && repo.tag(q.tag) == null) q.tag = -1;
+        q.due = Math.max(0, Math.min(DUE_NAMES.length - 1, q.due));
+    }
+
     private void fillChips() {
+        prune();
+        fillViews();
         chips.removeAllViews();
         // status
         String statusLabel;
@@ -228,8 +346,7 @@ final class TasksPage extends Page {
             });
         });
         // due
-        int[] dueNames = {R.string.due_any, R.string.due_overdue, R.string.due_today, R.string.due_week, R.string.due_none,
-                R.string.due_scheduled};
+        int[] dueNames = DUE_NAMES;
         addChip((q.due == TaskQuery.DUE_ANY ? c.getString(R.string.due_date) : c.getString(dueNames[q.due])) + " ▾",
                 q.due != TaskQuery.DUE_ANY, v -> {
                     List<Pickers.Option> o = new ArrayList<>();

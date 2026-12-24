@@ -1,5 +1,6 @@
 package io.github.tanay7.tasks.system;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -25,6 +26,15 @@ public class ManifestTest {
         PackageManager pm = c.getPackageManager();
         assertFalse(pm.getReceiverInfo(new ComponentName(c, AlarmReceiver.class), 0).exported);
         assertTrue(pm.getReceiverInfo(new ComponentName(c, SystemReceiver.class), 0).exported);
+        List<String> open = new java.util.ArrayList<>();
+        for (android.content.pm.ActivityInfo a : pm.getPackageInfo(c.getPackageName(), PackageManager.GET_ACTIVITIES).activities) {
+            if (a.exported) open.add(a.name.substring(a.name.lastIndexOf('.') + 1));
+        }
+        open.sort(null);
+        assertEquals(Arrays.asList("AddActivity", "MainActivity"), open);
+        // only Android itself can use the tile
+        assertEquals("android.permission.BIND_QUICK_SETTINGS_TILE",
+                pm.getServiceInfo(new ComponentName(c, AddTile.class), 0).permission);
     }
 
     @Test

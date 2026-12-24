@@ -442,6 +442,8 @@ public class TaskActivity extends BaseActivity {
             TextView title = Kit.text(this, s.title, 15, s.done ? R.color.text3 : R.color.text);
             if (s.done) title.setPaintFlags(title.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
             title.setPadding(Ui.dp(this, 4), Ui.dp(this, 8), Ui.dp(this, 4), Ui.dp(this, 8));
+            title.setMinHeight(Ui.dp(this, 48));
+            title.setGravity(Gravity.CENTER_VERTICAL);
             title.setOnClickListener(v -> Pickers.text(this, getString(R.string.edit_subtask), s.title, 0, false, txt -> {
                 if (!txt.isEmpty()) s.title = txt;
                 fillSubtasks();

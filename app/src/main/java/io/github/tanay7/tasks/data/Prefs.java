@@ -151,6 +151,14 @@ public final class Prefs {
     public boolean swipe() { return b("swipe", true); }
     public void swipe(boolean v) { put("swipe", v); }
 
+    /** The next hint of the Today page, and the day the last one was read. */
+    public int tip() { return i("tip", 0); }
+    public long tipDay() { return sp.getLong("tip_day", 0); }
+    public void tip(int next, long day) { sp.edit().putInt("tip", next).putLong("tip_day", day).apply(); }
+    /** The last day that "Plan my day" was gone through. */
+    public long plannedDay() { return sp.getLong("planned_day", 0); }
+    public void plannedDay(long day) { put("planned_day", day); }
+
     // ---- focus timer (lengths in minutes)
     public int focusWork() { return i("focus_work", 25); }
     public void focusWork(int v) { put("focus_work", v); }
@@ -185,7 +193,7 @@ public final class Prefs {
             // focus timer
             {"focus_work", 'i', 1, 180}, {"focus_break", 'i', 1, 60}, {"focus_long_break", 'i', 1, 120}, {"focus_rounds", 'i', 2, 12},
             // pages
-            {"templates", 's'}, {"tasks_query", 's'}, {"board_matrix", 'b'}, {"stats_period", 'i', 0, 3}, {"today_done_open", 'b'}, {"seen_welcome", 'b'},
+            {"templates", 's'}, {"views", 's'}, {"tip", 'i', 0, 1000}, {"tasks_query", 's'}, {"board_matrix", 'b'}, {"stats_period", 'i', 0, 3}, {"today_done_open", 'b'}, {"seen_welcome", 'b'},
             // backups
             {"backup_folder", 's'}, {"backup_days", 'i', 0, 366}, {"backup_keep", 'i', 1, 30}, {"backup_on_leave", 'b'},
             {"backup_password", 's'},
@@ -195,7 +203,11 @@ public final class Prefs {
     private static final List<String> SECRET = Arrays.asList("backup_password", "pin_hash", "pin_salt");
 
     /** Change by just using the app: not worth a backup of their own. */
-    public static final List<String> PAGE_STATE = Arrays.asList("tasks_query", "board_matrix", "stats_period", "today_done_open");
+    public static final List<String> PAGE_STATE = Arrays.asList("tasks_query", "board_matrix", "stats_period", "today_done_open",
+            "tip");
+
+    /** These hold what the user made (with notes, so they can be long); the others are a word or two. */
+    private static final List<String> LONG = Arrays.asList("templates", "views");
 
     /** The version of the settings in backups made now. */
     public static final int SETTINGS_VERSION = 1;
@@ -236,7 +248,7 @@ public final class Prefs {
                 continue;
             }
             char type = (Character) p[1];
-            if (v.length() < 2 || v.charAt(0) != type || v.charAt(1) != ':' || v.length() > 4000) continue;
+            if (v.length() < 2 || v.charAt(0) != type || v.charAt(1) != ':' || v.length() > (LONG.contains(key) ? 4_000_000 : 4000)) continue;
             String raw = v.substring(2);
             try {
                 if (type == 'i') {

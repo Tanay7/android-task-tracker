@@ -56,6 +56,15 @@ public class MonkeyTest {
         List<Object[]> out = new ArrayList<>();
         String only = System.getenv("MONKEY_ONLY");
         for (String n : all) if (only == null || Arrays.asList(only.split(",")).contains(n)) out.add(new Object[]{n});
+        // "1/4": the second of four parts, so that scripts/test.sh can run them at the same time
+        String part = System.getenv("MONKEY_PART");
+        if (part != null && only == null) {
+            int i = Integer.parseInt(part.split("/")[0]), of = Integer.parseInt(part.split("/")[1]), k = 0;
+            for (java.util.Iterator<Object[]> it = out.iterator(); it.hasNext(); k++) {
+                it.next();
+                if (k % of != i) it.remove();
+            }
+        }
         return out;
     }
 
@@ -174,8 +183,20 @@ public class MonkeyTest {
         }
     }
 
+    private static boolean inPicker(View v) {
+        for (android.view.ViewParent p = v.getParent(); p != null; p = p.getParent()) {
+            if (p instanceof android.widget.TimePicker || p instanceof android.widget.DatePicker) return true;
+        }
+        return false;
+    }
+
     private void press(View v, String where, String what) {
         taps++;
+        // big enough for a finger (widths can't be told: text isn't measured here), but for Android's own pickers
+        float dp = v.getResources().getDisplayMetrics().density;
+        if (v.isShown() && v.getHeight() > 0 && v.getHeight() < 32 * dp && !inPicker(v)) {
+            problems.add(where + ": \"" + what + "\" is only " + Math.round(v.getHeight() / dp) + " dp high");
+        }
         try {
             v.performClick();
             idle();

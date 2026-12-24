@@ -120,6 +120,7 @@ final class TodayPage extends Page {
 
         hero(dueToday.size(), overdue.size(), doneToday.size());
         if (!running.isEmpty()) timers(running);
+        plan(overdue.size());
 
         if (!overdue.isEmpty()) {
             LinearLayout card = taskCard(c.getString(R.string.overdue_n, overdue.size()), c.getString(R.string.move_to_today), () -> {
@@ -168,7 +169,30 @@ final class TodayPage extends Page {
             if (open) fill(card, R.string.show, doneToday, 10, false);
             grid.addView(card);
         }
+        View tip = Tips.card(a, this::refresh);
+        if (tip != null) grid.addView(tip);
         tick();
+    }
+
+    /** Offers to plan the day, until that was done today (late tasks since then bring it back). */
+    private void plan(int late) {
+        if (late == 0 && a.prefs.plannedDay() == LocalDate.now().toEpochDay()) return;
+        int n = Planner.toPlan(repo).size();
+        if (n < 2) return;
+        LinearLayout card = Kit.card(c);
+        LinearLayout row = Kit.row(c);
+        row.addView(Kit.glyph(c, R.drawable.ic_magic, c.getColor(R.color.primary), 40));
+        row.addView(Kit.hspace(c, 12));
+        LinearLayout words = Kit.column(c);
+        words.addView(Kit.bold(c, c.getString(R.string.plan_my_day), 16, R.color.text));
+        words.addView(Kit.text(c, late > 0 ? c.getString(R.string.plan_sub_late, late, n - late) : c.getString(R.string.plan_sub, n),
+                13, R.color.text2));
+        row.addView(words, Kit.weight(1));
+        row.addView(Kit.vector(c, R.drawable.ic_chevron_right, c.getColor(R.color.text3), 22));
+        card.addView(row);
+        Kit.tappableCard(card, v -> Planner.start(a));
+        Grid.wide(card);
+        grid.addView(card);
     }
 
     /** The section's first {@code few} tasks (all once "Show all" was tapped), with a line per day when {@code days}. */

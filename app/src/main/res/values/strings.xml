@@ -812,4 +812,46 @@
         <item quantity="one">%d session</item>
         <item quantity="other">%d sessions</item>
     </plurals>
+    <!-- saved views -->
+    <string name="all">All</string>
+    <string name="save_view">Save view</string>
+    <string name="view_name_hint">Name, e.g. “Work this week”</string>
+    <string name="view_saved">View “%1$s” saved</string>
+    <string name="view_deleted">View “%1$s” deleted</string>
+    <string name="view_name_taken">There is already a view “%1$s”</string>
+    <string name="views_full">There can be %1$d views. Delete one first (long-press it)</string>
+    <string name="view_update">Update to what is shown now</string>
+    <string name="view_first">Move to the front</string>
+    <string name="rename">Rename</string>
+
+    <!-- plan my day -->
+    <string name="plan_my_day">Plan my day</string>
+    <string name="plan_sub">%1$d tasks without a date</string>
+    <string name="plan_sub_late">%1$d overdue, %2$d without a date</string>
+    <string name="plan_step">%1$d of %2$d · When will you do it?</string>
+    <string name="plan_nothing">Nothing to plan: every task has its day</string>
+    <string name="plan_done">Planned: %1$d changed</string>
+    <string name="skip">Skip</string>
+    <string name="close">Close</string>
+
+    <!-- hints, and adding from outside the app -->
+    <string name="tip">Good to know</string>
+    <string name="got_it">Got it</string>
+    <string name="no_more_tips">No more tips</string>
+    <string name="tip_swipe">Swipe a task right to finish it, left to move it to another day.</string>
+    <string name="tip_quick_add">Tap + and write as you think: “Call Sam tomorrow 5pm !high #phone”. The keyboard’s Done adds it and waits for the next one. Hold + for the full editor.</string>
+    <string name="tip_share">In any app, tap Share and choose “Add to tasks” to make a task from a link, a text, a photo or a file. Selected text has it in its menu, too.</string>
+    <string name="tip_tile">Add tasks from anywhere: put the “Add task” button in Quick Settings, under the notifications.</string>
+    <string name="tip_select">Hold a task to select it, then tap others: change, move or finish them all at once.</string>
+    <string name="tip_views">On the Tasks page, set the filters you use often and tap “Save view”. They are back with one tap.</string>
+    <string name="tip_focus">Need to concentrate? Open a task and tap Focus: 25 minutes of work, then a break. The time is added to the task.</string>
+    <string name="tip_widget">See today’s tasks on the home screen, and tick them off there, with the widget.</string>
+    <string name="tip_backup">Everything stays on this phone. Turn on automatic backups in Settings, so a lost phone isn’t a lost list.</string>
+    <string name="quick_access">Quick access</string>
+    <string name="add_tile">Add the Quick Settings button</string>
+    <string name="add_tile_sub">“Add task” under the notifications, over any app</string>
+    <string name="tile_already">The button is already in Quick Settings</string>
+    <string name="add_widget">Add the widget</string>
+    <string name="add_widget_sub">Today’s tasks on the home screen</string>
+    <string name="widget_by_hand">Hold the home screen, tap Widgets and choose Task Tracker</string>
 </resources>

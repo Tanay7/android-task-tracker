@@ -150,7 +150,9 @@ final class Kit {
         row.addView(single(bold(c, title, 16, R.color.text)), weight(1));
         if (action != null) {
             TextView a = bold(c, action, 14, R.color.primary);
-            a.setPadding(dp(c, 8), dp(c, 4), dp(c, 4), dp(c, 4));
+            a.setPadding(dp(c, 10), 0, dp(c, 6), 0);
+            a.setGravity(Gravity.CENTER);
+            a.setMinHeight(dp(c, 40));
             a.setBackgroundResource(R.drawable.bg_drawer_item);
             a.setOnClickListener(v -> onAction.run());
             row.addView(a);
@@ -362,8 +364,10 @@ final class Kit {
         t.setBackgroundResource(R.drawable.bg_chip);
         t.setSelected(selected);
         t.setGravity(Gravity.CENTER);
-        t.setMinHeight(dp(c, 36));
+        // in this order: a single line drops a minimum height set before it
         t.setSingleLine(true);
+        t.setMinHeight(dp(c, 38));
+        t.setMinWidth(dp(c, 44));
         t.setPadding(dp(c, 14), 0, dp(c, 14), 0);
         if (l != null) t.setOnClickListener(l);
         return t;
@@ -416,7 +420,6 @@ final class Kit {
             t.setGravity(Gravity.CENTER);
             t.setBackgroundResource(R.drawable.bg_segment_item);
             t.setSelected(i == selected);
-            t.setMinHeight(dp(c, 36));
             t.setSingleLine(true);
             fit(t, 9);
             t.setOnClickListener(v -> {

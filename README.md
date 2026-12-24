@@ -2,8 +2,9 @@
 
 A feature-rich, fully offline task tracker for **Android 16 and Android 17**. It has custom statuses on a board,
 completion rates and statistics, reminders, repeating tasks, subtasks, attached photos and files, and time tracking.
-For power users it adds search operators, task dependencies, a priority matrix, templates, a focus timer, calendar
-export and an app lock. It also has password-protected and automatic backups, and the 59 background themes of
+You can swipe tasks, add them from any app, and plan your day one task at a time. For power users it adds search
+operators, saved views, task dependencies, a priority matrix, templates, a focus timer, calendar export and an app
+lock. It also has password-protected and automatic backups, and the 59 background themes of
 Budget Tracker.
 
 There's no account, no internet permission and no tracking. Your tasks stay on the device unless you back them up
@@ -33,6 +34,7 @@ or export them yourself.
   - tasks due today, pinned tasks and work in progress
   - the next 7 days
   - running timers, with live clocks
+  - **Plan my day** (see [below](#plan-my-day)), and one short tip a day until you've seen them all
 - **Tasks**:
   - search, with operators such as `#tag`, `!high`, `due:today` and `is:blocked` (see
     [Search operators](#search-operators))
@@ -40,6 +42,7 @@ or export them yourself.
   - seven sort orders
   - grouping by status, project, due date or priority
   - a completion bar for what's shown
+  - **saved views** (see [Saved views](#saved-views))
 - **Board**:
   - one column per status
   - drag cards between columns, or use the ⋯ menu
@@ -50,13 +53,20 @@ or export them yourself.
   - a month view with dots, or task titles on wide screens
   - the chosen day's tasks and progress
   - add a task to any day
-- **Quick add** understands plain text. A live preview shows what it picked up. Examples:
+- **Swipe a task** right to finish it, or left to move it to another day. Both can be undone, and swiping can be
+  turned off in Settings.
+- **Quick add** understands plain text, and works [from other apps](#add-from-any-app) too. Examples:
   - `Call mum tomorrow 6pm #family !high`
   - `Gym every mon and thu 7am +Health`
   - `Pay rent monthly`
   - `Report fri 5pm`
   - `in 2 weeks`, `dec 24`, `every 3 days`
   - `!1` to `!4` for priority
+
+  The buttons under the text show what it picked up. Tap them to set the date, time, priority, project, tags or
+  repeat instead of typing. Typing `#`, `+` or `!` suggests your tags, projects and priorities. The keyboard's
+  *Done* adds the task and stays open for the next one. Paste a list to add a task for each line, or one task with a
+  checklist.
 - **Select several tasks** with a long press, then finish, move, re-date, re-prioritise, tag, pin or delete them all at
   once. You can undo every change from the snackbar.
 
@@ -110,10 +120,14 @@ Statistics cover the last 7, 30 or 90 days, or all time:
 - 11 fonts, including Carlito (compatible with Calibri), Inter, Poppins and Lato.
 - Five text sizes, on top of the system size.
 - Compact lists.
+- Fast with thousands of tasks: long lists load as you scroll, and coming back to the app doesn't redraw what hasn't
+  changed.
 
 ### System
 - **Home-screen widget**: today's progress and the tasks due today or overdue. Tick them off, or open them, from the
   widget.
+- **Add from any app**: Share, the menu on selected text, and a Quick Settings button (see
+  [Add from any app](#add-from-any-app)).
 - **App shortcuts**: Add task, Board and Stats.
 - **Backup & restore**: see below.
 - **CSV export** for Excel, Sheets or LibreOffice. It's formula-safe: a cell starting with `=`, `+`, `-` or `@` is never
@@ -124,6 +138,29 @@ Statistics cover the last 7, 30 or 90 days, or all time:
   [Problem reports](#problem-reports)).
 
 ## Advanced features
+
+![Swiping a task, quick add, Plan my day and saved views](docs/quick.png)
+
+### Add from any app
+Quick add opens over the app you're in, and you're back there once the task is added:
+- **Share → Add to tasks** makes a task from a link, a text, photos or files. A web page's title becomes the task and
+  its link goes to the notes. Files are attached (up to 20 at once, 25 MB each).
+- **Select text → Add to tasks**, in the menu with Copy and Paste.
+- **A Quick Settings button**, *Add task*. **Settings → Quick access** adds it, and the home-screen widget.
+- The widget's **+** and the app icon's *Add task* shortcut.
+
+With the app lock on, it asks for the PIN first.
+
+### Plan my day
+The card on **Today** goes through your overdue tasks, then up to 15 open tasks without a date, one at a time. Tap
+*Today*, *Tomorrow*, *This weekend*, *Next week*, another date, *Done* or *Skip*. *Back* takes the last answer back,
+and at the end you can undo everything. Once you've gone through the list, the card stays away until tomorrow or until
+something is overdue.
+
+### Saved views
+On **Tasks**, set the filters, sort order, grouping and search text you use often, then tap **Save view**. The view
+appears as a chip at the top, one tap away. Long-press it to rename it, update it to what's shown now, move it to the
+front, or delete it. Views are part of backups.
 
 ![The focus timer, and the app lock](docs/focus-lock.png)
 
@@ -316,6 +353,7 @@ foldables (folded and unfolded), tablets, in landscape, in split screen, and in 
   dropping unsaved changes.
 - No orientation locks or size restrictions, following the large-screen resizability rules of Android 16 and later.
 - Exact reminders when *Alarms & reminders* is allowed. Otherwise, reminders come within a few minutes of the time.
+  Only the next 100 reminders hold an alarm (Android allows an app 500), and the others follow as those ring.
 - The app asks for notification permission only when a reminder or the morning summary needs it.
 - Backups use the Storage Access Framework (the system file and folder pickers), so the app needs no storage
   permission.
@@ -332,8 +370,10 @@ foldables (folded and unfolded), tablets, in landscape, in split screen, and in 
 
 Attachments need no permission: see [Attachments](#attachments).
 
-The notification buttons and alarms go to a receiver that other apps can't reach. Only the system's own broadcasts
-(a restart, an app update, a clock change) go to the one exported receiver.
+The notification buttons and alarms go to a receiver that other apps can't reach. The only parts open to other apps are
+the main screen, quick add (for Share and selected text), and the parts Android itself uses: the Quick Settings button,
+the widget, and the receiver for a restart, an app update or a clock change. Quick add takes only files another app
+shares with it, never a file path or one of the app's own files.
 
 The app doesn't request `INTERNET`, so it can't send anything anywhere. Android's own cloud backup is turned off
 (`allowBackup="false"`). Your data leaves the phone only as files you choose to make.

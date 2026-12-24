@@ -39,7 +39,7 @@ import io.github.tanay7.tasks.data.Repo;
 /** Swiping a task, with real touches on the window. */
 @RunWith(RobolectricTestRunner.class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w411dp-h891dp-port-mdpi")
+@Config(qualifiers = "w411dp-h891dp-port-xhdpi")
 public class SwipeTest {
 
     private Context c;
@@ -83,8 +83,9 @@ public class SwipeTest {
         return null;
     }
 
-    /** One finger from the middle of the row by dx, dy, over about 200 ms. */
-    private static void drag(MainActivity a, View row, float dx, float dy) {
+    /** One finger from the middle of the row by dx, dy (dp), over about 200 ms. */
+    private static void drag(MainActivity a, View row, float dxDp, float dyDp) {
+        float dp = a.getResources().getDisplayMetrics().density, dx = dxDp * dp, dy = dyDp * dp;
         int[] at = new int[2];
         row.getLocationInWindow(at);
         float x = at[0] + row.getWidth() / 2f, y = at[1] + row.getHeight() / 2f;
@@ -100,8 +101,8 @@ public class SwipeTest {
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20));
             send(root, down, MotionEvent.ACTION_MOVE, x + dx, y + dy);
         }
-        if (dx > 100) ScreensTest.shot(a, "phone-swipe-done");
-        if (dx < -100) ScreensTest.shot(a, "phone-swipe-day");
+        if (dxDp > 100) ScreensTest.shot(a, "phone-swipe-done");
+        if (dxDp < -100) ScreensTest.shot(a, "phone-swipe-day");
         send(root, down, MotionEvent.ACTION_UP, x + dx, y + dy);
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1));
     }

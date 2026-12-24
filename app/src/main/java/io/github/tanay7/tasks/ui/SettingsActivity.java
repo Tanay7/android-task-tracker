@@ -47,6 +47,7 @@ public class SettingsActivity extends BaseActivity {
         appearance();
         organise();
         behaviour();
+        quickAccess();
         notifications();
         data();
         privacy();
@@ -98,6 +99,13 @@ public class SettingsActivity extends BaseActivity {
 
     private void manage(int mode) {
         startActivity(new Intent(this, ManageActivity.class).putExtra(ManageActivity.EXTRA_MODE, mode));
+    }
+
+    /** Adding tasks from outside the app. */
+    private void quickAccess() {
+        LinearLayout card = section(R.string.quick_access);
+        row(card, R.drawable.ic_add, getString(R.string.add_tile), getString(R.string.add_tile_sub), null, () -> Tips.addTile(this));
+        row(card, R.drawable.ic_apps, getString(R.string.add_widget), getString(R.string.add_widget_sub), null, () -> Tips.addWidget(this));
     }
 
     private void behaviour() {
