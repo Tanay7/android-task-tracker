@@ -49,6 +49,8 @@ final class QuickAdd {
         String notes = "";
         /** Text from elsewhere (a page's title): words like "today" in it are not a date. */
         boolean plain;
+        /** The line of a checklist (Notes page) that becomes this task, or 0. */
+        long noteItem;
 
         void put(Intent i) {
             i.putExtra(TaskActivity.EXTRA_DUE, due);
@@ -68,6 +70,7 @@ final class QuickAdd {
             b.putString("text", text);
             b.putString("notes", notes);
             b.putBoolean("plain", plain);
+            b.putLong("noteItem", noteItem);
             return b;
         }
 
@@ -81,6 +84,7 @@ final class QuickAdd {
             d.text = b.getString("text", "");
             d.notes = b.getString("notes", "");
             d.plain = b.getBoolean("plain");
+            d.noteItem = b.getLong("noteItem");
             return d;
         }
     }
@@ -141,6 +145,13 @@ final class QuickAdd {
                 } else {
                     a.snack(message, a.getString(R.string.undo), () -> repo.purge(ids));
                 }
+            }
+
+            @Override
+            public void saved(Model.Task t) {
+                if (given == null || given.noteItem == 0) return;
+                repo.notes().remove(given.noteItem);
+                given.noteItem = 0;
             }
 
             @Override

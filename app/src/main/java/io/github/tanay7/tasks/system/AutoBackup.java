@@ -39,7 +39,7 @@ import io.github.tanay7.tasks.data.Repo;
  * folder the user picked, on schedule (daily, weekly or monthly) and, when chosen, each time the
  * app is left with something changed. The folder keeps the latest backups, as many as chosen
  * ({@link Prefs#backupKeep}, 3 at first); backups saved there by hand are never deleted. A new
- * installation with no tasks never pushes the backups out. Also lists a folder's backups for the
+ * installation with no tasks or notes never pushes the backups out. Also lists a folder's backups for the
  * restore screen.
  */
 public final class AutoBackup {
@@ -118,7 +118,7 @@ public final class AutoBackup {
             ContentResolver cr = c.getContentResolver();
             Repo repo = Repo.get(c);
             // a new installation, before its backup is restored, must not push the backups out of the folder
-            if (repo.taskCount() == 0 && !backups(cr, tree).isEmpty()) {
+            if (repo.isEmpty() && !backups(cr, tree).isEmpty()) {
                 throw new IllegalStateException(c.getString(R.string.backup_nothing_yet));
             }
             String name = PREFIX + stamp(LocalDateTime.now()) + ".zip" + (prefs.backupPassword() != null ? ".enc" : "");

@@ -342,7 +342,7 @@ public class BackupActivity extends BaseActivity {
         io.execute(() -> {
             boolean offer;
             try {
-                offer = repo.taskCount() == 0 && !AutoBackup.backups(getContentResolver(), tree).isEmpty();
+                offer = repo.isEmpty() && !AutoBackup.backups(getContentResolver(), tree).isEmpty();
             } catch (Exception e) {
                 offer = false;
             }

@@ -194,4 +194,36 @@ public final class Model {
             return t;
         }
     }
+
+    /** A checklist or a plain note of the Notes page. */
+    public static final class Note {
+        public long id;
+        public String title = "";
+        /** The text of a plain note. */
+        public String body = "";
+        /** {@link Notes#KIND_LIST} or {@link Notes#KIND_TEXT}. */
+        public int kind;
+        public boolean pinned;
+        public long created, updated;
+        /** What a checklist holds: what is left, then what is ticked. */
+        public final java.util.List<NoteItem> items = new java.util.ArrayList<>();
+
+        public int done() {
+            int n = 0;
+            for (NoteItem i : items) if (i.done()) n++;
+            return n;
+        }
+    }
+
+    public static final class NoteItem {
+        public long id, noteId;
+        public String title = "";
+        public int position;
+        /** When it was ticked, or 0. */
+        public long doneAt;
+
+        public boolean done() {
+            return doneAt > 0;
+        }
+    }
 }

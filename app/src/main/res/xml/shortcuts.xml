@@ -13,6 +13,19 @@
     </shortcut>
     <shortcut
         android:enabled="true"
+        android:icon="@drawable/shortcut_notes"
+        android:shortcutId="notes"
+        android:shortcutLongLabel="@string/tab_notes"
+        android:shortcutShortLabel="@string/tab_notes">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="io.github.tanay7.tasks.ui.MainActivity"
+            android:targetPackage="io.github.tanay7.tasks">
+            <extra android:name="tab" android:value="5" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:enabled="true"
         android:icon="@drawable/shortcut_board"
         android:shortcutId="board"
         android:shortcutLongLabel="@string/tab_board"

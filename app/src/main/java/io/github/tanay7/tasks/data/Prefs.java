@@ -19,7 +19,7 @@ public final class Prefs {
     public static final int SIZE_DEFAULT = 1;
 
     /** Pages of the main screen. */
-    public static final int TAB_TODAY = 0, TAB_TASKS = 1, TAB_BOARD = 2, TAB_CALENDAR = 3, TAB_STATS = 4;
+    public static final int TAB_TODAY = 0, TAB_TASKS = 1, TAB_BOARD = 2, TAB_CALENDAR = 3, TAB_STATS = 4, TAB_NOTES = 5;
 
     private final SharedPreferences sp;
 
@@ -64,6 +64,9 @@ public final class Prefs {
     /** Minute of the day for reminders of tasks without a time. */
     public int reminderTime() { return i("remind_time", 9 * 60); }
     public void reminderTime(int v) { put("remind_time", v); }
+    /** What is typed on the Notes page and not added yet (on this phone only). */
+    public String noteDrafts() { return sp.getString("note_drafts", ""); }
+    public void noteDrafts(String v) { if (!v.equals(noteDrafts())) put("note_drafts", v); }
     public boolean confirmDelete() { return b("confirm_delete", false); }
     public void confirmDelete(boolean v) { put("confirm_delete", v); }
     public boolean haptics() { return b("haptics", true); }
@@ -186,7 +189,7 @@ public final class Prefs {
             {"theme", 'i', 0, THEME_COUNT - 1}, {"accent", 'i', 0, 51}, {"font", 's'}, {"text_size", 'i', 0, 4},
             {"compact", 'b'},
             // behaviour
-            {"start_tab", 'i', 0, 4}, {"week_sunday", 'b'}, {"confirm_delete", 'b'}, {"haptics", 'b'}, {"swipe", 'b'},
+            {"start_tab", 'i', 0, 5}, {"week_sunday", 'b'}, {"confirm_delete", 'b'}, {"haptics", 'b'}, {"swipe", 'b'},
             {"board_cancelled", 'b'}, {"default_priority", 'i', 0, Model.P_URGENT}, {"trash_days", 'i', 0, 3650},
             // notifications
             {"remind_time", 'i', 0, 24 * 60 - 1}, {"digest", 'b'}, {"digest_time", 'i', 0, 24 * 60 - 1},

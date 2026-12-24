@@ -110,11 +110,15 @@ public class SettingsActivity extends BaseActivity {
 
     private void behaviour() {
         LinearLayout card = section(R.string.behaviour);
-        String[] tabs = new String[MainActivity.TAB_NAMES.length];
-        for (int i = 0; i < tabs.length; i++) tabs[i] = getString(MainActivity.TAB_NAMES[i]);
-        int start = Math.max(0, Math.min(tabs.length - 1, prefs.startTab()));
+        String[] tabs = new String[MainActivity.TAB_ORDER.length];
+        int first = 0;
+        for (int i = 0; i < tabs.length; i++) {
+            tabs[i] = getString(MainActivity.TAB_NAMES[MainActivity.TAB_ORDER[i]]);
+            if (MainActivity.TAB_ORDER[i] == prefs.startTab()) first = i;
+        }
+        final int start = first;
         row(card, R.drawable.ic_apps, getString(R.string.start_screen), null, tabs[start], () -> single(R.string.start_screen, tabs, start, i -> {
-            prefs.startTab(i);
+            prefs.startTab(MainActivity.TAB_ORDER[i]);
             build();
         }));
         String[] week = {getString(R.string.monday), getString(R.string.sunday)};

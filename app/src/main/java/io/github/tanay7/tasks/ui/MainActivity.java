@@ -26,7 +26,7 @@ import io.github.tanay7.tasks.data.Prefs;
 import io.github.tanay7.tasks.data.Repo;
 
 /**
- * The main screen: Today, Tasks, Board, Calendar and Stats. Phones get a bottom navigation bar;
+ * The main screen: Today, Tasks, Notes, Board, Calendar and Stats. Phones get a bottom navigation bar;
  * wider windows (tablets, unfolded foldables, landscape, desktop windows) get a navigation rail.
  */
 public class MainActivity extends BaseActivity implements TaskRow.Host, Repo.Listener {
@@ -35,9 +35,12 @@ public class MainActivity extends BaseActivity implements TaskRow.Host, Repo.Lis
     public static final String ACTION_QUICK_ADD = "io.github.tanay7.tasks.QUICK_ADD";
 
     static final int[] TAB_NAMES = {R.string.tab_today, R.string.tab_tasks, R.string.tab_board, R.string.tab_calendar,
-            R.string.tab_stats};
+            R.string.tab_stats, R.string.tab_notes};
     static final int[] TAB_ICONS = {R.drawable.ic_today, R.drawable.ic_list, R.drawable.ic_board, R.drawable.ic_calendar,
-            R.drawable.ic_pie};
+            R.drawable.ic_pie, R.drawable.ic_note};
+    /** The order they are shown in (their numbers are saved in the settings and the shortcuts). */
+    static final int[] TAB_ORDER = {Prefs.TAB_TODAY, Prefs.TAB_TASKS, Prefs.TAB_NOTES, Prefs.TAB_BOARD, Prefs.TAB_CALENDAR,
+            Prefs.TAB_STATS};
 
     private Page[] pages;
     private int tab;
@@ -48,7 +51,7 @@ public class MainActivity extends BaseActivity implements TaskRow.Host, Repo.Lis
     private LinearLayout barActions;
     private FrameLayout pageFrame;
     private ImageButton fab;
-    private final List<View> navItems = new ArrayList<>();
+    private final android.util.SparseArray<View> navItems = new android.util.SparseArray<>();
     private View nav;
 
     final Set<Long> selected = new LinkedHashSet<>();
@@ -64,7 +67,7 @@ public class MainActivity extends BaseActivity implements TaskRow.Host, Repo.Lis
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         pages = new Page[]{new TodayPage(this), new TasksPage(this), new BoardPage(this), new CalendarPage(this),
-                new StatsPage(this)};
+                new StatsPage(this), new NotesPage(this)};
         int start = prefs.startTab();
         if (start < 0 || start >= pages.length) start = Prefs.TAB_TODAY;
         tab = state != null ? state.getInt("tab", start) : getIntent().getIntExtra(EXTRA_TAB, start);
@@ -201,10 +204,9 @@ public class MainActivity extends BaseActivity implements TaskRow.Host, Repo.Lis
         fab.setImageTintList(ColorStateList.valueOf(getColor(R.color.on_primary)));
         fab.setBackgroundResource(R.drawable.bg_fab);
         fab.setElevation(Ui.dp(this, 6));
-        fab.setContentDescription(getString(R.string.add_task));
-        fab.setOnClickListener(v -> QuickAdd.show(this, repo, pages[tab].quickAddDefaults()));
+        fab.setOnClickListener(v -> pages[tab].add());
         fab.setOnLongClickListener(v -> {
-            openNew(pages[tab].quickAddDefaults());
+            pages[tab].addInFull();
             return true;
         });
         FrameLayout.LayoutParams fl = new FrameLayout.LayoutParams(Ui.dp(this, 60), Ui.dp(this, 60));
@@ -242,6 +244,10 @@ public class MainActivity extends BaseActivity implements TaskRow.Host, Repo.Lis
             ((FrameLayout.LayoutParams) fab.getLayoutParams()).bottomMargin = Ui.dp(this, 18) + pageBottomInset + imeExtra;
             Snack.bottomInset = (wide ? bars.bottom : nav.getHeight() > 0 ? nav.getHeight() : Ui.dp(this, 80));
             fab.requestLayout();
+            // the page ends above the keyboard, so that the field being typed in can be scrolled into view
+            pageFrame.setPadding(0, 0, 0, imeExtra);
+            typing = imeExtra > 0;
+            showFab();
             for (Page p : pages) p.onInsets(pageBottomInset);
             return insets;
         });
@@ -250,13 +256,21 @@ public class MainActivity extends BaseActivity implements TaskRow.Host, Repo.Lis
     }
 
     int pageBottomInset;
+    /** The keyboard is open. */
+    private boolean typing;
+
+    private void showFab() {
+        boolean hidden = !selected.isEmpty() || !pages[tab].showFab() || typing && tab == Prefs.TAB_NOTES;
+        fab.setVisibility(hidden ? View.GONE : View.VISIBLE);
+        fab.setContentDescription(getString(pages[tab].addLabel()));
+    }
 
     private View bottomNav() {
         LinearLayout bar = Kit.row(this);
         bar.setBackgroundColor(getColor(R.color.nav_bar));
         bar.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 6));
         bar.setElevation(Ui.dp(this, 3));
-        for (int i = 0; i < TAB_NAMES.length; i++) {
+        for (int i : TAB_ORDER) {
             View item = navItem(i, false);
             bar.addView(item, new LinearLayout.LayoutParams(0, Kit.WRAP, 1));
         }
@@ -265,23 +279,29 @@ public class MainActivity extends BaseActivity implements TaskRow.Host, Repo.Lis
 
     private View rail() {
         LinearLayout r = Kit.column(this);
-        r.setBackgroundColor(getColor(R.color.nav_bar));
         r.setGravity(Gravity.CENTER_HORIZONTAL);
         r.setPadding(0, Ui.dp(this, 12), 0, 0);
         r.setMinimumWidth(Ui.dp(this, 88));
         ImageButton settings = Kit.iconButton(this, R.drawable.ic_settings, R.string.settings,
                 v -> startActivity(new Intent(this, SettingsActivity.class)));
-        for (int i = 0; i < TAB_NAMES.length; i++) {
+        // closer together in a low window (a phone on its side), and it scrolls when even that is too much
+        int gap = Math.max(0, Math.min(10, (getResources().getConfiguration().screenHeightDp - 88 - 56 * TAB_ORDER.length) / TAB_ORDER.length));
+        for (int i : TAB_ORDER) {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.dp(this, 80), Kit.WRAP);
-            lp.bottomMargin = Ui.dp(this, 10);
+            lp.bottomMargin = Ui.dp(this, gap);
             r.addView(navItem(i, true), lp);
         }
         View fill = new View(this);
         r.addView(fill, new LinearLayout.LayoutParams(1, 0, 1));
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48));
-        sl.bottomMargin = Ui.dp(this, 16);
+        sl.bottomMargin = Ui.dp(this, gap + 6);
         r.addView(settings, sl);
-        return r;
+        android.widget.ScrollView s = new android.widget.ScrollView(this);
+        s.setBackgroundColor(getColor(R.color.nav_bar));
+        s.setVerticalScrollBarEnabled(false);
+        s.setFillViewport(true);
+        s.addView(r, new FrameLayout.LayoutParams(Kit.WRAP, Kit.WRAP));
+        return s;
     }
 
     private View navItem(int i, boolean rail) {
@@ -291,10 +311,12 @@ public class MainActivity extends BaseActivity implements TaskRow.Host, Repo.Lis
         FrameLayout pillBox = new FrameLayout(this);
         View pill = new View(this);
         pill.setBackgroundResource(R.drawable.bg_nav_indicator);
-        pillBox.addView(pill, new FrameLayout.LayoutParams(Ui.dp(this, 60), Ui.dp(this, 32), Gravity.CENTER));
+        // six side by side on a narrow phone
+        int pillDp = rail ? 60 : Math.max(36, Math.min(60, Ui.widthDp(this) / TAB_ORDER.length - 6));
+        pillBox.addView(pill, new FrameLayout.LayoutParams(Ui.dp(this, pillDp), Ui.dp(this, 32), Gravity.CENTER));
         ImageView icon = Kit.vector(this, TAB_ICONS[i], getColor(R.color.text2), 24);
         pillBox.addView(icon, new FrameLayout.LayoutParams(Ui.dp(this, 24), Ui.dp(this, 24), Gravity.CENTER));
-        item.addView(pillBox, Kit.lp(Ui.dp(this, 64), Ui.dp(this, 32)));
+        item.addView(pillBox, Kit.lp(Ui.dp(this, pillDp), Ui.dp(this, 32)));
         TextView label = Kit.single(Kit.bold(this, getString(TAB_NAMES[i]), 12, R.color.text2));
         label.setGravity(Gravity.CENTER);
         label.setPadding(0, Ui.dp(this, 4), 0, 0);
@@ -307,7 +329,7 @@ public class MainActivity extends BaseActivity implements TaskRow.Host, Repo.Lis
             if (tab == i) pages[i].scrollToTop();
             else show(i);
         });
-        navItems.add(item);
+        navItems.put(i, item);
         return item;
     }
 
@@ -319,7 +341,7 @@ public class MainActivity extends BaseActivity implements TaskRow.Host, Repo.Lis
         View v = pages[i].view();
         if (v.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup) v.getParent()).removeView(v);
         pageFrame.addView(v, new FrameLayout.LayoutParams(Kit.MATCH, Kit.MATCH));
-        for (int k = 0; k < navItems.size(); k++) {
+        for (int k : TAB_ORDER) {
             View item = navItems.get(k);
             boolean on = k == i;
             FrameLayout box = (FrameLayout) ((LinearLayout) item).getChildAt(0);
@@ -363,7 +385,7 @@ public class MainActivity extends BaseActivity implements TaskRow.Host, Repo.Lis
             hs.addView(barActions, new FrameLayout.LayoutParams(Kit.MATCH, Kit.WRAP));
             appbarRow.addView(hs, Kit.weight(1));
             appbarRow.setBackgroundColor(getColor(R.color.surface2));
-            fab.setVisibility(View.GONE);
+            showFab();
             interceptBack(true, this::clearSelection);
             return;
         }
@@ -379,7 +401,7 @@ public class MainActivity extends BaseActivity implements TaskRow.Host, Repo.Lis
         }
         if (!wide) addBarAction(R.drawable.ic_settings, R.string.settings, () -> startActivity(new Intent(this, SettingsActivity.class)));
         appbarRow.addView(barActions);
-        fab.setVisibility(pages[tab].showFab() ? View.VISIBLE : View.GONE);
+        showFab();
         interceptBack(pages[tab].handlesBack(), () -> pages[tab].onBack());
     }
 

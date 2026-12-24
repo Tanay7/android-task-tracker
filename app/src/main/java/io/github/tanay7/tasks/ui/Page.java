@@ -10,6 +10,7 @@ import android.widget.ScrollView;
 import java.util.Collections;
 import java.util.List;
 
+import io.github.tanay7.tasks.R;
 import io.github.tanay7.tasks.data.Model;
 import io.github.tanay7.tasks.data.Repo;
 
@@ -46,6 +47,20 @@ abstract class Page {
 
     QuickAdd.Defaults quickAddDefaults() {
         return new QuickAdd.Defaults();
+    }
+
+    /** What the floating button says and does. */
+    int addLabel() {
+        return R.string.add_task;
+    }
+
+    void add() {
+        QuickAdd.show(a, repo, quickAddDefaults());
+    }
+
+    /** The floating button held down. */
+    void addInFull() {
+        a.openNew(quickAddDefaults());
     }
 
     /** The tasks shown, for "Select all". */

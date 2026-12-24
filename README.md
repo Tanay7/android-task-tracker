@@ -2,7 +2,8 @@
 
 A feature-rich, fully offline task tracker for **Android 16 and Android 17**. It has custom statuses on a board,
 completion rates and statistics, reminders, repeating tasks, subtasks, attached photos and files, and time tracking.
-You can swipe tasks, add them from any app, and plan your day one task at a time. For power users it adds search
+A **Notes** page holds quick checklists and plain notes for the small things. You can swipe tasks, add them from any
+app, and plan your day one task at a time. For power users it adds search
 operators, saved views, task dependencies, a priority matrix, templates, a focus timer, calendar export and an app
 lock. It also has password-protected and automatic backups, and the 59 background themes of
 Budget Tracker.
@@ -10,9 +11,10 @@ Budget Tracker.
 There's no account, no internet permission and no tracking. Your tasks stay on the device unless you back them up
 or export them yourself.
 
-![Today, Tasks, Board, Calendar and Stats on a phone](docs/phone.png)
+![Today, Tasks, Notes, Board, Calendar and Stats on a phone](docs/phone.png)
 
 - [Features](#features)
+- [Notes and checklists](#notes-and-checklists)
 - [Advanced features](#advanced-features)
 - [Attachments](#attachments)
 - [Backup and restore](#backup-and-restore)
@@ -43,6 +45,8 @@ or export them yourself.
   - grouping by status, project, due date or priority
   - a completion bar for what's shown
   - **saved views** (see [Saved views](#saved-views))
+- **Notes**: quick checklists and plain notes, for things too small for a task (see
+  [Notes and checklists](#notes-and-checklists))
 - **Board**:
   - one column per status
   - drag cards between columns, or use the ⋯ menu
@@ -128,7 +132,7 @@ Statistics cover the last 7, 30 or 90 days, or all time:
   widget.
 - **Add from any app**: Share, the menu on selected text, and a Quick Settings button (see
   [Add from any app](#add-from-any-app)).
-- **App shortcuts**: Add task, Board and Stats.
+- **App shortcuts**: Add task, Notes, Board and Stats.
 - **Backup & restore**: see below.
 - **CSV export** for Excel, Sheets or LibreOffice. It's formula-safe: a cell starting with `=`, `+`, `-` or `@` is never
   run as a formula.
@@ -136,6 +140,29 @@ Statistics cover the last 7, 30 or 90 days, or all time:
 - **App lock** with a PIN, fingerprint or face, and **Hide in Recent apps** (see [App lock](#app-lock)).
 - **Problem reports**: crashes and freezes are kept on the phone for you to read or share (see
   [Problem reports](#problem-reports)).
+
+## Notes and checklists
+
+![The Notes page, editing an item, and a plain note](docs/notes.png)
+
+The **Notes** page is for small things that need no date or status: *buy a pen from Amazon*, *take a xerox*.
+- **Quick list**: write something in the field and press *Done* on the keyboard or **+**. The field is ready for the next
+  one at once. Paste several lines to add them all.
+- **Tick** what's done. It moves to the bottom, where *Clear* removes everything ticked. *Untick everything* (⋮) starts a
+  list again, for packing or the monthly shopping.
+- **Tap an item** to change it, move it to the top or to another list, open its link, or delete it.
+- **Make it a task** opens quick add with the item, to give it a date, reminder or priority. It leaves the list once the
+  task is added.
+- **+** makes another checklist, or a **plain note** with a title and free text, which saves itself. Hold **+** to go
+  straight to a new note. A note can be turned into a checklist, and back.
+- **Pin** what you need most on top, and **share** a list or note as text. A search field appears from 6 notes on.
+- **Save to Notes** is in other apps' *Share*, and in the menu on selected text. A line or two (a product and its link)
+  goes on the checklist on top, a list with bullets becomes a checklist of its own, and anything longer a note. It's
+  also the way to bring notes over from another notes app.
+
+Deleting, clearing and moving can be undone from the snackbar. Notes don't go to the trash, so the app asks before it
+deletes one with something in it. What you've typed but not added yet is kept when you leave the app. Notes are part of
+every backup.
 
 ## Advanced features
 
@@ -371,7 +398,7 @@ foldables (folded and unfolded), tablets, in landscape, in split screen, and in 
 Attachments need no permission: see [Attachments](#attachments).
 
 The notification buttons and alarms go to a receiver that other apps can't reach. The only parts open to other apps are
-the main screen, quick add (for Share and selected text), and the parts Android itself uses: the Quick Settings button,
+the main screen, quick add and *Save to Notes* (for Share and selected text), and the parts Android itself uses: the Quick Settings button,
 the widget, and the receiver for a restart, an app update or a clock change. Quick add takes only files another app
 shares with it, never a file path or one of the app's own files.
 
@@ -410,7 +437,7 @@ scripts/test.sh RepoTest                                # one class
 SCREENSHOTS=build/screenshots scripts/test.sh ScreensTest   # also saves screenshots
 ```
 
-In Android Studio, run `./gradlew test` instead. There are 216 tests. The script runs them in parallel, one part per
+In Android Studio, run `./gradlew test` instead. There are 238 tests. The script runs them in parallel, one part per
 processor core (`JOBS=1` runs them one after the other).
 
 **Plain JUnit tests**
@@ -461,6 +488,10 @@ processor core (`JOBS=1` runs them one after the other).
   what other apps share (pages, selected text, long texts, files), also with the app lock on.
 - `SwipeTest`: swiping with real touches, without getting in the way of scrolling and tapping.
 - `PlannerTest`, `ViewsTest`: Plan my day with its steps back and undo, the daily tip, and saved views.
+- `NotesTest`: checklists and notes. It covers ticking, moving and undo, turning one kind into the other, what other apps
+  share, both kinds of backup, and updating a database from before notes.
+- `NotesPageTest`: typing one item after the other, what's typed surviving a rotation and a restart, an item becoming a
+  task, links, search, the note editor and *Save to Notes*.
 - `LongListsTest`: 3,000 tasks. Only the rows near the screen are built, and nothing is redrawn without a change.
 - `RemindersTest`: only the next 100 reminders hold an alarm, and the others follow.
 - `DependenciesTest`: blocked until finished or cancelled, never in a circle, copied with a task and kept in
@@ -496,8 +527,9 @@ app/src/main/java/io/github/tanay7/tasks/
            TaskQuery (filter/sort/group), Prefs (settings, and those a backup carries),
            Backup (JSON + CSV), DbBackup (full .zip and database backups), Crypto (AES-256-GCM, PBKDF2),
            Attachments (copying, shrinking photos, thumbnails, cleanup), Search (search operators),
-           Templates, Views (saved views), Ics (calendar export)
-  ui/      MainActivity + Today/Tasks/Board/Calendar/Stats pages, TaskActivity (editor),
+           Notes (checklists and notes), Templates, Views (saved views), Ics (calendar export)
+  ui/      MainActivity + Today/Tasks/Notes/Board/Calendar/Stats pages, TaskActivity (editor),
+           NoteActivity (plain notes), SaveNoteActivity ("Save to Notes" in other apps), Links,
            Settings, Appearance, Manage (statuses, projects, tags, trash), BackupActivity,
            RestoreActivity, FocusActivity, LockActivity, Problems, QuickAdd,
            AddActivity (quick add from other apps), Planner (Plan my day), Tips, SwipeRow, Lazy (long lists),

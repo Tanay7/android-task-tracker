@@ -31,7 +31,7 @@ public class ManifestTest {
             if (a.exported) open.add(a.name.substring(a.name.lastIndexOf('.') + 1));
         }
         open.sort(null);
-        assertEquals(Arrays.asList("AddActivity", "MainActivity"), open);
+        assertEquals(Arrays.asList("AddActivity", "MainActivity", "SaveNoteActivity"), open);
         // only Android itself can use the tile
         assertEquals("android.permission.BIND_QUICK_SETTINGS_TILE",
                 pm.getServiceInfo(new ComponentName(c, AddTile.class), 0).permission);

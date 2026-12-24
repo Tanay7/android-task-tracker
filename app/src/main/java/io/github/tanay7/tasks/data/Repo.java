@@ -109,6 +109,27 @@ public final class Repo {
         }
     }
 
+    /** No tasks (also none finished or in the trash) and no notes: a new installation. Safe on any thread. */
+    public boolean isEmpty() {
+        if (taskCount() > 0) return false;
+        try (Cursor c = db.rawQuery("SELECT 1 FROM notes LIMIT 1", null)) {
+            return !c.moveToFirst();
+        }
+    }
+
+    private final Notes notes = new Notes(this);
+
+    /** The checklists and notes of the Notes page. */
+    public Notes notes() {
+        return notes;
+    }
+
+    /** Only the screens care: tasks, reminders and the widget are as they were. */
+    void notesChanged() {
+        version++;
+        for (Listener l : listeners) l.onDataChanged();
+    }
+
     SQLiteDatabase db() {
         return db;
     }
@@ -1114,7 +1135,8 @@ public final class Repo {
     public void deleteEverything() {
         db.beginTransaction();
         try {
-            for (String table : new String[]{"tasks", "task_tags", "task_deps", "subtasks", "events", "tags", "attachments"}) db.delete(table, null, null);
+            for (String table : new String[]{"tasks", "task_tags", "task_deps", "subtasks", "events", "tags", "attachments",
+                    "notes", "note_items"}) db.delete(table, null, null);
             db.setTransactionSuccessful();
         } finally {
             db.endTransaction();
@@ -1166,6 +1188,10 @@ public final class Repo {
                 t.notes = app.getString(R.string.sample_notes);
             }
             save(t, subs);
+        }
+        if (notes.all().isEmpty()) {
+            notes.create(Notes.KIND_TEXT, app.getString(R.string.sample_note), app.getString(R.string.sample_note_text));
+            notes.add(0, Notes.parse(app.getString(R.string.sample_list)));
         }
     }
 

@@ -132,7 +132,7 @@ public class ScreensTest {
         ActivityController<MainActivity> ctl = Robolectric.buildActivity(MainActivity.class).setup();
         MainActivity a = ctl.get();
         idle();
-        String[] names = {"today", "tasks", "board", "calendar", "stats"};
+        String[] names = {"today", "tasks", "board", "calendar", "stats", "notes"};
         for (int i = 0; i < names.length; i++) {
             a.show(i);
             idle();

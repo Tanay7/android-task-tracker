@@ -11,7 +11,7 @@ import io.github.tanay7.tasks.R;
 final class Db extends SQLiteOpenHelper {
 
     static final String NAME = "tasks.db";
-    static final int VERSION = 3;
+    static final int VERSION = 4;
 
     private final Context context;
 
@@ -52,6 +52,7 @@ final class Db extends SQLiteOpenHelper {
         db.execSQL("CREATE INDEX task_tags_tag ON task_tags(tag_id)");
         createAttachments(db);
         createDependencies(db);
+        createNotes(db);
         seed(db);
     }
 
@@ -94,6 +95,16 @@ final class Db extends SQLiteOpenHelper {
         db.execSQL("CREATE INDEX IF NOT EXISTS task_deps_on ON task_deps(depends_on)");
     }
 
+    /** Version 4: the Notes page. An item of a checklist is ticked when done_at isn't 0. */
+    static void createNotes(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL DEFAULT '',"
+                + " body TEXT NOT NULL DEFAULT '', kind INTEGER NOT NULL DEFAULT 0, pinned INTEGER NOT NULL DEFAULT 0,"
+                + " created INTEGER NOT NULL DEFAULT 0, updated INTEGER NOT NULL DEFAULT 0)");
+        db.execSQL("CREATE TABLE IF NOT EXISTS note_items(id INTEGER PRIMARY KEY AUTOINCREMENT, note_id INTEGER NOT NULL,"
+                + " title TEXT NOT NULL, position INTEGER NOT NULL DEFAULT 0, done_at INTEGER NOT NULL DEFAULT 0)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS note_items_note ON note_items(note_id)");
+    }
+
     static void createAttachments(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE IF NOT EXISTS attachments(id INTEGER PRIMARY KEY AUTOINCREMENT, task_id INTEGER NOT NULL,"
                 + " name TEXT NOT NULL, mime TEXT NOT NULL DEFAULT '', file TEXT NOT NULL,"
@@ -105,5 +116,6 @@ final class Db extends SQLiteOpenHelper {
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         if (oldVersion < 2) createAttachments(db);
         if (oldVersion < 3) createDependencies(db);
+        if (oldVersion < 4) createNotes(db);
     }
 }

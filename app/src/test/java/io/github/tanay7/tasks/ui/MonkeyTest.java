@@ -48,11 +48,11 @@ public class MonkeyTest {
 
     @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
     public static Collection<Object[]> screens() {
-        String[] names = {"Main:0", "Main:1", "Main:2", "Main:3", "Main:4", "Edit:new", "Edit:existing", "Settings",
+        String[] names = {"Main:0", "Main:1", "Main:2", "Main:3", "Main:4", "Main:5", "Note:new", "Note:existing", "Edit:new", "Edit:existing", "Settings",
                 "Appearance", "Manage:0", "Manage:1", "Manage:2", "Manage:3", "Backup", "Restore", "Lock:set",
                 "Focus:task", "Focus:running"};
         List<String> all = new ArrayList<>(Arrays.asList(names));
-        for (String n : names) if (!n.equals("Edit:existing")) all.add(n + "@empty");
+        for (String n : names) if (!n.endsWith(":existing")) all.add(n + "@empty");
         List<Object[]> out = new ArrayList<>();
         String only = System.getenv("MONKEY_ONLY");
         for (String n : all) if (only == null || Arrays.asList(only.split(",")).contains(n)) out.add(new Object[]{n});
@@ -107,11 +107,18 @@ public class MonkeyTest {
         shadowOf(Looper.getMainLooper()).idle();
     }
 
+    /** The plain note among the samples (made again when it was deleted by a tap). */
+    private long noteId() {
+        for (Model.Note n : repo.notes().all()) if (n.kind == io.github.tanay7.tasks.data.Notes.KIND_TEXT) return n.id;
+        return repo.notes().create(io.github.tanay7.tasks.data.Notes.KIND_TEXT, "Again", "https://example.com/a");
+    }
+
     private Intent intent() {
         String[] p = screen.split(":");
         switch (p[0]) {
             case "Main": return new Intent(c, MainActivity.class);
             case "Edit": return new Intent(c, TaskActivity.class).putExtra(TaskActivity.EXTRA_ID, p[1].equals("new") ? 0 : taskId);
+            case "Note": return new Intent(c, NoteActivity.class).putExtra(NoteActivity.EXTRA_ID, p[1].equals("new") ? 0L : noteId());
             case "Settings": return new Intent(c, SettingsActivity.class);
             case "Appearance": return new Intent(c, AppearanceActivity.class);
             case "Manage": return new Intent(c, ManageActivity.class).putExtra(ManageActivity.EXTRA_MODE, Integer.parseInt(p[1]));
@@ -175,7 +182,8 @@ public class MonkeyTest {
             dialogs(1, what);
             dismissAll();
         }
-        int least = screen.equals("Manage:3") || screen.equals("Restore") ? 2 : screen.startsWith("Focus:") ? 4 : 10;
+        int least = screen.equals("Manage:3") || screen.equals("Restore") ? 2 : screen.startsWith("Focus:") ? 4 : screen.startsWith("Note:") ? 3
+                : screen.equals("Main:5") && empty ? 9 : 10;
         if (taps < least) problems.add("only " + taps + " taps: the screen's controls weren't found");
         if (!problems.isEmpty()) {
             fail(screen + (empty ? "@empty" : "") + " (" + taps + " taps): " + problems.size() + " problem(s)\n  "
