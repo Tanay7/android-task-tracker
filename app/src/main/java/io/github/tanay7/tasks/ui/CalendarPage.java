@@ -233,7 +233,8 @@ final class CalendarPage extends Page {
         int done = 0;
         for (Model.Task t : list) if (kinds.containsKey(t.statusId) && kinds.get(t.statusId) == Model.KIND_DONE) done++;
         String title = Ui.day(c, selectedDay);
-        LinearLayout card = taskCard(title, c.getString(R.string.add), () -> QuickAdd.show(a, repo, quickAddDefaults()), list, true);
+        LinearLayout card = taskCard(title, c.getString(R.string.add), () -> QuickAdd.show(a, repo, quickAddDefaults()));
+        for (Model.Task t : list) card.addView(TaskRow.build(c, repo, a, t, true, a.prefs.compact()));
         if (!list.isEmpty()) {
             TextView sub = Kit.text(c, c.getString(R.string.n_of_m_done, done, list.size()), 13, R.color.text3);
             sub.setPadding(Ui.dp(c, 4), 0, 0, Ui.dp(c, 4));

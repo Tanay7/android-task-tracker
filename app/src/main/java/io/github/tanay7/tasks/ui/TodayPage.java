@@ -27,6 +27,8 @@ final class TodayPage extends Page {
     private final Handler ticker = new Handler(Looper.getMainLooper());
     private final List<Runnable> clocks = new ArrayList<>();
     private boolean resumed = true;
+    /** Sections opened with "Show all" (long ones start with their first few tasks). */
+    private final java.util.Set<Integer> open = new java.util.HashSet<>();
 
     TodayPage(MainActivity a) {
         super(a);
@@ -123,10 +125,10 @@ final class TodayPage extends Page {
             LinearLayout card = taskCard(c.getString(R.string.overdue_n, overdue.size()), c.getString(R.string.move_to_today), () -> {
                 Repo.Change ch = repo.setDue(Repo.ids(overdue), today);
                 a.snack(c.getString(R.string.moved_n_today, overdue.size()), c.getString(R.string.undo), () -> repo.undo(ch));
-            }, overdue, true);
+            });
             ((TextView) ((LinearLayout) card.getChildAt(0)).getChildAt(0)).setTextColor(c.getColor(R.color.danger));
+            fill(card, R.string.overdue, overdue, 10, false);
             grid.addView(card);
-            visible.addAll(overdue);
         }
 
         if (dueToday.isEmpty()) {
@@ -137,53 +139,59 @@ final class TodayPage extends Page {
                     c.getString(R.string.add_task), () -> QuickAdd.show(a, repo, quickAddDefaults())));
             grid.addView(card);
         } else {
-            grid.addView(taskCard(c.getString(R.string.due_today_n, dueToday.size()), null, null, dueToday, true));
-            visible.addAll(dueToday);
+            LinearLayout card = taskCard(c.getString(R.string.due_today_n, dueToday.size()), null, null);
+            fill(card, R.string.due_today, dueToday, 30, false);
+            grid.addView(card);
         }
 
         if (!pinned.isEmpty()) {
-            grid.addView(taskCard(c.getString(R.string.pinned_and_active), null, null, pinned, true));
-            visible.addAll(pinned);
+            LinearLayout card = taskCard(c.getString(R.string.pinned_and_active), null, null);
+            fill(card, R.string.pinned_and_active, pinned, 10, false);
+            grid.addView(card);
         }
 
         if (!upcoming.isEmpty()) {
-            LinearLayout card = Kit.card(c);
-            card.setPadding(Ui.dp(c, 12), Ui.dp(c, 14), Ui.dp(c, 12), Ui.dp(c, 8));
-            LinearLayout h = Kit.header(c, c.getString(R.string.next_7_days), c.getString(R.string.calendar),
+            LinearLayout card = taskCard(c.getString(R.string.next_7_days), c.getString(R.string.calendar),
                     () -> a.show(io.github.tanay7.tasks.data.Prefs.TAB_CALENDAR));
-            h.setPadding(Ui.dp(c, 4), 0, 0, Ui.dp(c, 4));
-            card.addView(h);
-            long lastDay = Long.MIN_VALUE;
             Collections.sort(upcoming, (x, y) -> x.due != y.due ? Long.compare(x.due, y.due) : order.compare(x, y));
-            for (Model.Task t : upcoming) {
-                if (t.due != lastDay) {
-                    lastDay = t.due;
-                    TextView d = Kit.label(c, Ui.day(c, t.due));
-                    d.setPadding(Ui.dp(c, 6), Ui.dp(c, 10), 0, Ui.dp(c, 2));
-                    card.addView(d);
-                }
-                card.addView(TaskRow.build(c, repo, a, t, true, a.prefs.compact()));
-            }
+            fill(card, R.string.next_7_days, upcoming, 20, true);
             grid.addView(card);
-            visible.addAll(upcoming);
         }
 
         if (!doneToday.isEmpty()) {
             boolean open = a.prefs.completedTodayOpen();
-            LinearLayout card = Kit.card(c);
-            card.setPadding(Ui.dp(c, 12), Ui.dp(c, 14), Ui.dp(c, 12), Ui.dp(c, 8));
-            LinearLayout h = Kit.header(c, c.getString(R.string.done_today_n, doneToday.size()),
+            LinearLayout card = taskCard(c.getString(R.string.done_today_n, doneToday.size()),
                     c.getString(open ? R.string.hide : R.string.show), () -> {
                         a.prefs.completedTodayOpen(!open);
                         refresh();
                     });
-            h.setPadding(Ui.dp(c, 4), 0, 0, Ui.dp(c, 4));
-            card.addView(h);
-            if (open) for (Model.Task t : doneToday) card.addView(TaskRow.build(c, repo, a, t, true, true));
+            if (open) fill(card, R.string.show, doneToday, 10, false);
             grid.addView(card);
-            if (open) visible.addAll(doneToday);
         }
         tick();
+    }
+
+    /** The section's first {@code few} tasks (all once "Show all" was tapped), with a line per day when {@code days}. */
+    private void fill(LinearLayout card, int section, List<Model.Task> tasks, int few, boolean days) {
+        // not worth a button for two more
+        int n = open.contains(section) || tasks.size() <= few + 2 ? tasks.size() : few;
+        long lastDay = Long.MIN_VALUE;
+        for (Model.Task t : tasks.subList(0, n)) {
+            if (days && t.due != lastDay) {
+                lastDay = t.due;
+                TextView d = Kit.label(c, Ui.day(c, t.due));
+                d.setPadding(Ui.dp(c, 6), Ui.dp(c, 10), 0, Ui.dp(c, 2));
+                card.addView(d);
+            }
+            card.addView(TaskRow.build(c, repo, a, t, true, a.prefs.compact()));
+            visible.add(t);
+        }
+        if (n < tasks.size()) {
+            card.addView(Kit.button(c, c.getString(R.string.show_all_n, tasks.size()), 2, v -> {
+                open.add(section);
+                refresh();
+            }));
+        }
     }
 
     private void hero(int dueToday, int overdue, int doneToday) {

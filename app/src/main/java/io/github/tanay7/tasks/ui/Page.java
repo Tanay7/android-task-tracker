@@ -19,7 +19,6 @@ abstract class Page {
     final MainActivity a;
     final Repo repo;
     final Context c;
-    boolean stale = true;
     private View view;
 
     Page(MainActivity a) {
@@ -105,15 +104,13 @@ abstract class Page {
         }
     }
 
-    /** A card with a title row and tasks. */
-    LinearLayout taskCard(CharSequence title, CharSequence action, Runnable onAction, List<Model.Task> tasks, boolean showProject) {
+    /** A card with a title row, for tasks. */
+    LinearLayout taskCard(CharSequence title, CharSequence action, Runnable onAction) {
         LinearLayout card = Kit.card(c);
         card.setPadding(Ui.dp(c, 12), Ui.dp(c, 14), Ui.dp(c, 12), Ui.dp(c, 8));
         LinearLayout header = Kit.header(c, title, action, onAction);
         header.setPadding(Ui.dp(c, 4), 0, 0, Ui.dp(c, 4));
         card.addView(header);
-        boolean compact = a.prefs.compact();
-        for (Model.Task t : tasks) card.addView(TaskRow.build(c, repo, a, t, showProject, compact));
         return card;
     }
 

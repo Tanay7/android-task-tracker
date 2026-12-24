@@ -118,8 +118,9 @@ public class MainActivity extends BaseActivity implements TaskRow.Host, Repo.Lis
     protected void onResume() {
         super.onResume();
         if (!io.github.tanay7.tasks.system.Lock.needsUnlock(prefs)) Problems.offer(this);
-        refreshNow();
-        updateBar();
+        // coming back to the same data (a dialog, another app, the editor closed without a change): nothing to redraw
+        if (!shownKey().equals(drawn)) refreshNow();
+        else updateBar();
         for (Page p : pages) p.onResumed();
         if (pendingText != null) {
             final Repo.Change ch = pendingChange;
@@ -149,10 +150,19 @@ public class MainActivity extends BaseActivity implements TaskRow.Host, Repo.Lis
 
     void refreshNow() {
         refreshPosted = false;
-        selected.retainAll(Repo.ids(repo.tasks()));
+        if (!selected.isEmpty()) selected.retainAll(Repo.ids(repo.tasks()));
         pages[tab].refresh();
-        for (int i = 0; i < pages.length; i++) if (i != tab) pages[i].stale = true;
+        drawn = shownKey();
         updateBar();
+    }
+
+    private String drawn = "";
+
+    /** What the page on screen was drawn from: the page, the data, the settings and the hour. */
+    private String shownKey() {
+        java.time.LocalDateTime now = java.time.LocalDateTime.now();
+        return tab + "/" + System.identityHashCode(repo) + "/" + repo.version() + "/" + now.toLocalDate() + "/" + now.getHour()
+                + "/" + prefs.raw().getAll().hashCode();
     }
 
     // ---------------------------------------------------------------- layout
@@ -314,7 +324,7 @@ public class MainActivity extends BaseActivity implements TaskRow.Host, Repo.Lis
             item.setStateDescription(on ? getString(R.string.selected) : null);
         }
         pages[i].refresh();
-        pages[i].stale = false;
+        drawn = shownKey();
         updateBar();
     }
 

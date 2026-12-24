@@ -32,7 +32,6 @@ import io.github.tanay7.tasks.data.TaskQuery;
 final class BoardPage extends Page {
 
     private static final String DRAG_LABEL = "task";
-    private static final int DONE_LIMIT = 30;
 
     private HorizontalScrollView hs;
     private LinearLayout columns;
@@ -184,13 +183,7 @@ final class BoardPage extends Page {
         sv.setFillViewport(true);
         LinearLayout cards = Kit.column(c);
         cards.setPadding(0, 0, 0, Ui.dp(c, 100) + a.pageBottomInset);
-        for (Model.Task t : tasks) {
-            Model.Status s = repo.status(t.statusId);
-            if (s == null) continue;
-            LinearLayout.LayoutParams lp = Kit.lp(Kit.MATCH, Kit.WRAP);
-            lp.bottomMargin = Ui.dp(c, 8);
-            cards.addView(card(t, s), lp);
-        }
+        fill(sv, cards, tasks);
         if (tasks.isEmpty()) {
             TextView empty = Kit.text(c, c.getString(R.string.matrix_empty), 13, R.color.text3);
             empty.setGravity(Gravity.CENTER);
@@ -201,6 +194,19 @@ final class BoardPage extends Page {
         col.addView(sv, new LinearLayout.LayoutParams(Kit.MATCH, 0, 1));
         col.setContentDescription(c.getString(R.string.board_column_desc, title, tasks.size()));
         return col;
+    }
+
+    /** The first cards of a column; the others follow as it is scrolled. */
+    private void fill(ScrollView sv, LinearLayout cards, List<Model.Task> tasks) {
+        Lazy lazy = new Lazy(sv, 20);
+        for (Model.Task t : tasks) {
+            lazy.add(() -> {
+                LinearLayout.LayoutParams lp = Kit.lp(Kit.MATCH, Kit.WRAP);
+                lp.bottomMargin = Ui.dp(c, 8);
+                cards.addView(card(t, repo.status(t.statusId)), lp);
+            });
+        }
+        lazy.fill(0);
     }
 
     private void fillFilters() {
@@ -258,20 +264,7 @@ final class BoardPage extends Page {
         sv.setFillViewport(true);
         LinearLayout cards = Kit.column(c);
         cards.setPadding(0, 0, 0, Ui.dp(c, 100) + a.pageBottomInset);
-        int shown = 0;
-        for (Model.Task t : tasks) {
-            if (s.kind == Model.KIND_DONE && shown >= DONE_LIMIT) break;
-            LinearLayout.LayoutParams lp = Kit.lp(Kit.MATCH, Kit.WRAP);
-            lp.bottomMargin = Ui.dp(c, 8);
-            cards.addView(card(t, s), lp);
-            shown++;
-        }
-        if (tasks.size() > shown) {
-            TextView more = Kit.text(c, c.getString(R.string.n_more, tasks.size() - shown), 13, R.color.text3);
-            more.setGravity(Gravity.CENTER);
-            more.setPadding(0, Ui.dp(c, 6), 0, Ui.dp(c, 6));
-            cards.addView(more);
-        }
+        fill(sv, cards, tasks);
         if (tasks.isEmpty()) {
             TextView empty = Kit.text(c, c.getString(R.string.board_drop_here), 13, R.color.text3);
             empty.setGravity(Gravity.CENTER);

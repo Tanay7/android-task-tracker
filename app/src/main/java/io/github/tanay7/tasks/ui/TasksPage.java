@@ -30,7 +30,9 @@ final class TasksPage extends Page {
     private EditText search;
     private LinearLayout chips;
     private Grid grid;
-    private int limit = 150;
+    private Lazy rows;
+    /** Rows to have again after a rotation, so the list can go back to where it was. */
+    private int rowsBefore;
     private List<Model.Task> shown = new ArrayList<>();
 
     TasksPage(MainActivity a) {
@@ -46,11 +48,13 @@ final class TasksPage extends Page {
     @Override
     void save(Bundle out) {
         if (search != null) out.putString("tasks_search", search.getText().toString());
+        if (rows != null) out.putInt("tasks_rows", rows.added());
     }
 
     @Override
     void restore(Bundle in) {
         q.text = in.getString("tasks_search", "");
+        rowsBefore = in.getInt("tasks_rows", 0);
     }
 
     @Override
@@ -76,8 +80,7 @@ final class TasksPage extends Page {
             @Override public void onTextChanged(CharSequence x, int st, int b, int cn) {}
             @Override public void afterTextChanged(Editable e) {
                 q.text = e.toString();
-                limit = 150;
-                fillList();
+                fillList(false);
                 a.updateBar();
             }
         });
@@ -96,6 +99,7 @@ final class TasksPage extends Page {
         col.addView(top);
         grid = new Grid(c, 420);
         col.addView(scrolling(grid, 1280), new LinearLayout.LayoutParams(Kit.MATCH, 0, 1));
+        rows = new Lazy(scroll, 40);
         return col;
     }
 
@@ -127,21 +131,21 @@ final class TasksPage extends Page {
 
     void reloadQuery() {
         q = TaskQuery.decode(a.prefs.tasksQuery());
-        limit = 150;
         if (search != null && search.getText().length() > 0) search.setText("");
     }
 
     private void saveQuery() {
         a.prefs.tasksQuery(q.encode());
-        limit = 150;
-        refresh();
+        fillChips();
+        fillList(false);
+        a.updateBar();
     }
 
     @Override
     void refresh() {
         view();
         fillChips();
-        fillList();
+        fillList(true);
     }
 
     // ---------------------------------------------------------------- filter chips
@@ -324,8 +328,13 @@ final class TasksPage extends Page {
         };
     }
 
-    private void fillList() {
+    /** @param same the list as it was (after a change), so with as many rows; else from the top */
+    private void fillList(boolean same) {
+        int before = same ? Math.max(rows.added(), rowsBefore) : 0;
+        rowsBefore = 0;
+        rows.clear();
         grid.removeAllViews();
+        if (!same) scroll.scrollTo(0, 0);
         Map<Long, Integer> kinds = repo.kinds();
         Map<Long, Integer> pos = new HashMap<>();
         for (Model.Status s : repo.statuses()) pos.put(s.id, s.position);
@@ -379,26 +388,31 @@ final class TasksPage extends Page {
             return;
         }
 
-        List<Model.Task> page = shown.size() > limit ? shown.subList(0, limit) : shown;
-        LinkedHashMap<String, List<Model.Task>> groups = group(page, kinds, today.toEpochDay());
-        for (Map.Entry<String, List<Model.Task>> g : groups.entrySet()) {
+        boolean compact = a.prefs.compact();
+        for (Map.Entry<String, List<Model.Task>> g : group(shown, kinds, today.toEpochDay()).entrySet()) {
             String head = g.getKey().substring(g.getKey().indexOf('\u0001') + 1);
-            LinearLayout card = taskCard(head + "  ·  " + g.getValue().size(), null, null, g.getValue(), q.group != TaskQuery.GROUP_PROJECT);
-            if (q.group == TaskQuery.GROUP_NONE) Grid.wide(card);
-            grid.addView(card);
+            final LinearLayout[] card = new LinearLayout[1];
+            for (Model.Task t : g.getValue()) {
+                rows.add(() -> {
+                    if (card[0] == null) {
+                        card[0] = taskCard(head + "  ·  " + g.getValue().size(), null, null);
+                        if (q.group == TaskQuery.GROUP_NONE) Grid.wide(card[0]);
+                        grid.addView(card[0]);
+                    }
+                    card[0].addView(TaskRow.build(c, repo, a, t, q.group != TaskQuery.GROUP_PROJECT, compact));
+                });
+            }
         }
-        if (shown.size() > limit) {
-            TextView more = Kit.button(c, c.getString(R.string.show_more, shown.size() - limit), 1, v -> {
-                limit += 300;
-                fillList();
-            });
-            Grid.wide(more);
-            grid.addView(more);
-        }
+        rows.fill(before);
     }
 
     /** Groups in display order; keys are "sort\u0001Title". */
     private LinkedHashMap<String, List<Model.Task>> group(List<Model.Task> tasks, Map<Long, Integer> kinds, long today) {
+        if (q.group == TaskQuery.GROUP_NONE) {
+            LinkedHashMap<String, List<Model.Task>> one = new LinkedHashMap<>();
+            one.put("0\u0001" + c.getString(R.string.all_tasks), tasks);
+            return one;
+        }
         java.util.TreeMap<String, List<Model.Task>> sorted = new java.util.TreeMap<>();
         for (Model.Task t : tasks) {
             String key;

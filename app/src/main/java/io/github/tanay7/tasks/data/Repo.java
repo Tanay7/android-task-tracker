@@ -125,8 +125,16 @@ public final class Repo {
         listeners.remove(l);
     }
 
+    private volatile int version;
+
+    /** Goes up with every change: a screen that showed this version is still right. */
+    public int version() {
+        return version;
+    }
+
     /** Forgets the caches and tells everyone. */
     void changed(Collection<Long> taskIds) {
+        version++;
         statuses = null;
         projects = null;
         tags = null;
