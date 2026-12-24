@@ -39,7 +39,7 @@ javac --release 8 -proc:none -nowarn -encoding UTF-8 -cp "$ROOT/.tools/android.j
   $(find scripts/test-stubs -name '*.java') 2>&1 | grep -v -e JAVA_TOOL_OPTIONS -e _JAVA_OPTIONS || true
 CP="$OUT/classes:$TEST/stubs:$LIBS/*"
 javac --release 8 -proc:none -nowarn -encoding UTF-8 -cp "$CP:$ROOT/.tools/android.jar" -d "$TEST/classes" \
-  $(find app/src/test/java -name '*.java') 2>&1 | grep -v -e JAVA_TOOL_OPTIONS -e _JAVA_OPTIONS || true
+  $(find app/src/test/java -name '*.java') > "$TEST/javac.log" 2>&1 || { grep -v -e _OPTIONS "$TEST/javac.log" >&2; echo "Test compilation failed" >&2; exit 1; }
 [ -n "$(find "$TEST/classes" -name '*.class' -print -quit)" ] || { echo "Test compilation failed" >&2; exit 1; }
 cp -r app/src/test/resources/. "$TEST/classes/"
 

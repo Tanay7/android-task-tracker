@@ -39,6 +39,8 @@ public class AlarmReceiver extends BroadcastReceiver {
             case ACTION_REMIND: {
                 Model.Task t = repo.task(id);
                 if (t != null && t.deleted == 0 && !Model.isClosed(repo.kind(t.statusId))) Reminders.notifyTask(c, t);
+                // the next one in line gets this one's alarm
+                Reminders.scheduleAll(c);
                 break;
             }
             case ACTION_DIGEST:

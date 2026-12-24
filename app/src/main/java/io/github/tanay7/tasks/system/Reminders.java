@@ -7,13 +7,17 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.service.notification.StatusBarNotification;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -104,27 +108,90 @@ public final class Reminders {
         return at > now ? at : 0;
     }
 
-    public static void schedule(Context c, Model.Task t) {
-        Repo repo = Repo.get(c);
-        AlarmManager am = c.getSystemService(AlarmManager.class);
-        if (am == null || t == null) return;
-        long at = when(repo, t, System.currentTimeMillis());
-        PendingIntent pi = alarm(c, AlarmReceiver.ACTION_REMIND, t.id);
-        if (at == 0) {
-            am.cancel(pi);
-            return;
+    /**
+     * How many reminders have an alarm at once: the next ones. Android allows an app 500 alarms and
+     * crashes it on one more; the later reminders get theirs as the ones before them ring.
+     */
+    static final int MAX_ALARMS = 100;
+    private static final String ALARMS_FILE = "alarms";
+
+    /** The reminders with an alarm set by this process, and when: the same one isn't set twice. */
+    private static final Map<Long, Long> set = new HashMap<>();
+    private static Context owner;
+
+    private static void begin(Context c) {
+        Context app = c.getApplicationContext();
+        if (owner != app) {
+            owner = app;
+            set.clear();
         }
+        long now = System.currentTimeMillis();
+        set.values().removeIf(at -> at <= now);
+    }
+
+    public static synchronized void schedule(Context c, Model.Task t) {
+        if (t == null) return;
+        begin(c);
+        long at = when(Repo.get(c), t, System.currentTimeMillis());
+        if (at == 0 || (set.size() >= MAX_ALARMS && !set.containsKey(t.id) && at > Collections.max(set.values()))) {
+            cancelAlarm(c, t.id);
+        } else {
+            setAlarm(c, t.id, at);
+        }
+        if (set.size() > 2 * MAX_ALARMS) scheduleAll(c);
+        else remember(c);
+    }
+
+    private static void setAlarm(Context c, long id, long at) {
+        AlarmManager am = c.getSystemService(AlarmManager.class);
+        Long already = set.get(id);
+        if (am == null || (already != null && already == at)) return;
+        PendingIntent pi = alarm(c, AlarmReceiver.ACTION_REMIND, id);
         if (am.canScheduleExactAlarms()) {
             am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
         } else {
             // without the exact-alarm permission: within a few minutes of the time
             am.setWindow(AlarmManager.RTC_WAKEUP, at, 5 * 60_000L, pi);
         }
+        set.put(id, at);
     }
 
-    public static void cancel(Context c, long id) {
+    private static void cancelAlarm(Context c, long id) {
+        set.remove(id);
         AlarmManager am = c.getSystemService(AlarmManager.class);
         if (am != null) am.cancel(alarm(c, AlarmReceiver.ACTION_REMIND, id));
+    }
+
+    /** Alarms outlive the app's process, so which tasks have one is kept in a file. */
+    private static void remember(Context c) {
+        Set<String> ids = new HashSet<>();
+        for (Long id : set.keySet()) ids.add(String.valueOf(id));
+        SharedPreferences sp = c.getSharedPreferences(ALARMS_FILE, Context.MODE_PRIVATE);
+        if (!ids.equals(sp.getStringSet("ids", null))) sp.edit().putStringSet("ids", ids).apply();
+    }
+
+    /** Forgets what is set, so that every alarm is set again (a restart or a clock change dropped or moved them). */
+    static synchronized void forget() {
+        set.clear();
+    }
+
+    /**
+     * Before version 1.4 every reminder had an alarm. Drops them all once, also the app's other
+     * alarms (the caller sets those again); false when that was done before.
+     */
+    static synchronized boolean dropOldAlarms(Context c) {
+        SharedPreferences sp = c.getSharedPreferences(ALARMS_FILE, Context.MODE_PRIVATE);
+        if (sp.getBoolean("limited", false)) return false;
+        AlarmManager am = c.getSystemService(AlarmManager.class);
+        if (am != null) am.cancelAll();
+        set.clear();
+        sp.edit().putBoolean("limited", true).putStringSet("ids", new HashSet<>()).apply();
+        return true;
+    }
+
+    public static synchronized void cancel(Context c, long id) {
+        begin(c);
+        cancelAlarm(c, id);
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm != null) nm.cancel(TAG_TASK, (int) id);
     }
@@ -135,8 +202,11 @@ public final class Reminders {
         if (ids == null || ids.isEmpty()) {
             scheduleAll(c);
         } else {
+            Map<Long, Model.Task> open = new HashMap<>();
+            // many at once (bulk edits): from the list, instead of a query for each
+            if (ids.size() > 3) for (Model.Task t : repo.tasks()) open.put(t.id, t);
             for (Long id : ids) {
-                Model.Task t = repo.task(id);
+                Model.Task t = ids.size() > 3 ? open.get(id) : repo.task(id);
                 if (t == null || t.deleted != 0 || Model.isClosed(repo.kind(t.statusId))) cancel(c, id);
                 else schedule(c, t);
             }
@@ -144,11 +214,26 @@ public final class Reminders {
         updateTimers(c);
     }
 
-    public static void scheduleAll(Context c) {
+    public static synchronized void scheduleAll(Context c) {
+        begin(c);
         Repo repo = Repo.get(c);
+        long now = System.currentTimeMillis();
+        List<long[]> next = new ArrayList<>();
         for (Model.Task t : repo.tasks()) {
-            if (t.remindAt > 0 || t.remindOffset >= 0) schedule(c, t);
+            if (t.remindAt <= 0 && t.remindOffset < 0) continue;
+            long at = when(repo, t, now);
+            if (at > 0) next.add(new long[]{at, t.id});
         }
+        next.sort((x, y) -> Long.compare(x[0], y[0]));
+        Set<Long> keep = new HashSet<>();
+        for (int i = 0; i < Math.min(MAX_ALARMS, next.size()); i++) keep.add(next.get(i)[1]);
+        Set<Long> had = new HashSet<>(set.keySet());
+        for (String id : c.getSharedPreferences(ALARMS_FILE, Context.MODE_PRIVATE).getStringSet("ids", Collections.emptySet())) {
+            had.add(Long.parseLong(id));
+        }
+        for (Long id : had) if (!keep.contains(id)) cancelAlarm(c, id);
+        for (long[] n : next) if (keep.contains(n[1])) setAlarm(c, n[1], n[0]);
+        remember(c);
         scheduleDigest(c);
         updateTimers(c);
     }

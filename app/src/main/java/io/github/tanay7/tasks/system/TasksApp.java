@@ -39,8 +39,13 @@ public class TasksApp extends Application {
             Prefs prefs = new Prefs(this);
             Repo repo = Repo.get(this);
             if (prefs.trashDays() > 0) repo.purgeOldTrash(prefs.trashDays());
+            boolean dropped = Reminders.dropOldAlarms(this);
             Reminders.scheduleAll(this);
             AutoBackup.schedule(this);
+            if (dropped) {
+                Focus.restore(this);
+                TaskWidget.updateAll(this);
+            }
             if (AutoBackup.isDue(prefs, System.currentTimeMillis())) {
                 new Thread(() -> AutoBackup.runIfDue(this), "backup-due").start();
             }
