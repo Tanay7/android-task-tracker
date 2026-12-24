@@ -48,6 +48,11 @@ public final class QuickParse {
     private static final Pattern YEAR = Pattern.compile("\\d{4}");
 
     public static Result parse(String input, LocalDate today) {
+        return parse(input, today, true);
+    }
+
+    /** @param dates false: days, times and repeats stay in the title */
+    public static Result parse(String input, LocalDate today, boolean dates) {
         Result r = new Result();
         if (input == null) return r;
         String[] raw = input.trim().split("\\s+");
@@ -73,6 +78,8 @@ public final class QuickParse {
             } else if (w.startsWith("!") && (n = priority(l)) >= 0) {
                 r.priority = n;
                 used[i] = true;
+            } else if (!dates) {
+                continue;
             } else if ((n = repeat(low, i, r, today)) > 0) {
                 mark(used, i, n);
             } else if ((n = date(low, i, r, today)) > 0) {

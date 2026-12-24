@@ -52,7 +52,24 @@ else
   CLASSES=($(cd "$TEST/classes" && find . -name '*Test.class' | sed 's|^\./||; s|\.class$||; s|/|.|g' | sort))
 fi
 
-echo "Running ${#CLASSES[@]} test classes…"
-java -Xmx4g -Djava.awt.headless=true --add-opens=java.base/java.io=ALL-UNNAMED \
-  -Drobolectric.logging.enabled=false \
-  -cp "$TEST/classes:$TEST/config:$CP:$ROOT/.tools/android.jar" org.junit.runner.JUnitCore "${CLASSES[@]}"
+# several at a time, each group in its own JVM (JOBS=1 for one after the other); the slow ones first, spread out
+JOBS="${JOBS:-$(nproc)}"
+[ "$JOBS" -le "${#CLASSES[@]}" ] || JOBS="${#CLASSES[@]}"
+SLOW='MonkeyTest|ScreensTest|DevicesTest|QuickAddTest|LongListsTest|RestoreTest|AttachmentsTest|LockTest'
+ORDERED=($(printf '%s\n' "${CLASSES[@]}" | grep -E "\.($SLOW)\$" || true) $(printf '%s\n' "${CLASSES[@]}" | grep -vE "\.($SLOW)\$" || true))
+echo "Running ${#CLASSES[@]} test classes in $JOBS part(s)…"
+rm -f "$TEST"/part-*.log
+PIDS=()
+for ((j = 0; j < JOBS; j++)); do
+  PART=()
+  for ((k = j; k < ${#ORDERED[@]}; k += JOBS)); do PART+=("${ORDERED[$k]}"); done
+  java -Xmx2g -Djava.awt.headless=true --add-opens=java.base/java.io=ALL-UNNAMED \
+    -Drobolectric.logging.enabled=false \
+    -cp "$TEST/classes:$TEST/config:$CP:$ROOT/.tools/android.jar" org.junit.runner.JUnitCore "${PART[@]}" > "$TEST/part-$j.log" 2>&1 &
+  PIDS+=($!)
+done
+FAILED=0
+for pid in "${PIDS[@]}"; do wait "$pid" || FAILED=1; done
+cat "$TEST"/part-*.log | grep -v -e _OPTIONS -e 'Invalid ID 0x00000000'
+OK=$(sed -n 's/^OK (\([0-9]*\) tests\{0,1\})$/\1/p' "$TEST"/part-*.log | paste -sd+ | bc)
+if [ "$FAILED" = 0 ]; then echo "ALL PASSED (${OK} tests)"; else echo "SOME TESTS FAILED"; exit 1; fi

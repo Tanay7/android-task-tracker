@@ -8,7 +8,7 @@
         android:shortcutShortLabel="@string/add_task">
         <intent
             android:action="io.github.tanay7.tasks.QUICK_ADD"
-            android:targetClass="io.github.tanay7.tasks.ui.MainActivity"
+            android:targetClass="io.github.tanay7.tasks.ui.AddActivity"
             android:targetPackage="io.github.tanay7.tasks" />
     </shortcut>
     <shortcut

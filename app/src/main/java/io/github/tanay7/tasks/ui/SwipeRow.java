@@ -3,6 +3,7 @@ package io.github.tanay7.tasks.ui;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
 import android.view.MotionEvent;
@@ -23,12 +24,15 @@ final class SwipeRow extends FrameLayout {
         final Drawable icon;
         final String label;
         final int color;
+        /** What is readable on it: the dark themes have light greens. */
+        final int ink;
         final boolean leaves;
         final Runnable run;
 
         Action(Context c, int icon, String label, int color, boolean leaves, Runnable run) {
             this.icon = c.getDrawable(icon).mutate();
-            this.icon.setTint(0xFFFFFFFF);
+            ink = Color.luminance(color) > 0.35f ? 0xFF111827 : 0xFFFFFFFF;
+            this.icon.setTint(ink);
             this.label = label;
             this.color = color;
             this.leaves = leaves;
@@ -53,7 +57,6 @@ final class SwipeRow extends FrameLayout {
         slop = ViewConfiguration.get(c).getScaledTouchSlop();
         far = Ui.dp(c, 96);
         fling = Ui.dp(c, 700);
-        text.setColor(0xFFFFFFFF);
         text.setTypeface(Typo.medium());
         text.setTextSize(Ui.dp(c, 14) * Math.min(1.3f, c.getResources().getConfiguration().fontScale));
         setWillNotDraw(false);
@@ -160,6 +163,7 @@ final class SwipeRow extends FrameLayout {
         int ix = left ? gap : w - gap - size;
         a.icon.setBounds(ix, top, ix + size, top + size);
         a.icon.draw(c);
+        text.setColor(a.ink);
         text.setTextAlign(left ? Paint.Align.LEFT : Paint.Align.RIGHT);
         float base = h / 2f - (text.ascent() + text.descent()) / 2f;
         c.drawText(a.label, left ? gap + size + gap / 2f : w - gap - size - gap / 2f, base, text);

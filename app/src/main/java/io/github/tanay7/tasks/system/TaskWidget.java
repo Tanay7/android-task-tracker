@@ -22,7 +22,7 @@ import io.github.tanay7.tasks.data.Model;
 import io.github.tanay7.tasks.data.Prefs;
 import io.github.tanay7.tasks.data.Repo;
 import io.github.tanay7.tasks.data.TaskQuery;
-import io.github.tanay7.tasks.ui.MainActivity;
+import io.github.tanay7.tasks.ui.AddActivity;
 
 /** Home-screen widget: today's progress and the tasks due today or overdue; tick them off or open them. */
 public class TaskWidget extends AppWidgetProvider {
@@ -95,9 +95,8 @@ public class TaskWidget extends AppWidgetProvider {
                     : c.getString(R.string.widget_progress, doneToday, total));
             v.setProgressBar(R.id.w_progress, 100, percent, false);
             v.setOnClickPendingIntent(R.id.w_header, Reminders.openApp(c, Prefs.TAB_TODAY));
-            Intent add = new Intent(c, MainActivity.class).setAction(MainActivity.ACTION_QUICK_ADD)
-                    .putExtra(MainActivity.EXTRA_TAB, Prefs.TAB_TODAY)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            Intent add = new Intent(c, AddActivity.class).putExtra(AddActivity.EXTRA_TODAY, true)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             v.setOnClickPendingIntent(R.id.w_add, PendingIntent.getActivity(c, 2000, add,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 

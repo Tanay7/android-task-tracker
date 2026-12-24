@@ -66,7 +66,7 @@ public class TaskActivity extends BaseActivity {
 
     public static final String EXTRA_ID = "id", EXTRA_TITLE = "title", EXTRA_DUE = "due", EXTRA_TIME = "time",
             EXTRA_PRIORITY = "priority", EXTRA_PROJECT = "project", EXTRA_STATUS = "status", EXTRA_TAGS = "tags",
-            EXTRA_REPEAT = "repeat";
+            EXTRA_REPEAT = "repeat", EXTRA_NOTES = "notes", EXTRA_ATTACHMENTS = "attachments";
     private static final int REQ_NOTIFY = 41, REQ_CAMERA = 42, REQ_PHOTOS = 43, REQ_FILES = 44;
     /** Copies files in, one at a time; small pictures are made on their own thread. */
     private static final ExecutorService IMPORT = Executors.newSingleThreadExecutor(), THUMBS = Executors.newSingleThreadExecutor();
@@ -128,6 +128,14 @@ public class TaskActivity extends BaseActivity {
             long[] tags = i.getLongArrayExtra(EXTRA_TAGS);
             if (tags != null) for (long tag : tags) t.tagIds.add(tag);
             t.repeat = i.getStringExtra(EXTRA_REPEAT) != null ? i.getStringExtra(EXTRA_REPEAT) : "";
+            t.notes = i.getStringExtra(EXTRA_NOTES) != null ? i.getStringExtra(EXTRA_NOTES) : "";
+            if (i.getStringExtra(EXTRA_ATTACHMENTS) != null) {
+                try {
+                    readAttachments(new JSONArray(i.getStringExtra(EXTRA_ATTACHMENTS)));
+                } catch (JSONException ignored) {
+                    // without them
+                }
+            }
             initial = json();
         }
         build();
@@ -1146,16 +1154,39 @@ public class TaskActivity extends BaseActivity {
             JSONArray sa = new JSONArray();
             for (Model.Subtask s : subs) sa.put(new JSONObject().put("id", s.id).put("title", s.title).put("done", s.done));
             o.put("subs", sa);
-            JSONArray aa = new JSONArray();
-            for (Model.Attachment a : atts) {
-                if (a.id != 0) continue;
-                aa.put(new JSONObject().put("name", a.name).put("mime", a.mime).put("file", a.file).put("size", a.size)
-                        .put("added", a.added));
-            }
+            JSONArray aa = attachmentsJson(atts);
             if (aa.length() > 0) o.put("atts", aa);
             return o.toString();
         } catch (JSONException e) {
             return "";
+        }
+    }
+
+    /** The attachments that aren't saved with a task yet. */
+    static JSONArray attachmentsJson(List<Model.Attachment> list) {
+        JSONArray aa = new JSONArray();
+        try {
+            for (Model.Attachment a : list) {
+                if (a.id != 0) continue;
+                aa.put(new JSONObject().put("name", a.name).put("mime", a.mime).put("file", a.file).put("size", a.size)
+                        .put("added", a.added));
+            }
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
+        return aa;
+    }
+
+    private void readAttachments(JSONArray aa) throws JSONException {
+        for (int i = 0; i < aa.length(); i++) {
+            JSONObject ao = aa.getJSONObject(i);
+            Model.Attachment a = new Model.Attachment();
+            a.name = ao.getString("name");
+            a.mime = ao.getString("mime");
+            a.file = ao.getString("file");
+            a.size = ao.getLong("size");
+            a.added = ao.getLong("added");
+            if (Attachments.safeName(a.file)) atts.add(a);
         }
     }
 
@@ -1198,16 +1229,7 @@ public class TaskActivity extends BaseActivity {
                 subs.add(st);
             }
             JSONArray aa = o.optJSONArray("atts");
-            if (aa != null) for (int i = 0; i < aa.length(); i++) {
-                JSONObject ao = aa.getJSONObject(i);
-                Model.Attachment a = new Model.Attachment();
-                a.name = ao.getString("name");
-                a.mime = ao.getString("mime");
-                a.file = ao.getString("file");
-                a.size = ao.getLong("size");
-                a.added = ao.getLong("added");
-                if (Attachments.safeName(a.file)) atts.add(a);
-            }
+            if (aa != null) readAttachments(aa);
         } catch (JSONException e) {
             if (t.statusId == 0) t.statusId = repo.todoStatus();
         }

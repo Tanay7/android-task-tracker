@@ -1103,6 +1103,14 @@
     <!-- Launch theme from the manifest: dark + blue until the activity applies the user's choice. -->
     <style name="AppTheme" parent="Theme.Tasks.Dark" />
 
+    <!-- Quick add over another app: only its dialog shows (the app's own theme is put on top when it opens). -->
+    <style name="Floating" parent="AppTheme">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
     <!-- 6.6: from the tiles of a theme collection: paper colours with their accents -->
     <style name="Theme.Tasks.RoseClay" parent="Base.Light">
         <item name="android:windowLightStatusBar">true</item>

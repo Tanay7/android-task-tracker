@@ -319,7 +319,7 @@ public class ScreensTest {
         assertNotNull(field);
         field.setText("Call mum tomorrow 6pm #family !high");
         idle();
-        shot(a, "phone-quick-add");
+        shot(d.getWindow().getDecorView(), "phone-quick-add");
         field.onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
         idle();
         assertEquals(1, repo.tasks().size());

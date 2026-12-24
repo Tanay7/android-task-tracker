@@ -57,6 +57,8 @@ public class MainActivity extends BaseActivity implements TaskRow.Host, Repo.Lis
     private static Repo.Change pendingChange;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean refreshPosted;
+    /** The last quick add, open or not. */
+    QuickAdd quickAdd;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -77,10 +79,14 @@ public class MainActivity extends BaseActivity implements TaskRow.Host, Repo.Lis
         build();
         repo.addListener(this);
         if (state == null) handleIntent(getIntent());
+        else if (state.getBundle("quick_add") != null) {
+            handler.post(() -> QuickAdd.restore(this, repo, state.getBundle("quick_add")));
+        }
     }
 
     @Override
     protected void onDestroy() {
+        if (quickAdd != null && quickAdd.showing()) quickAdd.dialog.dismiss();
         repo.removeListener(this);
         handler.removeCallbacksAndMessages(null);
         super.onDestroy();
@@ -90,6 +96,7 @@ public class MainActivity extends BaseActivity implements TaskRow.Host, Repo.Lis
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         out.putInt("tab", tab);
+        if (quickAdd != null) out.putBundle("quick_add", quickAdd.save());
         for (int i = 0; i < pages.length; i++) {
             pages[i].save(out);
             if (pages[i].scroll != null) out.putInt("scroll_" + i, pages[i].scroll.getScrollY());

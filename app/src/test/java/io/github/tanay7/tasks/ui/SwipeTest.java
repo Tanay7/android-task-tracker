@@ -28,6 +28,7 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.shadows.ShadowDialog;
 
 import io.github.tanay7.tasks.R;
@@ -37,6 +38,7 @@ import io.github.tanay7.tasks.data.Repo;
 
 /** Swiping a task, with real touches on the window. */
 @RunWith(RobolectricTestRunner.class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w411dp-h891dp-port-mdpi")
 public class SwipeTest {
 
@@ -98,6 +100,8 @@ public class SwipeTest {
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20));
             send(root, down, MotionEvent.ACTION_MOVE, x + dx, y + dy);
         }
+        if (dx > 100) ScreensTest.shot(a, "phone-swipe-done");
+        if (dx < -100) ScreensTest.shot(a, "phone-swipe-day");
         send(root, down, MotionEvent.ACTION_UP, x + dx, y + dy);
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1));
     }
