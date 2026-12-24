@@ -165,7 +165,8 @@ public class PlannerTest {
         p.name = "Work";
         p.color = 0xFF0000FF;
         repo.saveProject(p);
-        add("Late", today - 1, 0);
+        repo.setProject(java.util.Arrays.asList(add("Send the invoice", today - 1, Model.P_HIGH),
+                add("Book the meeting room", today - 2, 0)), p.id);
         TaskQuery q = new TaskQuery();
         q.due = TaskQuery.DUE_OVERDUE;
         q.project = p.id;
@@ -196,7 +197,7 @@ public class PlannerTest {
         find(root(a), c.getString(R.string.all)).performClick();
         find(root(a), name).performClick();
         idle();
-        assertEquals(1, a.currentPage().visibleTasks().size());
+        assertEquals(2, a.currentPage().visibleTasks().size());
         find(root(a), name).performLongClick();
         idle();
         shadowOf(dialog()).clickOnItem(3);

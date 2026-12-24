@@ -410,7 +410,8 @@ scripts/test.sh RepoTest                                # one class
 SCREENSHOTS=build/screenshots scripts/test.sh ScreensTest   # also saves screenshots
 ```
 
-In Android Studio, run `./gradlew test` instead. There are 180 tests.
+In Android Studio, run `./gradlew test` instead. There are 216 tests. The script runs them in parallel, one part per
+processor core (`JOBS=1` runs them one after the other).
 
 **Plain JUnit tests**
 - `QuickParseTest`, `RecurrenceTest`, `StatsTest`, `TaskQueryTest`: the quick-add parser, repeat rules, statistics,
@@ -456,6 +457,12 @@ In Android Studio, run `./gradlew test` instead. There are 180 tests.
 - `AttachmentEditorTest`: attaching in the task editor with the real dialogs. It covers a file from the picker, a
   photo from the camera app (with the screen turned while the camera is open), the attachments of a new task kept on
   Save and deleted on Discard, the photo viewer and removing, and that other apps can only read attachments.
+- `QuickAddTest`: the quick-add buttons and suggestions, adding several in a row, pasted lists, turning the phone, and
+  what other apps share (pages, selected text, long texts, files), also with the app lock on.
+- `SwipeTest`: swiping with real touches, without getting in the way of scrolling and tapping.
+- `PlannerTest`, `ViewsTest`: Plan my day with its steps back and undo, the daily tip, and saved views.
+- `LongListsTest`: 3,000 tasks. Only the rows near the screen are built, and nothing is redrawn without a change.
+- `RemindersTest`: only the next 100 reminders hold an alarm, and the others follow.
 - `DependenciesTest`: blocked until finished or cancelled, never in a circle, copied with a task and kept in
   backups, and a backup from before dependencies still restoring.
 - `TemplatesTest`: saving and using templates, and templates in backups.
@@ -468,10 +475,11 @@ In Android Studio, run `./gradlew test` instead. There are 180 tests.
   locking again after the chosen time away, turning the lock off (needs the PIN), and Hide in Recent apps.
 - `ProblemReportsTest`: a crash written down and offered once, only the latest 20 kept, and a freeze (ANR) trace cut
   to what matters.
-- `ManifestTest`: no internet, camera or storage permission, the biometric permission, and only the system receiver
-  exported.
+- `ManifestTest`: no internet, camera or storage permission, the biometric permission, and which parts are open to
+  other apps.
 - `MonkeyTest` (from Budget Tracker): opens every screen, with sample data and empty, turns it, then taps every
-  button and every dialog it opens. It fails on any crash and on a screen whose controls it can't find. Set
+  button and every dialog it opens. It fails on any crash, on a control too low for a finger (under 32 dp), and on a
+  screen whose controls it can't find. Set
   `MONKEY_ONLY=Settings,Focus:running` to run only some screens.
 - `ScreensTest`: every screen on six window sizes, in all 59 themes and every font and text size. It also covers the
   editor's unsaved-changes flow, quick add, selection, and the Backup and Restore screens on a phone and a tablet.
@@ -488,15 +496,17 @@ app/src/main/java/io/github/tanay7/tasks/
            TaskQuery (filter/sort/group), Prefs (settings, and those a backup carries),
            Backup (JSON + CSV), DbBackup (full .zip and database backups), Crypto (AES-256-GCM, PBKDF2),
            Attachments (copying, shrinking photos, thumbnails, cleanup), Search (search operators),
-           Templates, Ics (calendar export)
+           Templates, Views (saved views), Ics (calendar export)
   ui/      MainActivity + Today/Tasks/Board/Calendar/Stats pages, TaskActivity (editor),
            Settings, Appearance, Manage (statuses, projects, tags, trash), BackupActivity,
-           RestoreActivity, FocusActivity, LockActivity, Problems, QuickAdd, Batch, Pickers, charts (Ring, Bar, Donut, Heatmap),
+           RestoreActivity, FocusActivity, LockActivity, Problems, QuickAdd,
+           AddActivity (quick add from other apps), Planner (Plan my day), Tips, SwipeRow, Lazy (long lists),
+           Batch, Pickers, charts (Ring, Bar, Donut, Heatmap),
            Kit/Ui helpers, themes (Appearance, Typo)
   system/  TasksApp, Reminders (alarms, notifications, timers), AlarmReceiver (the app's own alarms and buttons),
            SystemReceiver (restart and clock changes), AutoBackup, Focus (the focus timer), Lock (PIN and when
            to lock), ProblemReports (crashes and ANRs), AttachmentProvider (files for other apps and the
-           camera), TaskWidget, WidgetAction
+           camera), TaskWidget, WidgetAction, AddTile (the Quick Settings button)
 app/src/test/  unit and Robolectric tests (TestFolder: a backup folder in memory)
 scripts/       build-apks.sh, test.sh
 docs/          screenshots
