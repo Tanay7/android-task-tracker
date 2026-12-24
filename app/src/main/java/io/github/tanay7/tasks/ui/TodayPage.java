@@ -183,7 +183,7 @@ final class TodayPage extends Page {
                 d.setPadding(Ui.dp(c, 6), Ui.dp(c, 10), 0, Ui.dp(c, 2));
                 card.addView(d);
             }
-            card.addView(TaskRow.build(c, repo, a, t, true, a.prefs.compact()));
+            card.addView(TaskRow.build(c, repo, a, t, true, section == R.string.show || a.prefs.compact()));
             visible.add(t);
         }
         if (n < tasks.size()) {

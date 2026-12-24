@@ -412,6 +412,21 @@ public class MainActivity extends BaseActivity implements TaskRow.Host, Repo.Lis
     }
 
     @Override
+    public boolean swipes() {
+        return prefs.swipe();
+    }
+
+    @Override
+    public void reschedule(Model.Task t) {
+        Pickers.date(this, t.due, t.hasDue(), day -> {
+            if (day == t.due) return;
+            Repo.Change ch = repo.setDue(java.util.Collections.singletonList(t.id), day);
+            snack(day == Model.NO_DATE ? getString(R.string.date_removed, t.title)
+                    : getString(R.string.moved_to, t.title, Ui.day(this, day)), getString(R.string.undo), () -> repo.undo(ch));
+        });
+    }
+
+    @Override
     public void toggleSelected(Model.Task t) {
         if (!selected.remove(t.id)) selected.add(t.id);
         pages[tab].refresh();

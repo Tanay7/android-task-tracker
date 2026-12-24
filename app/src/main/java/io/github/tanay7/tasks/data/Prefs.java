@@ -147,6 +147,10 @@ public final class Prefs {
     /** Why the last automatic backup failed, or null. */
     public String backupError() { return sp.getString("backup_error", null); }
     public void backupError(String v) { put("backup_error", v); }
+    /** Swiping a task: done, or another day. */
+    public boolean swipe() { return b("swipe", true); }
+    public void swipe(boolean v) { put("swipe", v); }
+
     // ---- focus timer (lengths in minutes)
     public int focusWork() { return i("focus_work", 25); }
     public void focusWork(int v) { put("focus_work", v); }
@@ -174,7 +178,7 @@ public final class Prefs {
             {"theme", 'i', 0, THEME_COUNT - 1}, {"accent", 'i', 0, 51}, {"font", 's'}, {"text_size", 'i', 0, 4},
             {"compact", 'b'},
             // behaviour
-            {"start_tab", 'i', 0, 4}, {"week_sunday", 'b'}, {"confirm_delete", 'b'}, {"haptics", 'b'},
+            {"start_tab", 'i', 0, 4}, {"week_sunday", 'b'}, {"confirm_delete", 'b'}, {"haptics", 'b'}, {"swipe", 'b'},
             {"board_cancelled", 'b'}, {"default_priority", 'i', 0, Model.P_URGENT}, {"trash_days", 'i', 0, 3650},
             // notifications
             {"remind_time", 'i', 0, 24 * 60 - 1}, {"digest", 'b'}, {"digest_time", 'i', 0, 24 * 60 - 1},

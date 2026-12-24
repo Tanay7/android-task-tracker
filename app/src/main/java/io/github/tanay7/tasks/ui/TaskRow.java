@@ -5,6 +5,7 @@ import android.graphics.Paint;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -29,6 +30,14 @@ final class TaskRow {
         boolean selecting();
 
         boolean isSelected(long id);
+
+        /** Rows can be swiped (done, another day). */
+        default boolean swipes() {
+            return false;
+        }
+
+        /** Asks for another day for the task. */
+        default void reschedule(Model.Task t) {}
     }
 
     static View build(Context c, Repo repo, Host host, Model.Task t, boolean showProject, boolean compact) {
@@ -191,7 +200,28 @@ final class TaskRow {
         if (t.hasDue()) desc.append(", ").append(Ui.due(c, t));
         if (t.priority > 0) desc.append(", ").append(Ui.priority(c, t.priority));
         row.setContentDescription(desc);
-        return row;
+        if (!host.swipes() || host.selecting()) return row;
+        // the same for TalkBack: in its list of actions
+        row.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(View v, AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(v, info);
+                info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.action_reschedule, c.getString(R.string.reschedule)));
+            }
+
+            @Override
+            public boolean performAccessibilityAction(View v, int action, android.os.Bundle args) {
+                if (action != R.id.action_reschedule) return super.performAccessibilityAction(v, action, args);
+                host.reschedule(t);
+                return true;
+            }
+        });
+        return new SwipeRow(c, row,
+                new SwipeRow.Action(c, closed ? R.drawable.ic_undo : R.drawable.ic_check,
+                        c.getString(closed ? R.string.swipe_not_done : R.string.swipe_done),
+                        c.getColor(closed ? R.color.warning : R.color.success), true, () -> host.toggleDone(t, row)),
+                new SwipeRow.Action(c, R.drawable.ic_calendar, c.getString(R.string.reschedule), c.getColor(R.color.info), false,
+                        () -> host.reschedule(t)));
     }
 
     /** Keeps a ripple on top of a custom background. */

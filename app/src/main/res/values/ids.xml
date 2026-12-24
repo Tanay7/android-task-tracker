@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <item name="grid_wide" type="id" />
+    <item name="action_reschedule" type="id" />
 </resources>

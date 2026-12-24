@@ -137,6 +137,7 @@ public class SettingsActivity extends BaseActivity {
                     build();
                 }));
         toggle(card, getString(R.string.confirm_delete), getString(R.string.confirm_delete_sub), prefs.confirmDelete(), prefs::confirmDelete);
+        toggle(card, getString(R.string.swipe_tasks), getString(R.string.swipe_tasks_sub), prefs.swipe(), prefs::swipe);
         toggle(card, getString(R.string.haptics), getString(R.string.haptics_sub), prefs.haptics(), prefs::haptics);
         toggle(card, getString(R.string.board_cancelled), getString(R.string.board_cancelled_sub), prefs.showCancelledOnBoard(),
                 prefs::showCancelledOnBoard);
