@@ -942,4 +942,28 @@
         <item quantity="other">%1$d days in a row. Keep it going!</item>
     </plurals>
     <string name="habit_start">Today is a good day to start.</string>
+
+    <!-- alarm-style, repeated and several reminders -->
+    <string name="channel_alarm">Alarms</string>
+    <string name="channel_alarm_desc">Reminders of tasks set to ring like an alarm</string>
+    <string name="alarm_style">Ring like an alarm</string>
+    <string name="alarm_style_sub">With the alarm sound, over the lock screen, until you stop it</string>
+    <string name="more_reminders">More reminders</string>
+    <string name="x_before">%1$s before</string>
+    <string name="other_time">Other…</string>
+    <string name="time_before_due">Time before it is due</string>
+    <string name="nag">Remind again until done</string>
+    <string name="nag_off">Only once</string>
+    <string name="nag_every">Every %1$s</string>
+    <string name="nag_stopped">Stopped for now</string>
+    <string name="stop_reminding">Stop reminding</string>
+    <string name="stop_alarm">Stop</string>
+    <string name="snooze_10m">10 minutes</string>
+    <string name="snooze_in">Snooze</string>
+    <string name="one_hour">1 hour</string>
+    <string name="full_screen_alarms">Full-screen alarms</string>
+    <string name="full_screen_on">Allowed: alarms show over the lock screen</string>
+    <string name="full_screen_off">Not allowed: alarms ring, but show as a notification</string>
+    <string name="full_screen_ask">To show alarms over the lock screen, allow “full-screen notifications” for Task Tracker on the next screen. Without it they still ring.</string>
+    <string name="open_settings">Open settings</string>
 </resources>

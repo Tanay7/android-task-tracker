@@ -27,6 +27,7 @@ import io.github.tanay7.tasks.R;
 import io.github.tanay7.tasks.data.Model;
 import io.github.tanay7.tasks.data.Prefs;
 import io.github.tanay7.tasks.data.Repo;
+import io.github.tanay7.tasks.ui.AlarmActivity;
 import io.github.tanay7.tasks.ui.MainActivity;
 import io.github.tanay7.tasks.ui.TaskActivity;
 
@@ -37,7 +38,9 @@ import io.github.tanay7.tasks.ui.TaskActivity;
 public final class Reminders {
 
     public static final String CHANNEL_REMINDERS = "reminders", CHANNEL_DIGEST = "digest", CHANNEL_TIMER = "timer",
-            CHANNEL_BACKUP = "backup", CHANNEL_FOCUS = "focus";
+            CHANNEL_BACKUP = "backup", CHANNEL_FOCUS = "focus", CHANNEL_ALARM = "alarm";
+    /** An alarm that nobody stops rings this long, then stays as a quiet reminder. */
+    static final long RING_MS = 5 * 60_000L;
     static final String TAG_TASK = "task", TAG_TIMER = "timer";
     static final int DIGEST_ID = 1, BACKUP_ID = 2;
 
@@ -50,6 +53,16 @@ public final class Reminders {
                 NotificationManager.IMPORTANCE_HIGH);
         r.setDescription(c.getString(R.string.channel_reminders_desc));
         nm.createNotificationChannel(r);
+        NotificationChannel a = new NotificationChannel(CHANNEL_ALARM, c.getString(R.string.channel_alarm),
+                NotificationManager.IMPORTANCE_HIGH);
+        a.setDescription(c.getString(R.string.channel_alarm_desc));
+        a.setSound(android.provider.Settings.System.DEFAULT_ALARM_ALERT_URI, new android.media.AudioAttributes.Builder()
+                .setUsage(android.media.AudioAttributes.USAGE_ALARM)
+                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+        a.enableVibration(true);
+        a.setVibrationPattern(new long[]{0, 700, 500, 700, 1200});
+        a.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        nm.createNotificationChannel(a);
         NotificationChannel d = new NotificationChannel(CHANNEL_DIGEST, c.getString(R.string.channel_digest),
                 NotificationManager.IMPORTANCE_DEFAULT);
         d.setDescription(c.getString(R.string.channel_digest_desc));
@@ -104,8 +117,7 @@ public final class Reminders {
     /** When the task should remind, or 0 for never (closed, deleted, past or no reminder). */
     static long when(Repo repo, Model.Task t, long now) {
         if (t == null || t.deleted != 0 || Model.isClosed(repo.kind(t.statusId))) return 0;
-        long at = repo.remindTime(t);
-        return at > now ? at : 0;
+        return repo.nextReminder(t, now);
     }
 
     /**
@@ -220,7 +232,7 @@ public final class Reminders {
         long now = System.currentTimeMillis();
         List<long[]> next = new ArrayList<>();
         for (Model.Task t : repo.tasks()) {
-            if (t.remindAt <= 0 && t.remindOffset < 0) continue;
+            if (t.remindAt <= 0 && t.remindOffset < 0 && t.reminders.isEmpty()) continue;
             long at = when(repo, t, now);
             if (at > 0) next.add(new long[]{at, t.id});
         }
@@ -284,16 +296,21 @@ public final class Reminders {
     }
 
     static void notifyTask(Context c, Model.Task t) {
+        notifyTask(c, t, t.alarm);
+    }
+
+    /** With {@code ring} like an alarm clock: over the lock screen, with the alarm sound until it is stopped. */
+    static void notifyTask(Context c, Model.Task t, boolean ring) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null || !nm.areNotificationsEnabled()) return;
         String text = dueText(c, t);
         if (!t.notes.isEmpty()) text = text.isEmpty() ? t.notes : text + "\n" + t.notes;
-        Notification.Builder b = new Notification.Builder(c, CHANNEL_REMINDERS)
+        Notification.Builder b = new Notification.Builder(c, ring ? CHANNEL_ALARM : CHANNEL_REMINDERS)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(t.title)
                 .setContentText(text.isEmpty() ? c.getString(R.string.reminder) : text)
                 .setStyle(new Notification.BigTextStyle().bigText(text.isEmpty() ? c.getString(R.string.reminder) : text))
-                .setCategory(Notification.CATEGORY_REMINDER)
+                .setCategory(ring ? Notification.CATEGORY_ALARM : Notification.CATEGORY_REMINDER)
                 .setAutoCancel(true)
                 .setColor(c.getColor(R.color.brand))
                 .setContentIntent(openTask(c, t.id))
@@ -301,9 +318,79 @@ public final class Reminders {
                         alarm(c, AlarmReceiver.ACTION_DONE, t.id)).build())
                 .addAction(new Notification.Action.Builder(null, c.getString(R.string.snooze_1h),
                         alarm(c, AlarmReceiver.ACTION_SNOOZE, t.id)).build())
-                .addAction(new Notification.Action.Builder(null, c.getString(R.string.tomorrow),
+                // two actions and Stop, when it would come back every few minutes
+                .addAction(t.nag > 0 ? new Notification.Action.Builder(null, c.getString(R.string.stop_reminding),
+                        alarm(c, AlarmReceiver.ACTION_STOP_NAG, t.id)).build()
+                        : new Notification.Action.Builder(null, c.getString(R.string.tomorrow),
                         alarm(c, AlarmReceiver.ACTION_TOMORROW, t.id)).build());
+        AlarmManager am = c.getSystemService(AlarmManager.class);
+        if (ring) {
+            Intent full = new Intent(c, AlarmActivity.class).putExtra(AlarmActivity.EXTRA_ID, t.id)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION);
+            PendingIntent open = PendingIntent.getActivity(c, (int) t.id, full, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            // swiped away: the timer that quiets it isn't needed any more
+            b.setFullScreenIntent(open, true).setContentIntent(open).setAutoCancel(false).setOngoing(true)
+                    .setDeleteIntent(alarm(c, AlarmReceiver.ACTION_QUIET, t.id));
+            Notification n = b.build();
+            n.flags |= Notification.FLAG_INSISTENT;
+            nm.notify(TAG_TASK, (int) t.id, n);
+            if (am != null) {
+                am.setWindow(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + RING_MS, 60_000L, alarm(c, AlarmReceiver.ACTION_QUIET, t.id));
+            }
+            return;
+        }
         nm.notify(TAG_TASK, (int) t.id, b.build());
+    }
+
+    /** Stops the sound: what rang stays as a quiet reminder. */
+    public static void quiet(Context c, long id) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        AlarmManager am = c.getSystemService(AlarmManager.class);
+        if (am != null) am.cancel(alarm(c, AlarmReceiver.ACTION_QUIET, id));
+        if (nm == null || !ringing(c, id)) return;
+        Repo repo = Repo.get(c);
+        Model.Task t = repo.task(id);
+        nm.cancel(TAG_TASK, (int) id);
+        if (t == null || t.deleted != 0 || Model.isClosed(repo.kind(t.statusId))) return;
+        String text = dueText(c, t);
+        nm.notify(TAG_TASK, (int) id, new Notification.Builder(c, CHANNEL_REMINDERS)
+                // without a sound of its own (what the compatibility library's setSilent does)
+                .setGroup("silent").setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(t.title)
+                .setContentText(text.isEmpty() ? c.getString(R.string.reminder) : text)
+                .setCategory(Notification.CATEGORY_REMINDER)
+                .setAutoCancel(true)
+                .setColor(c.getColor(R.color.brand))
+                .setContentIntent(openTask(c, id))
+                .addAction(new Notification.Action.Builder(null, c.getString(R.string.mark_done),
+                        alarm(c, AlarmReceiver.ACTION_DONE, id)).build())
+                .addAction(new Notification.Action.Builder(null, c.getString(R.string.snooze_1h),
+                        alarm(c, AlarmReceiver.ACTION_SNOOZE, id)).build())
+                .build());
+    }
+
+    static boolean ringing(Context c, long id) {
+        return ringing(c).contains(id);
+    }
+
+    /** The tasks whose alarm rings now. */
+    public static List<Long> ringing(Context c) {
+        List<Long> out = new ArrayList<>();
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm == null) return out;
+        for (StatusBarNotification s : nm.getActiveNotifications()) {
+            if (TAG_TASK.equals(s.getTag()) && CHANNEL_ALARM.equals(s.getNotification().getChannelId())) out.add((long) s.getId());
+        }
+        return out;
+    }
+
+    /** Takes a reminder down (its task was dealt with on another screen). */
+    public static void dismiss(Context c, long id) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        AlarmManager am = c.getSystemService(AlarmManager.class);
+        if (nm != null) nm.cancel(TAG_TASK, (int) id);
+        if (am != null) am.cancel(alarm(c, AlarmReceiver.ACTION_QUIET, id));
     }
 
     static void notifyDigest(Context c) {

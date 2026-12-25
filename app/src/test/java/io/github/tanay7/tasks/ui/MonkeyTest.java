@@ -48,7 +48,7 @@ public class MonkeyTest {
 
     @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
     public static Collection<Object[]> screens() {
-        String[] names = {"Main:0", "Main:1", "Main:2", "Main:3", "Main:4", "Main:5", "Note:new", "Note:existing", "Edit:new", "Edit:existing", "Settings",
+        String[] names = {"Main:0", "Main:1", "Main:2", "Main:3", "Main:4", "Main:5", "Note:new", "Note:existing", "Note:list", "Draw", "Edit:new", "Edit:existing", "Settings",
                 "Appearance", "Manage:0", "Manage:1", "Manage:2", "Manage:3", "Backup", "Restore", "Lock:set",
                 "Focus:task", "Focus:running"};
         List<String> all = new ArrayList<>(Arrays.asList(names));
@@ -58,7 +58,7 @@ public class MonkeyTest {
         for (String n : all) if (only == null || Arrays.asList(only.split(",")).contains(n)) out.add(new Object[]{n});
         // "1/4": the second of four parts, so that scripts/test.sh can run them at the same time
         String part = System.getenv("MONKEY_PART");
-        if (part != null && only == null) {
+        if (part != null) {
             int i = Integer.parseInt(part.split("/")[0]), of = Integer.parseInt(part.split("/")[1]), k = 0;
             for (java.util.Iterator<Object[]> it = out.iterator(); it.hasNext(); k++) {
                 it.next();
@@ -94,6 +94,10 @@ public class MonkeyTest {
         List<Model.Task> tasks = repo.tasks();
         Model.Task t = tasks.get(0);
         t.dependsOn.add(tasks.get(1).id);
+        t.due = java.time.LocalDate.now().toEpochDay() + 2;
+        t.remindOffset = 30;
+        t.reminders.add(60);
+        t.nag = 10;
         repo.save(t, repo.subtasks(t.id));
         taskId = t.id;
     }
@@ -118,7 +122,9 @@ public class MonkeyTest {
         switch (p[0]) {
             case "Main": return new Intent(c, MainActivity.class);
             case "Edit": return new Intent(c, TaskActivity.class).putExtra(TaskActivity.EXTRA_ID, p[1].equals("new") ? 0 : taskId);
-            case "Note": return new Intent(c, NoteActivity.class).putExtra(NoteActivity.EXTRA_ID, p[1].equals("new") ? 0L : noteId());
+            case "Note": return new Intent(c, NoteActivity.class).putExtra(NoteActivity.EXTRA_ID, p[1].equals("new") ? 0L
+                    : p[1].equals("list") ? repo.notes().add(0, io.github.tanay7.tasks.data.Notes.parse("pen")) : noteId());
+            case "Draw": return new Intent(c, DrawActivity.class);
             case "Settings": return new Intent(c, SettingsActivity.class);
             case "Appearance": return new Intent(c, AppearanceActivity.class);
             case "Manage": return new Intent(c, ManageActivity.class).putExtra(ManageActivity.EXTRA_MODE, Integer.parseInt(p[1]));

@@ -332,7 +332,9 @@ public class TaskActivity extends BaseActivity {
                 }), () -> {
                     t.remindOffset = Model.REMIND_ABSOLUTE;
                     t.remindAt = 0;
+                    t.reminders.clear();
                 }));
+        if (t.remindOffset >= 0 || t.remindAt > 0 || !t.reminders.isEmpty()) moreReminders();
         detailsBox.addView(detailRow(R.drawable.ic_repeat, getString(R.string.repeat), Ui.repeat(this, t.repeat), t.repeats(),
                 v -> Pickers.repeat(this, t.repeat, t.due, r -> {
                     t.repeat = r;
@@ -402,6 +404,30 @@ public class TaskActivity extends BaseActivity {
                 }), () -> t.estimate = 0));
         detailsBox.addView(Kit.switchRow(this, getString(R.string.pin_task), getString(R.string.pin_task_sub), t.pinned,
                 on -> t.pinned = on));
+    }
+
+    /** Below the reminder: others before the due time, how loud, and how often until it is done. */
+    private void moreReminders() {
+        if (t.hasDue()) {
+            List<String> names = new ArrayList<>();
+            for (int m : new java.util.TreeSet<>(t.reminders)) names.add(0, Pickers.before(this, m));
+            detailsBox.addView(detailRow(R.drawable.ic_add, getString(R.string.more_reminders),
+                    names.isEmpty() ? getString(R.string.none) : String.join(", ", names), !names.isEmpty(),
+                    v -> Pickers.moreReminders(this, t.reminders, l -> {
+                        t.reminders = l;
+                        fillDetails();
+                    }), () -> t.reminders.clear()));
+        }
+        int nag = Math.max(0, t.nag);
+        detailsBox.addView(detailRow(R.drawable.ic_history, getString(R.string.nag), nag == 0 ? getString(t.nag < 0 ? R.string.nag_stopped : R.string.off)
+                : getString(R.string.nag_every, Ui.duration(this, nag * 60L)), nag > 0, v -> Pickers.nag(this, nag, m -> {
+                    t.nag = m;
+                    fillDetails();
+                }), () -> t.nag = 0));
+        detailsBox.addView(Kit.switchRow(this, getString(R.string.alarm_style), getString(R.string.alarm_style_sub), t.alarm, on -> {
+            t.alarm = on;
+            if (on) AlarmActivity.checkAllowed(this);
+        }));
     }
 
     // ---------------------------------------------------------------- subtasks
@@ -720,7 +746,7 @@ public class TaskActivity extends BaseActivity {
         }
         initial = json();
         if (ch.nextDue != null) Ui.toast(this, getString(R.string.done_next, Ui.day(this, ch.nextDue.toEpochDay())));
-        long remind = t.remindOffset >= 0 ? repo.remindTime(t) : t.remindAt;
+        long remind = repo.nextReminder(t, System.currentTimeMillis());
         if (remind > System.currentTimeMillis() && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIFY);
@@ -814,7 +840,9 @@ public class TaskActivity extends BaseActivity {
                     .put("project", t.projectId).put("due", t.due).put("time", t.dueTime).put("start", t.start)
                     .put("remindAt", t.remindAt).put("remindOffset", t.remindOffset).put("repeat", t.repeat)
                     .put("estimate", t.estimate).put("spent", t.spent).put("timer", t.timerStart).put("created", t.created)
-                    .put("updated", t.updated).put("completed", t.completed).put("pinned", t.pinned);
+                    .put("updated", t.updated).put("completed", t.completed).put("pinned", t.pinned)
+                    .put("goal", t.goalId).put("alarm", t.alarm).put("nag", t.nag).put("reminders", new JSONArray(t.reminders))
+                    .put("fields", io.github.tanay7.tasks.data.Fields.write(t.fields));
             JSONArray tags = new JSONArray();
             for (Long id : t.tagIds) tags.put(id);
             o.put("tags", tags);
@@ -885,6 +913,12 @@ public class TaskActivity extends BaseActivity {
             t.updated = o.getLong("updated");
             t.completed = o.getLong("completed");
             t.pinned = o.getBoolean("pinned");
+            t.goalId = o.optLong("goal");
+            t.alarm = o.optBoolean("alarm");
+            t.nag = o.optInt("nag");
+            JSONArray more = o.optJSONArray("reminders");
+            if (more != null) for (int i = 0; i < more.length(); i++) t.reminders.add(more.getInt(i));
+            t.fields = io.github.tanay7.tasks.data.Fields.read(o.optString("fields"));
             JSONArray tags = o.getJSONArray("tags");
             for (int i = 0; i < tags.length(); i++) t.tagIds.add(tags.getLong(i));
             JSONArray deps = o.optJSONArray("deps");

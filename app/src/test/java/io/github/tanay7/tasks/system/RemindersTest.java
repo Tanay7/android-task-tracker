@@ -2,6 +2,7 @@ package io.github.tanay7.tasks.system;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -116,5 +117,90 @@ public class RemindersTest {
         c.getSharedPreferences("alarms", Context.MODE_PRIVATE).edit().clear().commit();
         assertTrue(Reminders.dropOldAlarms(c));
         assertFalse(Reminders.dropOldAlarms(c));
+    }
+
+    private android.app.Notification shown(long id) {
+        for (android.service.notification.StatusBarNotification n : c.getSystemService(android.app.NotificationManager.class).getActiveNotifications()) {
+            if (Reminders.TAG_TASK.equals(n.getTag()) && n.getId() == id) return n.getNotification();
+        }
+        return null;
+    }
+
+    private void receive(String action, long id) {
+        new AlarmReceiver().onReceive(c, new Intent(action).putExtra(AlarmReceiver.EXTRA_ID, id));
+    }
+
+    @Test
+    public void severalRemindersBeforeTheDueTime() {
+        java.time.LocalDate day = java.time.LocalDate.now().plusDays(3);
+        Model.Task t = new Model.Task();
+        t.title = "Exam";
+        t.statusId = repo.todoStatus();
+        t.due = day.toEpochDay();
+        t.dueTime = 10 * 60;
+        t.remindOffset = 0;
+        t.reminders.add(60);
+        t.reminders.add(24 * 60);
+        repo.save(t, null);
+        long due = Repo.millis(day, 10 * 60);
+        assertEquals("the earliest first", due - 24 * 60 * MIN, (long) alarms().get(t.id));
+        Model.Task saved = repo.task(t.id);
+        assertEquals("[60, 1440]", saved.reminders.toString());
+        assertEquals(due - 60 * MIN, repo.nextReminder(saved, due - 24 * 60 * MIN));
+        assertEquals(due, repo.nextReminder(saved, due - 60 * MIN));
+        assertEquals(0, repo.nextReminder(saved, due));
+        // the next copy of a repeating task has them too
+        saved.repeat = io.github.tanay7.tasks.data.Recurrence.daily(1);
+        repo.save(saved, null);
+        repo.toggleDone(saved.id);
+        assertEquals(1, alarms().size());
+        assertEquals(due, (long) alarms().get(alarms().firstKey()));
+    }
+
+    @Test
+    public void remindsAgainUntilDone() {
+        long now = System.currentTimeMillis();
+        long id = add("Pills", now - 7 * MIN);
+        assertNull(alarms().get(id));
+        Model.Task t = repo.task(id);
+        t.nag = 5;
+        repo.save(t, null);
+        assertEquals("every five minutes from the first", now + 3 * MIN, (long) alarms().get(id));
+        receive(AlarmReceiver.ACTION_REMIND, id);
+        assertEquals(c.getString(io.github.tanay7.tasks.R.string.stop_reminding), shown(id).actions[2].title.toString());
+        receive(AlarmReceiver.ACTION_STOP_NAG, id);
+        assertNull(shown(id));
+        assertTrue(alarms().isEmpty());
+        // a new time starts it again
+        repo.snooze(id, now + 60 * MIN);
+        assertEquals(5, repo.task(id).nag);
+        assertEquals(now + 60 * MIN, (long) alarms().get(id));
+        repo.toggleDone(id);
+        assertTrue(alarms().isEmpty());
+    }
+
+    @Test
+    public void ringsLikeAnAlarmUntilItIsStopped() {
+        long now = System.currentTimeMillis();
+        long id = add("Wake up", now + MIN), quiet = add("Other", now + MIN);
+        Model.Task t = repo.task(id);
+        t.alarm = true;
+        repo.save(t, null);
+        receive(AlarmReceiver.ACTION_REMIND, id);
+        receive(AlarmReceiver.ACTION_REMIND, quiet);
+        android.app.Notification n = shown(id);
+        assertEquals(Reminders.CHANNEL_ALARM, n.getChannelId());
+        assertTrue((n.flags & android.app.Notification.FLAG_INSISTENT) != 0);
+        assertTrue(n.fullScreenIntent != null);
+        assertEquals(Collections.singletonList(id), Reminders.ringing(c));
+        assertNull(shown(quiet).fullScreenIntent);
+        // nobody there: quiet after a while, but still to see
+        receive(AlarmReceiver.ACTION_QUIET, id);
+        assertTrue(Reminders.ringing(c).isEmpty());
+        assertEquals(0, shown(id).flags & android.app.Notification.FLAG_INSISTENT);
+        receive(AlarmReceiver.ACTION_DONE, id);
+        assertNull(shown(id));
+        assertEquals(android.media.AudioAttributes.USAGE_ALARM, c.getSystemService(android.app.NotificationManager.class)
+                .getNotificationChannel(Reminders.CHANNEL_ALARM).getAudioAttributes().getUsage());
     }
 }

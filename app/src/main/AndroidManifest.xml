@@ -9,6 +9,8 @@
     <!-- Puts reminders back after a restart. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Alarm-style reminders over the lock screen; they still ring without it. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <!-- Unlocks the app lock with a fingerprint, face or the phone's screen lock (granted at install, nothing asked). -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
@@ -126,6 +128,15 @@
         <activity
             android:name=".ui.FocusActivity"
             android:exported="false" />
+        <!-- An alarm-style reminder, over the lock screen. -->
+        <activity
+            android:name=".ui.AlarmActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:turnScreenOn="true" />
         <activity
             android:name=".ui.LockActivity"
             android:excludeFromRecents="true"

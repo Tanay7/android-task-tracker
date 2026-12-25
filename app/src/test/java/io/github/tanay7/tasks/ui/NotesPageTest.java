@@ -90,7 +90,7 @@ public class NotesPageTest {
         return all(v, EditText.class, new ArrayList<>());
     }
 
-    private static TextView find(View v, String text) {
+    static TextView find(View v, String text) {
         for (TextView t : all(v, TextView.class, new ArrayList<>())) {
             if (!(t instanceof EditText) && t.getText().toString().equals(text)) return t;
         }

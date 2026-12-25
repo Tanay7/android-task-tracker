@@ -29,6 +29,10 @@ public final class Templates {
         public int dueIn = -1;
         public int dueTime = Model.NO_TIME;
         public int remindOffset = Model.REMIND_ABSOLUTE;
+        /** Minutes before the due time. */
+        public List<Integer> reminders = new ArrayList<>();
+        public boolean alarm;
+        public int nag;
         public List<String> subtasks = new ArrayList<>();
     }
 
@@ -48,6 +52,9 @@ public final class Templates {
         x.dueIn = t.hasDue() ? (int) Math.max(0, t.due - today) : -1;
         x.dueTime = t.hasDue() ? t.dueTime : Model.NO_TIME;
         x.remindOffset = t.hasDue() ? t.remindOffset : Model.REMIND_ABSOLUTE;
+        if (t.hasDue()) x.reminders = new ArrayList<>(t.reminders);
+        x.alarm = t.alarm;
+        x.nag = Math.abs(t.nag);
         for (Model.Subtask s : subs) x.subtasks.add(s.title);
         return x;
     }
@@ -66,6 +73,9 @@ public final class Templates {
         t.dueTime = x.dueIn >= 0 ? x.dueTime : Model.NO_TIME;
         t.remindOffset = x.dueIn >= 0 ? x.remindOffset : Model.REMIND_ABSOLUTE;
         t.remindAt = 0;
+        t.reminders = new ArrayList<>(x.reminders);
+        t.alarm = x.alarm;
+        t.nag = x.nag;
         subs.clear();
         for (String s : x.subtasks) {
             Model.Subtask st = new Model.Subtask();
@@ -95,6 +105,9 @@ public final class Templates {
                 x.dueIn = Math.max(-1, Math.min(3660, o.optInt("dueIn", -1)));
                 x.dueTime = o.optInt("dueTime", Model.NO_TIME);
                 x.remindOffset = o.optInt("remindOffset", Model.REMIND_ABSOLUTE);
+                x.reminders = Fields.numbers(o.optString("reminders", ""));
+                x.alarm = o.optBoolean("alarm");
+                x.nag = Math.max(0, Math.min(1440, o.optInt("nag", 0)));
                 JSONArray subs = o.optJSONArray("subtasks");
                 if (subs != null) for (int j = 0; j < subs.length(); j++) x.subtasks.add(subs.getString(j));
                 if (!x.name.isEmpty()) out.add(x);
@@ -116,7 +129,8 @@ public final class Templates {
                 a.put(new JSONObject().put("name", x.name).put("title", x.title).put("notes", x.notes)
                         .put("priority", x.priority).put("project", x.projectId).put("tags", tags).put("repeat", x.repeat)
                         .put("estimate", x.estimate).put("dueIn", x.dueIn).put("dueTime", x.dueTime)
-                        .put("remindOffset", x.remindOffset).put("subtasks", subs));
+                        .put("remindOffset", x.remindOffset).put("reminders", Fields.text(x.reminders))
+                        .put("alarm", x.alarm).put("nag", x.nag).put("subtasks", subs));
             }
         } catch (JSONException e) {
             return;

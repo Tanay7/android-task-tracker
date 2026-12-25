@@ -333,6 +333,60 @@ final class Pickers {
         });
     }
 
+    interface MinutesCallback { void on(List<Integer> minutes); }
+
+    private static final int[] BEFORE = {0, 5, 10, 15, 30, 60, 2 * 60, 24 * 60, 2 * 24 * 60, 7 * 24 * 60};
+
+    /** "1 day before", "At the due time". */
+    static String before(Context c, int minutes) {
+        return minutes == 0 ? c.getString(R.string.remind_at_due) : c.getString(R.string.x_before, span(c, minutes));
+    }
+
+    private static String span(Context c, int minutes) {
+        int days = minutes / (24 * 60);
+        return minutes >= 24 * 60 && minutes % (24 * 60) == 0 ? c.getResources().getQuantityString(R.plurals.n_days, days, days)
+                : Ui.duration(c, minutes * 60L);
+    }
+
+    /** Several reminders before the due time. */
+    static void moreReminders(Context c, List<Integer> current, MinutesCallback cb) {
+        java.util.TreeSet<Integer> all = new java.util.TreeSet<>(current);
+        for (int m : BEFORE) all.add(m);
+        List<Integer> list = new ArrayList<>(all);
+        String[] names = new String[list.size()];
+        boolean[] on = new boolean[names.length];
+        for (int i = 0; i < names.length; i++) {
+            names[i] = before(c, list.get(i));
+            on[i] = current.contains(list.get(i));
+        }
+        BaseActivity.show(new AlertDialog.Builder(c).setTitle(R.string.more_reminders)
+                .setMultiChoiceItems(names, on, (d, i, checked) -> on[i] = checked)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    List<Integer> out = new ArrayList<>();
+                    for (int i = 0; i < on.length; i++) if (on[i]) out.add(list.get(i));
+                    cb.on(out);
+                })
+                .setNeutralButton(R.string.other_time, (d, w) -> minutes(c, c.getString(R.string.time_before_due), 0, m -> {
+                    List<Integer> out = new ArrayList<>();
+                    for (int i = 0; i < on.length; i++) if (on[i]) out.add(list.get(i));
+                    if (m > 0 && !out.contains(m)) out.add(m);
+                    cb.on(out);
+                }))
+                .setNegativeButton(android.R.string.cancel, null));
+    }
+
+    private static final int[] NAGS = {0, 5, 10, 15, 30, 60, 120};
+
+    /** How often to remind again until it is done. */
+    static void nag(Context c, int current, Kit.IntCallback cb) {
+        List<Option> opts = new ArrayList<>();
+        for (int m : NAGS) {
+            opts.add(new Option(m == 0 ? c.getString(R.string.nag_off) : c.getString(R.string.nag_every, Ui.duration(c, m * 60L)), null, 0,
+                    m == 0 ? R.drawable.ic_close : R.drawable.ic_history));
+        }
+        choose(c, c.getString(R.string.nag), opts, indexOf(NAGS, current), i -> cb.on(NAGS[i]));
+    }
+
     /** A time to be reminded at: soon, this evening, tomorrow morning, or any date and time. 0 for none. */
     static void moment(Context c, CharSequence title, long current, LongCallback cb) {
         LocalDateTime now = LocalDateTime.now();

@@ -1,6 +1,5 @@
 package io.github.tanay7.tasks.system;
 
-import android.app.NotificationManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -28,6 +27,8 @@ public class AlarmReceiver extends BroadcastReceiver {
     static final String ACTION_TOMORROW = "io.github.tanay7.tasks.TOMORROW";
     static final String ACTION_STOP_TIMER = "io.github.tanay7.tasks.STOP_TIMER";
 
+    static final String ACTION_STOP_NAG = "io.github.tanay7.tasks.STOP_NAG";
+    static final String ACTION_QUIET = "io.github.tanay7.tasks.QUIET";
     static final String ACTION_NOTES = "io.github.tanay7.tasks.NOTES";
     static final String ACTION_NOTE_SNOOZE = "io.github.tanay7.tasks.NOTE_SNOOZE";
     static final String ACTION_ITEM_DONE = "io.github.tanay7.tasks.ITEM_DONE";
@@ -40,7 +41,6 @@ public class AlarmReceiver extends BroadcastReceiver {
         if (action == null) return;
         Repo repo = Repo.get(c);
         long id = intent.getLongExtra(EXTRA_ID, 0);
-        NotificationManager nm = c.getSystemService(NotificationManager.class);
         switch (action) {
             case ACTION_REMIND: {
                 Model.Task t = repo.task(id);
@@ -54,17 +54,17 @@ public class AlarmReceiver extends BroadcastReceiver {
                 Reminders.scheduleDigest(c);
                 break;
             case ACTION_DONE: {
-                if (nm != null) nm.cancel(Reminders.TAG_TASK, (int) id);
+                Reminders.dismiss(c, id);
                 Model.Task t = repo.task(id);
                 if (t != null && !Model.isClosed(repo.kind(t.statusId))) repo.toggleDone(id);
                 break;
             }
             case ACTION_SNOOZE:
-                if (nm != null) nm.cancel(Reminders.TAG_TASK, (int) id);
+                Reminders.dismiss(c, id);
                 if (repo.task(id) != null) repo.snooze(id, System.currentTimeMillis() + 60 * 60_000L);
                 break;
             case ACTION_TOMORROW: {
-                if (nm != null) nm.cancel(Reminders.TAG_TASK, (int) id);
+                Reminders.dismiss(c, id);
                 Model.Task t = repo.task(id);
                 if (t == null) break;
                 LocalDate tomorrow = LocalDate.now().plusDays(1);
@@ -78,6 +78,13 @@ public class AlarmReceiver extends BroadcastReceiver {
                 }
                 break;
             }
+            case ACTION_STOP_NAG:
+                Reminders.dismiss(c, id);
+                repo.stopNagging(id);
+                break;
+            case ACTION_QUIET:
+                Reminders.quiet(c, id);
+                break;
             case ACTION_NOTES:
                 NoteAlarms.ring(c);
                 break;

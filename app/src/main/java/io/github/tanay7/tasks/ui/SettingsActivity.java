@@ -184,6 +184,9 @@ public class SettingsActivity extends BaseActivity {
                         Ui.toast(this, getString(R.string.not_available));
                     }
                 });
+        boolean full = AlarmActivity.allowed(this);
+        row(card, R.drawable.ic_alarm, getString(R.string.full_screen_alarms),
+                getString(full ? R.string.full_screen_on : R.string.full_screen_off), null, () -> AlarmActivity.openSettings(this));
         row(card, R.drawable.ic_today, getString(R.string.default_reminder_time), getString(R.string.default_reminder_time_sub),
                 Ui.time(this, prefs.reminderTime()), () -> Pickers.time(this, prefs.reminderTime(), m -> {
                     if (m < 0) return;
