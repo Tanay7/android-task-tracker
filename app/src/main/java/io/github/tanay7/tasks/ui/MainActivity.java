@@ -166,6 +166,19 @@ public class MainActivity extends BaseActivity implements TaskRow.Host, Repo.Lis
         updateBar();
     }
 
+    static final int REQ_CALENDAR = 71;
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode != REQ_CALENDAR) return;
+        if (io.github.tanay7.tasks.system.PhoneCalendar.allowed(this)) refreshNow();
+        else {
+            prefs.phoneCalendar(false);
+            snack(getString(R.string.phone_calendar_denied), null, null);
+        }
+    }
+
     private String drawn = "";
 
     /** What the page on screen was drawn from: the page, the data, the settings and the hour. */

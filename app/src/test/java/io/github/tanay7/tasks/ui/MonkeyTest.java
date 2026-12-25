@@ -48,7 +48,7 @@ public class MonkeyTest {
 
     @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
     public static Collection<Object[]> screens() {
-        String[] names = {"Main:0", "Main:1", "Main:2", "Main:3", "Main:4", "Main:5", "Note:new", "Note:existing", "Note:list", "Draw", "Habits", "Goals", "Goal:existing", "Edit:new", "Edit:existing", "Settings",
+        String[] names = {"Main:0", "Main:1", "Main:2", "Main:3", "Main:4", "Main:5", "Calendar:1", "Calendar:2", "Calendar:3", "Note:new", "Note:existing", "Note:list", "Draw", "Habits", "Goals", "Goal:existing", "Edit:new", "Edit:existing", "Settings",
                 "Appearance", "Manage:0", "Manage:1", "Manage:2", "Manage:3", "Backup", "Restore", "Lock:set",
                 "Focus:task", "Focus:running"};
         List<String> all = new ArrayList<>(Arrays.asList(names));
@@ -127,6 +127,9 @@ public class MonkeyTest {
         String[] p = screen.split(":");
         switch (p[0]) {
             case "Main": return new Intent(c, MainActivity.class);
+            case "Calendar":
+                new Prefs(c).calendarView(Integer.parseInt(p[1]));
+                return new Intent(c, MainActivity.class).putExtra(MainActivity.EXTRA_TAB, Prefs.TAB_CALENDAR);
             case "Edit": return new Intent(c, TaskActivity.class).putExtra(TaskActivity.EXTRA_ID, p[1].equals("new") ? 0 : taskId);
             case "Note": return new Intent(c, NoteActivity.class).putExtra(NoteActivity.EXTRA_ID, p[1].equals("new") ? 0L
                     : p[1].equals("list") ? repo.notes().add(0, io.github.tanay7.tasks.data.Notes.parse("pen")) : noteId());

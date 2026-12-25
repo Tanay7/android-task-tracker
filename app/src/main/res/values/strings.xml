@@ -1038,4 +1038,33 @@
     <string name="delete_named_q">Delete “%1$s”?</string>
     <string name="delete_goal_sub">Its tasks stay.</string>
     <string name="focus_timer_sub">Work in rounds with short breaks</string>
+
+    <!-- calendar views -->
+    <string name="month">Month</string>
+    <string name="week">Week</string>
+    <string name="day">Day</string>
+    <string name="timeline">Timeline</string>
+    <string name="previous_week">Previous week</string>
+    <string name="previous_day">Previous day</string>
+    <string name="next_day">Next day</string>
+    <string name="to_plan">To plan</string>
+    <string name="drop_no_date">Drop a task here to take its date away</string>
+    <string name="tap_an_hour">Tap an hour to add a task there. Hold a task to move it.</string>
+    <string name="drag_into_day">No time yet: hold one and drag it into the day</string>
+    <string name="drag_into_day_late">No time yet (%1$d) and late (%2$d): hold one and drag it into the day</string>
+    <string name="hours_desc">The hours of the day. Tap to add a task.</string>
+    <string name="zoom_days">Days</string>
+    <string name="zoom_weeks">Weeks</string>
+    <string name="zoom_months">Months</string>
+    <string name="timeline_empty">Nothing with a date yet</string>
+    <string name="timeline_empty_sub">Give tasks a start and a due date to see them as bars, with arrows to what waits for them.</string>
+    <string name="phone_calendar">Phone calendar</string>
+    <string name="phone_calendar_sub">Show its events next to your tasks. They are only read, never changed or saved.</string>
+    <string name="phone_calendar_show">Show the phone’s calendar events</string>
+    <string name="phone_calendar_hide">Hide the phone’s calendar events</string>
+    <string name="phone_calendar_hidden">Calendar events hidden</string>
+    <string name="phone_calendar_denied">Without the permission, calendar events can’t be shown</string>
+    <string name="phone_event_desc">Calendar event: %1$s, %2$s</string>
+    <string name="untitled_event">(No title)</string>
+    <string name="no_app_for_it">No app on this phone can open it</string>
 </resources>

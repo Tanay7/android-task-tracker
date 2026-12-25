@@ -129,6 +129,13 @@ public class SettingsActivity extends BaseActivity {
                     prefs.weekStartsSunday(i == 1);
                     build();
                 }));
+        toggle(card, getString(R.string.phone_calendar), getString(R.string.phone_calendar_sub),
+                io.github.tanay7.tasks.system.PhoneCalendar.on(this), on -> {
+                    prefs.phoneCalendar(on);
+                    if (on && !io.github.tanay7.tasks.system.PhoneCalendar.allowed(this)) {
+                        requestPermissions(new String[]{Manifest.permission.READ_CALENDAR}, MainActivity.REQ_CALENDAR);
+                    }
+                });
         String[] pr = Ui.priorities(this);
         row(card, R.drawable.ic_flag, getString(R.string.default_priority), getString(R.string.default_priority_sub),
                 pr[Math.max(0, Math.min(pr.length - 1, prefs.defaultPriority()))],

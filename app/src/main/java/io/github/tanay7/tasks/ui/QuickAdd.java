@@ -45,6 +45,8 @@ final class QuickAdd {
         long status;
         long tag = -1;
         long goal;
+        /** Minute of the day, or -1. */
+        int time = -1;
         int priority = -1;
         String text = "";
         String notes = "";
@@ -69,6 +71,7 @@ final class QuickAdd {
             b.putLong("status", status);
             b.putLong("tag", tag);
             b.putLong("goal", goal);
+            b.putInt("time", time);
             b.putInt("priority", priority);
             b.putString("text", text);
             b.putString("notes", notes);
@@ -84,6 +87,7 @@ final class QuickAdd {
             d.status = b.getLong("status");
             d.tag = b.getLong("tag", -1);
             d.goal = b.getLong("goal");
+            d.time = b.getInt("time", -1);
             d.priority = b.getInt("priority", -1);
             d.text = b.getString("text", "");
             d.notes = b.getString("notes", "");
@@ -328,7 +332,7 @@ final class QuickAdd {
         t.notes = d.notes;
         t.statusId = d.status > 0 ? d.status : repo.todoStatus();
         t.due = duePicked ? pickedDue : r.due != null ? r.due.toEpochDay() : d.due;
-        t.dueTime = t.due == Model.NO_DATE ? Model.NO_TIME : pickedTime != UNSET ? pickedTime : r.time;
+        t.dueTime = t.due == Model.NO_DATE ? Model.NO_TIME : pickedTime != UNSET ? pickedTime : r.time >= 0 ? r.time : d.time;
         t.repeat = t.due == Model.NO_DATE ? "" : pickedRepeat != null ? pickedRepeat : r.repeat;
         t.priority = pickedPriority != UNSET ? pickedPriority : r.priority >= 0 ? r.priority
                 : d.priority >= 0 ? d.priority : a.prefs.defaultPriority();
@@ -369,7 +373,7 @@ final class QuickAdd {
             });
         }
         final long due = duePicked ? pickedDue : r.due != null ? r.due.toEpochDay() : d.due;
-        final int time = pickedTime != UNSET ? pickedTime : r.time;
+        final int time = pickedTime != UNSET ? pickedTime : r.time >= 0 ? r.time : d.time;
         chip("📅 " + (due == Model.NO_DATE ? a.getString(R.string.date) : Ui.day(a, due)), due != Model.NO_DATE,
                 v -> Pickers.date(a, due, true, day -> {
                     duePicked = true;

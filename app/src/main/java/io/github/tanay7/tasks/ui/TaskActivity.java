@@ -432,10 +432,14 @@ public class TaskActivity extends BaseActivity {
                     t.nag = m;
                     fillDetails();
                 }), () -> t.nag = 0));
-        detailsBox.addView(Kit.switchRow(this, getString(R.string.alarm_style), getString(R.string.alarm_style_sub), t.alarm, on -> {
+        LinearLayout ring = Kit.switchRow(this, getString(R.string.alarm_style), getString(R.string.alarm_style_sub), t.alarm, on -> {
             t.alarm = on;
             if (on) AlarmActivity.checkAllowed(this);
-        }));
+        });
+        ring.addView(Kit.hspace(this, 12), 0);
+        ring.addView(Kit.glyph(this, R.drawable.ic_alarm, getColor(R.color.primary), 36), 0);
+        ring.setPadding(Ui.dp(this, 10), ring.getPaddingTop(), Ui.dp(this, 10), ring.getPaddingBottom());
+        detailsBox.addView(ring);
     }
 
     // ---------------------------------------------------------------- subtasks

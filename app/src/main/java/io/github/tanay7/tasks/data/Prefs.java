@@ -59,6 +59,14 @@ public final class Prefs {
     public void startTab(int v) { put("start_tab", v); }
     public int lastTab() { return i("last_tab", -1); }
     public void lastTab(int v) { put("last_tab", v); }
+    /** Month, week, day or timeline. */
+    public int calendarView() { return i("calendar_view", 0); }
+    public void calendarView(int v) { put("calendar_view", v); }
+    public int timelineZoom() { return i("timeline_zoom", 1); }
+    public void timelineZoom(int v) { put("timeline_zoom", v); }
+    /** Events of the phone's calendar next to the tasks (also needs Android's permission). */
+    public boolean phoneCalendar() { return b("phone_calendar", false); }
+    public void phoneCalendar(boolean v) { put("phone_calendar", v); }
     public boolean weekStartsSunday() { return b("week_sunday", false); }
     public void weekStartsSunday(boolean v) { put("week_sunday", v); }
     /** Minute of the day for reminders of tasks without a time. */
