@@ -2,9 +2,10 @@
 
 A feature-rich, fully offline task tracker for **Android 16 and Android 17**. It has custom statuses on a board,
 completion rates and statistics, reminders, repeating tasks, subtasks, attached photos and files, and time tracking.
-A **Notes** page holds quick checklists and plain notes for the small things. You can swipe tasks, add them from any
-app, and plan your day one task at a time. For power users it adds search
-operators, saved views, task dependencies, a priority matrix, templates, a focus timer, calendar export and an app
+A **Notes** page holds checklists, notes, photos and drawings. **Habits** and **goals** have their own screens, and the
+calendar has a week view, a day planner and a timeline. You can swipe tasks, add them from any app, and plan your day
+one task at a time. For power users it adds automatic rules, your own fields, search operators, saved views, task
+dependencies, a priority matrix, templates, a focus timer, a weekly review, PDF, print and spreadsheet export, and an app
 lock. It also has password-protected and automatic backups, and the 59 background themes of
 Budget Tracker.
 
@@ -15,6 +16,10 @@ or export them yourself.
 
 - [Features](#features)
 - [Notes and checklists](#notes-and-checklists)
+- [Habits and goals](#habits-and-goals)
+- [Calendar views](#calendar-views)
+- [Smart features](#smart-features)
+- [Print, PDF and spreadsheets](#print-pdf-and-spreadsheets)
 - [Advanced features](#advanced-features)
 - [Attachments](#attachments)
 - [Backup and restore](#backup-and-restore)
@@ -36,6 +41,7 @@ or export them yourself.
   - tasks due today, pinned tasks and work in progress
   - the next 7 days
   - running timers, with live clocks
+  - today's habits, to tick off
   - **Plan my day** (see [below](#plan-my-day)), and one short tip a day until you've seen them all
 - **Tasks**:
   - search, with operators such as `#tag`, `!high`, `due:today` and `is:blocked` (see
@@ -54,7 +60,8 @@ or export them yourself.
   - add a task straight into a column
   - or a **priority matrix** (see [Priority matrix](#priority-matrix))
 - **Calendar**:
-  - a month view with dots, or task titles on wide screens
+  - month, week, day and timeline (see [Calendar views](#calendar-views))
+  - the month has dots, or task titles on wide screens
   - the chosen day's tasks and progress
   - add a task to any day
 - **Swipe a task** right to finish it, or left to move it to another day. Both can be undone, and swiping can be
@@ -76,7 +83,7 @@ or export them yourself.
 
 ### Tasks
 - **Fields**: title, notes, status, priority (none to urgent), project, tags, due date and time, start date,
-  estimate and pin.
+  estimate, goal and pin, and [fields of your own](#own-fields).
 - **Waiting on**: a task can wait on other tasks, and shows as blocked until they're finished (see
   [Dependencies](#dependencies)).
 - **Templates**: save a task with its subtasks as a template, and start new tasks from it (see
@@ -97,6 +104,9 @@ or export them yourself.
   Finishing a late repeating task doesn't leave a trail of overdue copies.
 - **Reminders**:
   - at the due time, or 10 min, 30 min, 1 h or 1 day before, or at any date and time
+  - **several for one task**, for example 1 day, 1 hour and 10 minutes before
+  - **like an alarm**: full screen, with sound until you answer, also over the lock screen
+  - **repeat until done**: again every 5, 10, 15, 30, 60 or 120 minutes until you tick it off or say *Stop*
   - notification buttons: *Mark done*, *In 1 hour* and *Tomorrow*
   - an optional morning summary
 - **Time tracking**:
@@ -134,8 +144,8 @@ Statistics cover the last 7, 30 or 90 days, or all time:
   [Add from any app](#add-from-any-app)).
 - **App shortcuts**: Add task, Notes, Board and Stats.
 - **Backup & restore**: see below.
-- **CSV export** for Excel, Sheets or LibreOffice. It's formula-safe: a cell starting with `=`, `+`, `-` or `@` is never
-  run as a formula.
+- **Notes widget**: a checklist or note on the home screen, with items to tick off there.
+- **Print, PDF and CSV** (see [Print, PDF and spreadsheets](#print-pdf-and-spreadsheets)).
 - **Calendar export**: open tasks with a due date as an `.ics` file (see [Calendar export](#calendar-export)).
 - **App lock** with a PIN, fingerprint or face, and **Hide in Recent apps** (see [App lock](#app-lock)).
 - **Problem reports**: crashes and freezes are kept on the phone for you to read or share (see
@@ -155,14 +165,91 @@ The **Notes** page is for small things that need no date or status: *buy a pen f
   task is added.
 - **+** makes another checklist, or a **plain note** with a title and free text, which saves itself. Hold **+** to go
   straight to a new note. A note can be turned into a checklist, and back.
+- **Prices** for a shopping list: a price and quantity for each item, with the total and what's left. The currency can be
+  chosen in Settings.
+- **Reminders** on a note, or on one item of a list.
+- **Photos, drawings and files** in a note. Draw with a finger or a pen, in several colours and widths, with undo.
+- **Colours and folders** keep many notes apart.
 - **Pin** what you need most on top, and **share** a list or note as text. A search field appears from 6 notes on.
 - **Save to Notes** is in other apps' *Share*, and in the menu on selected text. A line or two (a product and its link)
   goes on the checklist on top, a list with bullets becomes a checklist of its own, and anything longer a note. It's
   also the way to bring notes over from another notes app.
 
-Deleting, clearing and moving can be undone from the snackbar. Notes don't go to the trash, so the app asks before it
-deletes one with something in it. What you've typed but not added yet is kept when you leave the app. Notes are part of
+Deleting, clearing and moving can be undone from the snackbar. Deleted notes go to the **trash**, next to deleted tasks,
+and can be brought back from there. What you've typed but not added yet is kept when you leave the app. Notes are part of
 every backup.
+
+## Habits and goals
+
+![Habits, a goal and the weekly review](docs/habits.png)
+
+The button with the squares on **Today** opens both; they are also under **Settings → Organise**.
+- **Habits**: every day or on the days you choose, once or several times a day (8 glasses of water). Each shows its last
+  week, how many days in a row, the best run, and a heatmap of the past months. It can remind you at its time. Today's habits are on
+  the **Today** page too.
+- **Goals**: something bigger, with a date if you like. Link tasks to it, from the goal or in the editor, and it shows how
+  far along it is.
+
+## Calendar views
+
+![The week, the day by the hour and the timeline](docs/calendar.png)
+
+- **Week**: the days under each other, or side by side on a tablet. Hold a task and drag it to another day.
+- **Day**: an hourly planner. Drag tasks without a time (and late ones) into the hours, drag them to another time, or tap
+  an hour to add a task there. A block is as long as the task's estimate.
+- **Timeline**: a bar for each task from its start to its due date, in its project's colour, with arrows between tasks that wait for
+  each other. Hold a bar and drag it to move the task. Three zoom steps.
+- **The phone's calendar**: the calendar button at the top shows its events next to your tasks. Android asks for permission
+  then. Events are only read: never changed, saved or put in a backup.
+
+## Smart features
+
+![Suggestions from past tasks, automatic rules, own fields and search](docs/smart.png)
+
+All of this is worked out on the phone.
+
+### Suggestions
+When a new task looks like earlier ones, quick add offers what those had: *As before: Monday · High · #home*. One tap
+fills in the day (the same day of the month, the same weekday, or as long as it usually takes), time, priority, project, tags
+and estimate. **Settings → Suggest from past tasks** turns it off.
+
+### Automatic rules
+**Settings → Automatic rules**: *when a task has the tag #urgent, set the priority to High.*
+
+| When a task… | Then… |
+|---|---|
+| has a tag | set the priority |
+| is in a project | add a tag |
+| has a priority, or a higher one | put it in a project |
+| has some words in its title | set a due date |
+| gets a status | pin it, remind me, ring like an alarm, or set the status |
+
+A rule runs once, when a task starts to match it, so what you change by hand afterwards stays. It never lowers a priority or
+replaces a due date or reminder you set.
+
+### Own fields
+**Add a field** in the editor, or **Settings → Own fields**: money, a number, a phone number (with a button to call it), a
+link (with a button to open it), or text. Every task then has it. Costs show in the task lists, and all fields are in the
+spreadsheet.
+
+### Weekly review
+What you finished, compared with the week before, your best day, what slipped (with *Move to today*), habits, goals, time
+tracked and the week ahead. Today offers it when a week ends; earlier weeks are one tap back.
+
+### Search everything
+The magnifier on **Today** searches tasks (finished ones too), notes and lists, names of attached files, goals and habits
+at once.
+
+## Print, PDF and spreadsheets
+
+![A task list and a weekly review on paper, and the export screen](docs/print.png)
+
+The printer button is on **Tasks** (what's shown now), in a selection, in a note and in the weekly review. **Backup &
+restore** and the squares on **Today** open it for everything.
+- **PDF**: a task list by project with boxes to tick, notes and subtasks; a checklist with its prices; habits, goals or the
+  weekly review. The first page is shown before you **save**, **share** or **print** it.
+- **CSV** for Excel, Sheets or LibreOffice: tasks (with goal and own fields), notes and lists, habits (a row for each day) and
+  goals. It's formula-safe: text starting with `=`, `+`, `-` or `@` is never run as a formula.
 
 ## Advanced features
 
@@ -306,10 +393,10 @@ folder you choose. The app has no internet access, so it never uploads anything.
 
 | Backup | File | Has | Password |
 |---|---|---|---|
-| **Back up now** | `tasks-backup-2026-12-03.zip` | the whole database (tasks, statuses, projects, tags, subtasks, activity, trash), every setting and every attached file | yes, when a backup password is set (`.zip.enc`) |
+| **Back up now** | `tasks-backup-2026-12-03.zip` | the whole database (tasks, notes, habits, goals, rules, statuses, projects, tags, activity, trash), every setting and every attached file | yes, when a backup password is set (`.zip.enc`) |
 | **Readable backup** | `tasks-backup-2026-12-03.json` | the same data and settings, as plain text you can read or process; it lists attachments but doesn't hold the files | never; it leaves out the backup password |
 | **Automatic backup** | `tasks-backup-2026-12-03_143005.zip` | the same as *Back up now* | yes, when set (`.zip.enc`) |
-| **Export as spreadsheet** | `tasks-2026-12-03.csv` | one row per task, for spreadsheets | no; this is an export, not a backup |
+| **Export as spreadsheet** or **PDF** | `Tasks-2026-12-03.csv`, `.pdf` | tasks, notes, habits or goals (see [above](#print-pdf-and-spreadsheets)) | no; this is an export, not a backup |
 | **Export to calendar** | `tasks-2026-12-03.ics` | the open tasks with a due date, as calendar events | no; this is an export, not a backup |
 
 ### Automatic backups
@@ -393,13 +480,15 @@ foldables (folded and unfolded), tablets, in landscape, in split screen, and in 
 | `SCHEDULE_EXACT_ALARM` | reminders and focus sessions at the exact minute (optional; you can turn it off in system settings) |
 | `RECEIVE_BOOT_COMPLETED` | to set reminders, the focus timer and the backup schedule again after a restart |
 | `VIBRATE` | haptic feedback |
+| `USE_FULL_SCREEN_INTENT` | reminders that ring like an alarm, over the lock screen (only for tasks you choose it for) |
+| `READ_CALENDAR` | showing the phone's calendar events next to your tasks (optional: asked only when you switch that on) |
 | `USE_BIOMETRIC` | unlocking the app lock with a fingerprint or face (granted at install; nothing is asked) |
 
 Attachments need no permission: see [Attachments](#attachments).
 
 The notification buttons and alarms go to a receiver that other apps can't reach. The only parts open to other apps are
 the main screen, quick add and *Save to Notes* (for Share and selected text), and the parts Android itself uses: the Quick Settings button,
-the widget, and the receiver for a restart, an app update or a clock change. Quick add takes only files another app
+the two widgets, and the receiver for a restart, an app update or a clock change. Quick add takes only files another app
 shares with it, never a file path or one of the app's own files.
 
 The app doesn't request `INTERNET`, so it can't send anything anywhere. Android's own cloud backup is turned off
@@ -437,7 +526,7 @@ scripts/test.sh RepoTest                                # one class
 SCREENSHOTS=build/screenshots scripts/test.sh ScreensTest   # also saves screenshots
 ```
 
-In Android Studio, run `./gradlew test` instead. There are 238 tests. The script runs them in parallel, one part per
+In Android Studio, run `./gradlew test` instead. There are 315 tests. The script runs them in parallel, one part per
 processor core (`JOBS=1` runs them one after the other).
 
 **Plain JUnit tests**
@@ -450,7 +539,15 @@ processor core (`JOBS=1` runs them one after the other).
 
 **Robolectric tests**
 - `RepoTest`: the database, undo, repeating tasks, timers and reminders.
-- `BackupTest`: the JSON backup and the CSV export.
+- `BackupTest`, `CsvTest`: the JSON backup, and the tables for spreadsheets.
+- `NoteAlarmsTest`: reminders of notes, items and habits, also of those that came while the phone was off.
+- `HabitsGoalsTest`, `HabitsGoalsScreenTest`: streaks, best runs, days off, goals and their progress, and their screens.
+- `SlotsTest`, `CalendarViewsTest`: blocks next to each other in the day, dragging tasks to an hour or another day, the
+  timeline's arrows, and the phone's calendar with a made-up calendar.
+- `SmartTest`, `SmartScreensTest`: suggestions, rules, own fields, the weekly review and the search over everything.
+- `ExportTest`: the printed pages, drawn on pictures (nothing outside the margins, long texts over several pages), and
+  saving and sharing. The PDF file itself is made by Android, which the tests can't run.
+- `AlarmScreenTest`: the alarm-style reminder.
 - `DbBackupTest`: database backups bring back every task and setting, and the backup password only from a database
   backup. It also checks:
   - a backup is one consistent moment, and doesn't write to the app's own database
@@ -488,12 +585,13 @@ processor core (`JOBS=1` runs them one after the other).
   what other apps share (pages, selected text, long texts, files), also with the app lock on.
 - `SwipeTest`: swiping with real touches, without getting in the way of scrolling and tapping.
 - `PlannerTest`, `ViewsTest`: Plan my day with its steps back and undo, the daily tip, and saved views.
-- `NotesTest`: checklists and notes. It covers ticking, moving and undo, turning one kind into the other, what other apps
+- `NotesTest`: checklists and notes. It covers colours, folders, prices, the trash, ticking, moving and undo, turning one kind into the other, what other apps
   share, both kinds of backup, and updating a database from before notes.
 - `NotesPageTest`: typing one item after the other, what's typed surviving a rotation and a restart, an item becoming a
   task, links, search, the note editor and *Save to Notes*.
 - `LongListsTest`: 3,000 tasks. Only the rows near the screen are built, and nothing is redrawn without a change.
-- `RemindersTest`: only the next 100 reminders hold an alarm, and the others follow.
+- `RemindersTest`: only the next 100 reminders hold an alarm, and the others follow; several for one task, and repeating
+  until done.
 - `DependenciesTest`: blocked until finished or cancelled, never in a circle, copied with a task and kept in
   backups, and a backup from before dependencies still restoring.
 - `TemplatesTest`: saving and using templates, and templates in backups.
@@ -506,7 +604,7 @@ processor core (`JOBS=1` runs them one after the other).
   locking again after the chosen time away, turning the lock off (needs the PIN), and Hide in Recent apps.
 - `ProblemReportsTest`: a crash written down and offered once, only the latest 20 kept, and a freeze (ANR) trace cut
   to what matters.
-- `ManifestTest`: no internet, camera or storage permission, the biometric permission, and which parts are open to
+- `ManifestTest`: exactly the permissions listed above (no internet, camera or storage), and which parts are open to
   other apps.
 - `MonkeyTest` (from Budget Tracker): opens every screen, with sample data and empty, turns it, then taps every
   button and every dialog it opens. It fails on any crash, on a control too low for a finger (under 32 dp), and on a
@@ -525,12 +623,15 @@ so `scripts/test-stubs` stands in for them.
 app/src/main/java/io/github/tanay7/tasks/
   data/    Model, Db (SQLite), Repo (all reads and writes, undo), QuickParse, Recurrence, Stats,
            TaskQuery (filter/sort/group), Prefs (settings, and those a backup carries),
-           Backup (JSON + CSV), DbBackup (full .zip and database backups), Crypto (AES-256-GCM, PBKDF2),
+           Backup (JSON), Csv (spreadsheets), DbBackup (full .zip and database backups), Crypto (AES-256-GCM, PBKDF2),
            Attachments (copying, shrinking photos, thumbnails, cleanup), Search (search operators),
-           Notes (checklists and notes), Templates, Views (saved views), Ics (calendar export)
+           Notes (checklists and notes), Habits, Goals, Fields (own fields), Rules, Suggest, Review,
+           Slots (the day planner's columns), Templates, Views (saved views), Ics (calendar export)
   ui/      MainActivity + Today/Tasks/Notes/Board/Calendar/Stats pages, TaskActivity (editor),
-           NoteActivity (plain notes), SaveNoteActivity ("Save to Notes" in other apps), Links,
-           Settings, Appearance, Manage (statuses, projects, tags, trash), BackupActivity,
+           NoteActivity (plain notes), DrawActivity, HabitsActivity, GoalsActivity, ReviewActivity,
+           SearchActivity, ExportActivity with Report, Paper and Pdf, AlarmActivity,
+           WeekPlan, DayPlan and TimelinePlan (calendar views), SaveNoteActivity ("Save to Notes" in other apps), Links,
+           Settings, Appearance, Manage (statuses, projects, tags, rules, fields, trash), BackupActivity,
            RestoreActivity, FocusActivity, LockActivity, Problems, QuickAdd,
            AddActivity (quick add from other apps), Planner (Plan my day), Tips, SwipeRow, Lazy (long lists),
            Batch, Pickers, charts (Ring, Bar, Donut, Heatmap),
@@ -538,7 +639,7 @@ app/src/main/java/io/github/tanay7/tasks/
   system/  TasksApp, Reminders (alarms, notifications, timers), AlarmReceiver (the app's own alarms and buttons),
            SystemReceiver (restart and clock changes), AutoBackup, Focus (the focus timer), Lock (PIN and when
            to lock), ProblemReports (crashes and ANRs), AttachmentProvider (files for other apps and the
-           camera), TaskWidget, WidgetAction, AddTile (the Quick Settings button)
+           camera), TaskWidget, NotesWidget, NoteAlarms, PhoneCalendar, WidgetAction, AddTile (the Quick Settings button)
 app/src/test/  unit and Robolectric tests (TestFolder: a backup folder in memory)
 scripts/       build-apks.sh, test.sh
 docs/          screenshots

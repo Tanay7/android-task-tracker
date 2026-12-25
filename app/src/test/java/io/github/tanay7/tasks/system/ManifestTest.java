@@ -47,5 +47,11 @@ public class ManifestTest {
         assertFalse(asked.contains(android.Manifest.permission.INTERNET));
         assertFalse(asked.contains(android.Manifest.permission.CAMERA));
         assertFalse(asked.contains(android.Manifest.permission.READ_EXTERNAL_STORAGE));
+        // the phone's calendar is only read
+        List<String> names = new java.util.ArrayList<>();
+        for (String p : asked) names.add(p.substring(p.lastIndexOf('.') + 1));
+        names.sort(null);
+        assertEquals(Arrays.asList("POST_NOTIFICATIONS", "READ_CALENDAR", "RECEIVE_BOOT_COMPLETED", "SCHEDULE_EXACT_ALARM",
+                "USE_BIOMETRIC", "USE_FULL_SCREEN_INTENT", "VIBRATE"), names);
     }
 }

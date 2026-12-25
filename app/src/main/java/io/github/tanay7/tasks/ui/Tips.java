@@ -20,7 +20,8 @@ import io.github.tanay7.tasks.system.TaskWidget;
 final class Tips {
 
     static final int[] TEXTS = {R.string.tip_swipe, R.string.tip_quick_add, R.string.tip_share, R.string.tip_tile,
-            R.string.tip_select, R.string.tip_views, R.string.tip_focus, R.string.tip_widget, R.string.tip_backup};
+            R.string.tip_select, R.string.tip_views, R.string.tip_focus, R.string.tip_widget, R.string.tip_backup,
+            R.string.tip_habits, R.string.tip_plan, R.string.tip_rules, R.string.tip_search};
 
     private Tips() {}
 
@@ -58,7 +59,8 @@ final class Tips {
         }
         buttons.addView(Kit.chip(a, a.getString(R.string.got_it), false, v -> read.run()));
         buttons.addView(Kit.chip(a, a.getString(R.string.no_more_tips), false, v -> {
-            prefs.tip(TEXTS.length, today);
+            // also none of those that a later version brings
+            prefs.tip(1000, today);
             changed.run();
         }));
         card.addView(buttons);

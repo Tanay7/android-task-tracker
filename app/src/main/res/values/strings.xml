@@ -847,6 +847,10 @@
     <string name="tip_views">On the Tasks page, set the filters you use often and tap “Save view”. They are back with one tap.</string>
     <string name="tip_focus">Need to concentrate? Open a task and tap Focus: 25 minutes of work, then a break. The time is added to the task.</string>
     <string name="tip_widget">See today’s tasks on the home screen, and tick them off there, with the widget.</string>
+    <string name="tip_habits">Habits, goals, the weekly review and printing are behind the squares at the top of this page.</string>
+    <string name="tip_plan">In the calendar, choose Day or Week, then hold a task and drag it to the hour or day you want.</string>
+    <string name="tip_rules">Let the app do the sorting: under Settings, Automatic rules, a tag like #urgent can set the priority by itself.</string>
+    <string name="tip_search">The magnifier at the top of this page searches everything at once: tasks, notes and the names of files.</string>
     <string name="tip_backup">Everything stays on this phone. Turn on automatic backups in Settings, so a lost phone isn’t a lost list.</string>
     <string name="quick_access">Quick access</string>
     <string name="add_tile">Add the Quick Settings button</string>
