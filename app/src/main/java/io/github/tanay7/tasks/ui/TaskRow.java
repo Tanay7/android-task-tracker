@@ -10,6 +10,8 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.util.Map;
+
 import io.github.tanay7.tasks.R;
 import io.github.tanay7.tasks.data.Model;
 import io.github.tanay7.tasks.data.Repo;
@@ -160,6 +162,13 @@ final class TaskRow {
                     ? Ui.duration(c, t.spent) + " / " + Ui.duration(c, t.estimate * 60L)
                     : t.spent > 0 ? Ui.duration(c, t.spent) : "~" + Ui.duration(c, t.estimate * 60L);
             meta.addView(Kit.meta(c, R.drawable.ic_timer, time, c.getColor(R.color.text3)));
+        }
+        for (Map.Entry<Long, String> f : t.fields.entrySet()) {
+            // costs are worth seeing in a list; the rest is in the task
+            Model.Field field = repo.field(f.getKey());
+            if (field != null && field.kind == Model.Field.MONEY) {
+                meta.addView(Kit.meta(c, 0, FieldViews.show(c, field, f.getValue()), c.getColor(R.color.text2)));
+            }
         }
         if (showProject) {
             Model.Project p = repo.project(t.projectId);

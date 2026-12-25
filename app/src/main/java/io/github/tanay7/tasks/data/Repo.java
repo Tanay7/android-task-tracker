@@ -602,7 +602,26 @@ public final class Repo {
         return out;
     }
 
-    /** Every attached file's own name (safe on any thread). */
+    /** Every file of tasks and notes, also of those in the trash. */
+    public List<Model.Attachment> files() {
+        List<Model.Attachment> out = new ArrayList<>();
+        try (Cursor c = db.rawQuery("SELECT id, task_id, name, mime, file, size, added, note_id FROM attachments ORDER BY added DESC", null)) {
+            while (c.moveToNext()) {
+                Model.Attachment a = new Model.Attachment();
+                a.id = c.getLong(0);
+                a.taskId = c.getLong(1);
+                a.name = c.getString(2);
+                a.mime = c.getString(3);
+                a.file = c.getString(4);
+                a.size = c.getLong(5);
+                a.added = c.getLong(6);
+                a.noteId = c.getLong(7);
+                out.add(a);
+            }
+        }
+        return out;
+    }
+
     /** Every file of a note, for {@link Notes}. */
     List<Model.Attachment> noteFiles() {
         List<Model.Attachment> out = new ArrayList<>();
@@ -622,6 +641,7 @@ public final class Repo {
         return out;
     }
 
+    /** Every attached file's own name (safe on any thread). */
     public Set<String> attachmentFiles() {
         Set<String> out = new java.util.HashSet<>();
         try (Cursor c = db.rawQuery("SELECT file FROM attachments", null)) {
@@ -807,6 +827,18 @@ public final class Repo {
     }
 
     // ---- custom fields
+
+    private Map<Long, Model.Field> fieldCache;
+    private int fieldsCached = -1;
+
+    public Model.Field field(long id) {
+        if (fieldCache == null || fieldsCached != version()) {
+            fieldCache = new HashMap<>();
+            for (Model.Field f : fields()) fieldCache.put(f.id, f);
+            fieldsCached = version();
+        }
+        return fieldCache.get(id);
+    }
 
     public List<Model.Field> fields() {
         List<Model.Field> out = new ArrayList<>();

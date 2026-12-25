@@ -21,6 +21,8 @@ final class More {
         runs.add(() -> habits(a));
         opts.add(new Pickers.Option(a.getString(R.string.goals), a.getString(R.string.goals_sub), blue, R.drawable.ic_target));
         runs.add(() -> goals(a));
+        opts.add(new Pickers.Option(a.getString(R.string.weekly_review), a.getString(R.string.weekly_review_sub), blue, R.drawable.ic_trend));
+        runs.add(() -> review(a));
         opts.add(new Pickers.Option(a.getString(R.string.focus_timer), a.getString(R.string.focus_timer_sub), blue, R.drawable.ic_timer));
         runs.add(() -> a.startActivity(FocusActivity.open(a, 0)));
         Pickers.choose(a, a.getString(R.string.more_tools), opts, -1, i -> runs.get(i).run());
@@ -28,6 +30,14 @@ final class More {
 
     static void habits(Context c) {
         c.startActivity(new Intent(c, HabitsActivity.class));
+    }
+
+    static void review(Context c) {
+        c.startActivity(new Intent(c, ReviewActivity.class));
+    }
+
+    static void search(Context c) {
+        c.startActivity(new Intent(c, SearchActivity.class));
     }
 
     static void goals(Context c) {

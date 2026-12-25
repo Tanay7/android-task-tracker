@@ -93,6 +93,10 @@ public class SettingsActivity extends BaseActivity {
                 templates, templates), null, this::manageTemplates);
         row(card, R.drawable.ic_tag, getString(R.string.tags), getString(R.string.tags_sub),
                 String.valueOf(repo.tags().size()), () -> manage(ManageActivity.TAGS));
+        row(card, R.drawable.ic_magic, getString(R.string.rules), getString(R.string.rules_sub), String.valueOf(repo.rules().all().size()),
+                () -> manage(ManageActivity.RULES));
+        row(card, R.drawable.ic_table, getString(R.string.fields), getString(R.string.fields_sub), String.valueOf(repo.fields().size()),
+                () -> manage(ManageActivity.FIELDS));
         int trash = repo.trash().size() + repo.notes().trash().size();
         row(card, R.drawable.ic_delete, getString(R.string.trash), prefs.trashDays() > 0
                 ? getString(R.string.trash_sub, prefs.trashDays()) : getString(R.string.trash_sub_never),
@@ -164,6 +168,7 @@ public class SettingsActivity extends BaseActivity {
                 }));
         toggle(card, getString(R.string.confirm_delete), getString(R.string.confirm_delete_sub), prefs.confirmDelete(), prefs::confirmDelete);
         toggle(card, getString(R.string.swipe_tasks), getString(R.string.swipe_tasks_sub), prefs.swipe(), prefs::swipe);
+        toggle(card, getString(R.string.suggest_title), getString(R.string.suggest_sub), prefs.suggest(), prefs::suggest);
         toggle(card, getString(R.string.haptics), getString(R.string.haptics_sub), prefs.haptics(), prefs::haptics);
         toggle(card, getString(R.string.board_cancelled), getString(R.string.board_cancelled_sub), prefs.showCancelledOnBoard(),
                 prefs::showCancelledOnBoard);

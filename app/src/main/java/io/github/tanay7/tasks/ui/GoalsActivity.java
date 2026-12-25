@@ -4,7 +4,6 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.LinearLayout;
 
 import java.util.ArrayList;
@@ -17,7 +16,7 @@ import io.github.tanay7.tasks.data.Repo;
 import io.github.tanay7.tasks.data.TaskQuery;
 
 /** All goals, or (with {@link #EXTRA_ID}) one of them with its tasks. */
-public class GoalsActivity extends BaseActivity implements Repo.Listener, TaskRow.Host {
+public class GoalsActivity extends TaskScreen {
 
     static final String EXTRA_ID = "goal";
 
@@ -210,32 +209,10 @@ public class GoalsActivity extends BaseActivity implements Repo.Listener, TaskRo
 
     // ---------------------------------------------------------------- TaskRow.Host
 
-    @Override
-    public void open(Model.Task t) {
-        startActivity(new Intent(this, TaskActivity.class).putExtra(TaskActivity.EXTRA_ID, t.id));
-    }
-
-    @Override
-    public void toggleDone(Model.Task t, View from) {
-        Repo.Change ch = repo.toggleDone(t.id);
-        Ui.tick(from);
-        snack(t.title, getString(R.string.undo), () -> repo.undo(ch));
-    }
-
     /** Held down: takes the task out of the goal. */
     @Override
     public void toggleSelected(Model.Task t) {
         Ui.confirm(this, getString(R.string.unlink_q, t.title), null, getString(R.string.unlink),
                 () -> repo.setGoal(Collections.singletonList(t.id), 0));
-    }
-
-    @Override
-    public boolean selecting() {
-        return false;
-    }
-
-    @Override
-    public boolean isSelected(long id) {
-        return false;
     }
 }

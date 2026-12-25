@@ -180,6 +180,12 @@ public final class Prefs {
     public long tipDay() { return sp.getLong("tip_day", 0); }
     public void tip(int next, long day) { sp.edit().putInt("tip", next).putLong("tip_day", day).apply(); }
     /** The last day that "Plan my day" was gone through. */
+    /** The first day of the last week looked back on. */
+    public long reviewSeen() { return sp.getLong("review_seen", 0); }
+    public void reviewSeen(long day) { put("review_seen", day); }
+    /** Offers what similar tasks had when one is typed. */
+    public boolean suggest() { return b("suggest", true); }
+    public void suggest(boolean v) { put("suggest", v); }
     public long plannedDay() { return sp.getLong("planned_day", 0); }
     public void plannedDay(long day) { put("planned_day", day); }
 

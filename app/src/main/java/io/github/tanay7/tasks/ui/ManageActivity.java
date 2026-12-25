@@ -15,11 +15,11 @@ import io.github.tanay7.tasks.R;
 import io.github.tanay7.tasks.data.Model;
 import io.github.tanay7.tasks.data.Repo;
 
-/** Statuses, projects and tags (add, edit, reorder, delete) and the trash (restore, delete for good). */
+/** Statuses, projects, tags, automatic rules and own fields (add, edit, reorder, delete) and the trash (restore, delete for good). */
 public class ManageActivity extends BaseActivity implements Repo.Listener {
 
     public static final String EXTRA_MODE = "mode";
-    public static final int STATUSES = 0, PROJECTS = 1, TAGS = 2, TRASH = 3;
+    public static final int STATUSES = 0, PROJECTS = 1, TAGS = 2, TRASH = 3, RULES = 4, FIELDS = 5;
 
     private int mode;
     private LinearLayout list;
@@ -29,12 +29,13 @@ public class ManageActivity extends BaseActivity implements Repo.Listener {
         super.onCreate(state);
         mode = getIntent().getIntExtra(EXTRA_MODE, STATUSES);
         int title = mode == PROJECTS ? R.string.projects : mode == TAGS ? R.string.tags : mode == TRASH ? R.string.trash
-                : R.string.statuses;
+                : mode == RULES ? R.string.rules : mode == FIELDS ? R.string.fields : R.string.statuses;
         list = screen(getString(title));
         if (mode == TRASH) {
             action(R.drawable.ic_delete, R.string.empty_trash, this::emptyTrash);
         } else {
-            action(R.drawable.ic_add, mode == PROJECTS ? R.string.new_project : mode == TAGS ? R.string.new_tag : R.string.new_status,
+            action(R.drawable.ic_add, mode == PROJECTS ? R.string.new_project : mode == TAGS ? R.string.new_tag
+                    : mode == RULES ? R.string.new_rule : mode == FIELDS ? R.string.new_field : R.string.new_status,
                     this::add);
         }
         repo.addListener(this);
@@ -58,6 +59,8 @@ public class ManageActivity extends BaseActivity implements Repo.Listener {
             case PROJECTS: projects(); break;
             case TAGS: tags(); break;
             case TRASH: trash(); break;
+            case RULES: rules(); break;
+            case FIELDS: fields(); break;
             default: statuses(); break;
         }
     }
@@ -65,6 +68,8 @@ public class ManageActivity extends BaseActivity implements Repo.Listener {
     private void add() {
         if (mode == PROJECTS) Pickers.editProject(this, repo, null, null);
         else if (mode == TAGS) Pickers.editTag(this, repo, null, null);
+        else if (mode == RULES) RuleViews.edit(this, repo, null);
+        else if (mode == FIELDS) FieldViews.edit(this, repo, null, null);
         else Pickers.editStatus(this, repo, null, null);
     }
 
@@ -203,6 +208,68 @@ public class ManageActivity extends BaseActivity implements Repo.Listener {
             addRow(card, row);
         }
         list.addView(Kit.button(this, getString(R.string.new_tag), 1, v -> add()), addLp());
+    }
+
+    // ---------------------------------------------------------------- rules and fields
+
+    private void rules() {
+        List<io.github.tanay7.tasks.data.Rules.Rule> all = repo.rules().all();
+        if (all.isEmpty()) {
+            list.addView(Kit.empty(this, "🪄", getString(R.string.rules_empty), getString(R.string.rules_empty_sub),
+                    getString(R.string.new_rule), this::add));
+            return;
+        }
+        hint(R.string.rules_hint);
+        LinearLayout card = card();
+        for (io.github.tanay7.tasks.data.Rules.Rule r : all) {
+            LinearLayout row = Kit.listRow(this, null, getString(R.string.rule_when_x, RuleViews.when(this, repo, r)),
+                    getString(R.string.rule_then_x, RuleViews.then(this, repo, r)), null);
+            row.setPadding(Ui.dp(this, 4), row.getPaddingTop(), 0, row.getPaddingBottom());
+            android.widget.Switch on = new android.widget.Switch(this);
+            on.setChecked(r.enabled);
+            on.setContentDescription(getString(R.string.rule_on));
+            on.setMinHeight(Ui.dp(this, 44));
+            on.setOnCheckedChangeListener((b, v) -> {
+                r.enabled = v;
+                repo.rules().save(r);
+            });
+            row.addView(on);
+            row.addView(small(R.drawable.ic_delete, R.string.delete, v -> {
+                repo.rules().delete(r.id);
+                snack(getString(R.string.rule_deleted), getString(R.string.undo), () -> {
+                    r.id = 0;
+                    repo.rules().save(r);
+                });
+            }));
+            Kit.clickable(row, v -> RuleViews.edit(this, repo, r));
+            addRow(card, row);
+        }
+        list.addView(Kit.button(this, getString(R.string.new_rule), 1, v -> add()), addLp());
+    }
+
+    private void fields() {
+        List<Model.Field> all = repo.fields();
+        if (all.isEmpty()) {
+            list.addView(Kit.empty(this, "🧾", getString(R.string.fields_empty), getString(R.string.fields_empty_sub),
+                    getString(R.string.new_field), this::add));
+            return;
+        }
+        hint(R.string.fields_hint);
+        LinearLayout card = card();
+        for (Model.Field f : all) {
+            int used = 0;
+            for (Model.Task t : repo.tasks()) if (t.fields.containsKey(f.id)) used++;
+            final int n = used;
+            LinearLayout row = Kit.listRow(this, Kit.glyph(this, FieldViews.icon(f), getColor(R.color.primary), 36), f.name,
+                    getString(FieldViews.KINDS[Math.max(0, Math.min(f.kind, FieldViews.KINDS.length - 1))]) + " · "
+                            + getResources().getQuantityString(R.plurals.n_tasks, n, n), null);
+            row.addView(small(R.drawable.ic_delete, R.string.delete, v -> Ui.confirm(this, getString(R.string.delete_named_q, f.name),
+                    n == 0 ? null : getResources().getQuantityString(R.plurals.delete_field_msg, n, n), getString(R.string.delete),
+                    () -> repo.deleteField(f.id))));
+            Kit.clickable(row, v -> FieldViews.edit(this, repo, f, null));
+            addRow(card, row);
+        }
+        list.addView(Kit.button(this, getString(R.string.new_field), 1, v -> add()), addLp());
     }
 
     // ---------------------------------------------------------------- trash

@@ -440,6 +440,7 @@ final class TasksPage extends Page {
                     String tag = tag(id);
                     if (tag != null) b.append('#').append(tag).append(' ');
                 }
+                for (String v : t.fields.values()) b.append(' ').append(v);
                 return b.toString();
             }
         };

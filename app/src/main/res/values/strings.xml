@@ -1067,4 +1067,124 @@
     <string name="phone_event_desc">Calendar event: %1$s, %2$s</string>
     <string name="untitled_event">(No title)</string>
     <string name="no_app_for_it">No app on this phone can open it</string>
+
+    <!-- smart features -->
+    <string name="like_before">✨ As before: %1$s</string>
+    <string name="like_before_desc">Use what similar tasks had: %1$s</string>
+    <string name="suggest_title">Suggest from past tasks</string>
+    <string name="suggest_sub">When a new task looks like earlier ones, offers their day, priority and project</string>
+    <string name="rules">Automatic rules</string>
+    <string name="rules_sub">When a task is tagged #urgent, set high priority</string>
+    <string name="rules_empty">Let the app do it</string>
+    <string name="rules_empty_sub">For example: when a task has the tag #urgent, set its priority to high. Or when the title has “pay”, put it in Finance and remind me.</string>
+    <string name="rules_hint">A rule runs when a task starts to match it. What it did can be changed by hand.</string>
+    <string name="new_rule">New rule</string>
+    <string name="edit_rule">Edit rule</string>
+    <string name="rule_deleted">Rule deleted</string>
+    <string name="rule_on">Rule on or off</string>
+    <string name="rule_when">When a task…</string>
+    <string name="rule_then">Then…</string>
+    <string name="rule_when_x">When a task %1$s</string>
+    <string name="rule_then_x">Then %1$s</string>
+    <string name="rule_choose">Tap to choose</string>
+    <string name="rule_gone">(deleted)</string>
+    <string name="rule_did">Rule: %1$s</string>
+    <plurals name="rules_applied">
+        <item quantity="one">%1$d rule applied</item>
+        <item quantity="other">%1$d rules applied</item>
+    </plurals>
+    <string name="has_a_tag">Has a tag</string>
+    <string name="is_in_project">Is in a project</string>
+    <string name="has_priority">Has a priority</string>
+    <string name="title_has">Its title contains</string>
+    <string name="title_has_hint">pay</string>
+    <string name="gets_status">Gets a status</string>
+    <string name="if_tag">has the tag %1$s</string>
+    <string name="if_project">is in the project %1$s</string>
+    <string name="if_priority">has the priority %1$s or higher</string>
+    <string name="if_priority_is">has the priority %1$s</string>
+    <string name="if_title">has “%1$s” in its title</string>
+    <string name="if_status">gets the status %1$s</string>
+    <string name="set_priority">Set the priority</string>
+    <string name="add_a_tag">Add a tag</string>
+    <string name="put_in_project">Put it in a project</string>
+    <string name="set_due">Set a due date</string>
+    <string name="pin_it">Pin it</string>
+    <string name="set_status">Set the status</string>
+    <string name="then_priority">set the priority to %1$s</string>
+    <string name="then_tag">add the tag %1$s</string>
+    <string name="then_project">put it in %1$s</string>
+    <string name="then_due">make it due %1$s</string>
+    <plurals name="then_due_in">
+        <item quantity="one">make it due in %1$d day</item>
+        <item quantity="other">make it due in %1$d days</item>
+    </plurals>
+    <plurals name="in_n_days">
+        <item quantity="one">In %1$d day</item>
+        <item quantity="other">In %1$d days</item>
+    </plurals>
+    <string name="then_pin">pin it</string>
+    <string name="then_remind">remind me at the due time</string>
+    <string name="then_remind_before">remind me %1$s</string>
+    <string name="then_alarm">ring like an alarm</string>
+    <string name="then_status">set the status to %1$s</string>
+    <string name="fields">Own fields</string>
+    <string name="fields_sub">A cost, a phone number or a link on every task</string>
+    <string name="fields_empty">Something your tasks need?</string>
+    <string name="fields_empty_sub">Add a field, such as the cost, a phone number to call from the task, or a link to open.</string>
+    <string name="fields_hint">Every task has these fields to fill in, under its details.</string>
+    <string name="new_field">New field</string>
+    <string name="edit_field">Edit field</string>
+    <string name="add_field">+ Add a field (cost, phone, link…)</string>
+    <string name="field_hint">Cost, Phone, Link…</string>
+    <string name="field_kind">What it holds</string>
+    <string name="field_text">Text</string>
+    <string name="field_number">Number</string>
+    <string name="field_money">Money</string>
+    <string name="field_phone">Phone number</string>
+    <string name="field_link">Link</string>
+    <plurals name="delete_field_msg">
+        <item quantity="one">What %1$d task has in it is deleted too.</item>
+        <item quantity="other">What %1$d tasks have in it is deleted too.</item>
+    </plurals>
+    <string name="call">Call</string>
+    <string name="open_the_link">Open the link</string>
+    <string name="weekly_review">Weekly review</string>
+    <string name="weekly_review_sub">What you finished, what slipped, your best day</string>
+    <string name="weekly_review_offer">Your week is over: see how it went and tidy up</string>
+    <plurals name="review_finished">
+        <item quantity="one">%1$d task finished</item>
+        <item quantity="other">%1$d tasks finished</item>
+    </plurals>
+    <plurals name="review_more">
+        <item quantity="one">%1$d more than the week before</item>
+        <item quantity="other">%1$d more than the week before</item>
+    </plurals>
+    <plurals name="review_fewer">
+        <item quantity="one">%1$d fewer than the week before</item>
+        <item quantity="other">%1$d fewer than the week before</item>
+    </plurals>
+    <string name="review_same">As many as the week before</string>
+    <plurals name="review_late">
+        <item quantity="one">%1$d of them after its due date</item>
+        <item quantity="other">%1$d of them after their due date</item>
+    </plurals>
+    <string name="review_nothing">Nothing finished in this week.</string>
+    <string name="slipped">Slipped</string>
+    <string name="slipped_n">Slipped (%1$d)</string>
+    <string name="slipped_sub">Due that week and still open</string>
+    <string name="best_day">Best day</string>
+    <string name="finished_n">Finished (%1$d)</string>
+    <string name="week_after_n">The week after (%1$d)</string>
+    <string name="plus_this_week">+%1$d this week</string>
+    <string name="search_all">Search everything</string>
+    <string name="search_all_hint">Tasks, notes, files…</string>
+    <string name="search_all_empty">Where was that again?</string>
+    <string name="search_all_sub">Looks in tasks (finished ones too), notes and lists, names of attached files, goals and habits.</string>
+    <string name="files">Files</string>
+    <string name="goals_and_habits">Goals and habits</string>
+    <string name="all_n">All %1$d</string>
+    <string name="nothing_found">Nothing found</string>
+    <string name="nothing_found_sub">Try fewer or shorter words.</string>
+    <string name="file_of">On “%1$s”</string>
 </resources>

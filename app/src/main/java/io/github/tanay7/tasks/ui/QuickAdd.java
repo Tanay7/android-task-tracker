@@ -132,6 +132,9 @@ final class QuickAdd {
     private String pickedRepeat;
     private final Set<Long> pickedTags = new LinkedHashSet<>();
     private boolean checklist;
+    private io.github.tanay7.tasks.data.Suggest past;
+    private TextView like;
+    private int pickedEstimate, rulesDone;
     private String files = "";
     /** What the text said before the last change. */
     private QuickParse.Result last = new QuickParse.Result();
@@ -179,6 +182,7 @@ final class QuickAdd {
         q.pickedDue = b.getLong("pickedDue");
         q.pickedTime = b.getInt("pickedTime", UNSET);
         q.pickedPriority = b.getInt("pickedPriority", UNSET);
+        q.pickedEstimate = b.getInt("pickedEstimate");
         q.pickedProject = b.getLong("pickedProject", -1);
         q.pickedRepeat = b.getString("pickedRepeat");
         q.checklist = b.getBoolean("checklist");
@@ -206,6 +210,7 @@ final class QuickAdd {
         b.putLong("pickedDue", pickedDue);
         b.putInt("pickedTime", pickedTime);
         b.putInt("pickedPriority", pickedPriority);
+        b.putInt("pickedEstimate", pickedEstimate);
         b.putLong("pickedProject", pickedProject);
         b.putString("pickedRepeat", pickedRepeat);
         b.putBoolean("checklist", checklist);
@@ -251,6 +256,15 @@ final class QuickAdd {
         chips = Kit.flow(a);
         chips.setPadding(0, Ui.dp(a, 10), 0, 0);
         box.addView(chips, Kit.lp(Kit.MATCH, Kit.WRAP));
+        like = Kit.lines(Kit.text(a, "", 14, R.color.primary), 2);
+        like.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        like.setMinHeight(Ui.dp(a, 44));
+        like.setPadding(Ui.dp(a, 12), Ui.dp(a, 4), Ui.dp(a, 12), Ui.dp(a, 4));
+        like.setBackgroundResource(R.drawable.bg_tip);
+        like.setVisibility(View.GONE);
+        LinearLayout.LayoutParams likeLp = Kit.lp(Kit.MATCH, Kit.WRAP);
+        likeLp.topMargin = Ui.dp(a, 10);
+        box.addView(like, likeLp);
         info = Kit.text(a, "", 12, R.color.text3);
         info.setPadding(0, Ui.dp(a, 10), 0, 0);
         info.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
@@ -337,6 +351,7 @@ final class QuickAdd {
         t.priority = pickedPriority != UNSET ? pickedPriority : r.priority >= 0 ? r.priority
                 : d.priority >= 0 ? d.priority : a.prefs.defaultPriority();
         t.goalId = d.goal;
+        t.estimate = pickedEstimate;
         t.projectId = d.project;
         if (pickedProject >= 0) {
             t.projectId = pickedProject;
@@ -440,6 +455,7 @@ final class QuickAdd {
             TextView note = Kit.lines(Kit.text(a, "📝 " + d.notes, 13, R.color.text2), 3);
             chips.addView(note);
         }
+        before(lines.size() == 1 ? r.title : "", due, time, p, project, fresh, ids, r);
         int n = checklist ? Math.min(1, lines.size()) : lines.size();
         android.widget.Button ok = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
         ok.setEnabled(n > 0);
@@ -452,6 +468,55 @@ final class QuickAdd {
             // the examples are for an empty line; then the room is for the keyboard
             info.setVisibility(n == 0 ? View.VISIBLE : View.GONE);
         }
+    }
+
+    /** Offers what similar tasks before it had and this one doesn't have yet. */
+    private void before(String title, long due, int time, int priority, long project, boolean newProject, Set<Long> tags, QuickParse.Result r) {
+        like.setVisibility(View.GONE);
+        if (!a.prefs.suggest() || title.length() < 3 || d.plain) return;
+        if (past == null) past = new io.github.tanay7.tasks.data.Suggest(repo.tasks());
+        io.github.tanay7.tasks.data.Suggest.Idea idea = past.of(title, LocalDate.now());
+        if (idea == null) return;
+        List<String> says = new ArrayList<>();
+        List<Runnable> does = new ArrayList<>();
+        if (due == Model.NO_DATE && !duePicked && idea.due != Model.NO_DATE) {
+            says.add(Ui.day(a, idea.due) + (idea.time >= 0 ? ", " + Ui.time(a, idea.time) : ""));
+            does.add(() -> {
+                duePicked = true;
+                pickedDue = idea.due;
+                if (idea.time >= 0) pickedTime = idea.time;
+            });
+        } else if (due != Model.NO_DATE && time < 0 && pickedTime == UNSET && idea.time >= 0) {
+            says.add(Ui.time(a, idea.time));
+            does.add(() -> pickedTime = idea.time);
+        }
+        if (pickedPriority == UNSET && r.priority < 0 && idea.priority > priority) {
+            says.add(Ui.priority(a, idea.priority));
+            does.add(() -> pickedPriority = idea.priority);
+        }
+        Model.Project p = repo.project(idea.project);
+        if (project == 0 && pickedProject < 0 && !newProject && p != null && !p.archived) {
+            says.add((p.emoji + " " + p.name).trim());
+            does.add(() -> pickedProject = p.id);
+        }
+        for (Long id : idea.tags) {
+            if (tags.contains(id) || repo.tag(id) == null || r.tags.contains(repo.tag(id).name)) continue;
+            says.add("#" + repo.tag(id).name);
+            does.add(() -> pickedTags.add(id));
+        }
+        if (idea.estimate > 0 && pickedEstimate == 0) {
+            says.add("~" + Ui.duration(a, idea.estimate * 60L));
+            does.add(() -> pickedEstimate = idea.estimate);
+        }
+        if (says.isEmpty()) return;
+        like.setText(a.getString(R.string.like_before, String.join(" · ", says)));
+        like.setContentDescription(a.getString(R.string.like_before_desc, String.join(", ", says)));
+        like.setOnClickListener(v -> {
+            for (Runnable x : does) x.run();
+            Ui.tick(v);
+            refresh();
+        });
+        like.setVisibility(View.VISIBLE);
     }
 
     private TextView chip(String text, boolean on, View.OnClickListener l) {
@@ -549,6 +614,8 @@ final class QuickAdd {
             }
         }
         String message = ids.size() == 1 ? a.getString(R.string.added_task, title) : a.getString(R.string.added_n, ids.size());
+        if (rulesDone > 0) message += " · " + a.getResources().getQuantityString(R.plurals.rules_applied, rulesDone, rulesDone);
+        rulesDone = 0;
         if (close) {
             host.added(ids, message);
             return;
@@ -557,6 +624,8 @@ final class QuickAdd {
         pickedTime = pickedPriority = UNSET;
         pickedProject = -1;
         pickedRepeat = null;
+        pickedEstimate = 0;
+        past = null;
         pickedTags.clear();
         d.notes = "";
         d.plain = false;
@@ -569,7 +638,7 @@ final class QuickAdd {
     }
 
     private void save(Model.Task t, List<Model.Subtask> subs, Collection<Long> ids) {
-        repo.save(t, subs);
+        rulesDone += repo.save(t, subs).rules.size();
         ids.add(t.id);
         host.saved(t);
     }

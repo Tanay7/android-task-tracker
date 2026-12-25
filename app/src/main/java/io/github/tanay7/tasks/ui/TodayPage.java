@@ -59,6 +59,7 @@ final class TodayPage extends Page {
 
     @Override
     void appbarActions(LinearLayout bar) {
+        a.addBarAction(R.drawable.ic_search, R.string.search_all, () -> More.search(a));
         a.addBarAction(R.drawable.ic_apps, R.string.more_tools, () -> More.show(a));
     }
 
@@ -126,6 +127,9 @@ final class TodayPage extends Page {
         hero(dueToday.size(), overdue.size(), doneToday.size());
         if (!running.isEmpty()) timers(running);
         plan(overdue.size());
+        if (ReviewActivity.due(c, a.prefs)) {
+            offer(R.drawable.ic_trend, c.getString(R.string.weekly_review), c.getString(R.string.weekly_review_offer), () -> More.review(a));
+        }
 
         if (!overdue.isEmpty()) {
             LinearLayout card = taskCard(c.getString(R.string.overdue_n, overdue.size()), c.getString(R.string.move_to_today), () -> {
@@ -201,18 +205,22 @@ final class TodayPage extends Page {
         if (late == 0 && a.prefs.plannedDay() == LocalDate.now().toEpochDay()) return;
         int n = Planner.toPlan(repo).size();
         if (n < 2) return;
+        offer(R.drawable.ic_magic, c.getString(R.string.plan_my_day), late > 0 ? c.getString(R.string.plan_sub_late, late, n - late)
+                : c.getString(R.string.plan_sub, n), () -> Planner.start(a));
+    }
+
+    private void offer(int icon, String title, String about, Runnable open) {
         LinearLayout card = Kit.card(c);
         LinearLayout row = Kit.row(c);
-        row.addView(Kit.glyph(c, R.drawable.ic_magic, c.getColor(R.color.primary), 40));
+        row.addView(Kit.glyph(c, icon, c.getColor(R.color.primary), 40));
         row.addView(Kit.hspace(c, 12));
         LinearLayout words = Kit.column(c);
-        words.addView(Kit.bold(c, c.getString(R.string.plan_my_day), 16, R.color.text));
-        words.addView(Kit.text(c, late > 0 ? c.getString(R.string.plan_sub_late, late, n - late) : c.getString(R.string.plan_sub, n),
-                13, R.color.text2));
+        words.addView(Kit.bold(c, title, 16, R.color.text));
+        words.addView(Kit.text(c, about, 13, R.color.text2));
         row.addView(words, Kit.weight(1));
         row.addView(Kit.vector(c, R.drawable.ic_chevron_right, c.getColor(R.color.text3), 22));
         card.addView(row);
-        Kit.tappableCard(card, v -> Planner.start(a));
+        Kit.tappableCard(card, v -> open.run());
         Grid.wide(card);
         grid.addView(card);
     }

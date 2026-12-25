@@ -75,7 +75,7 @@ final class WeekPlan implements CalendarPage.Mode {
         return scroll;
     }
 
-    private static String range(LocalDate from) {
+    static String range(LocalDate from) {
         LocalDate to = from.plusDays(6);
         DateTimeFormatter day = DateTimeFormatter.ofPattern("d", Locale.getDefault()), full = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault());
         return (from.getMonth() == to.getMonth() ? from.format(day) : from.format(full)) + " – "

@@ -410,6 +410,25 @@ public class TaskActivity extends BaseActivity {
                     fillDetails();
                     fillTime();
                 }), () -> t.estimate = 0));
+        for (Model.Field f : repo.fields()) {
+            String v = t.fields.get(f.id);
+            boolean set = v != null && !v.isEmpty();
+            LinearLayout row = detailRow(FieldViews.icon(f), f.name, set ? FieldViews.show(this, f, v) : getString(R.string.none), set,
+                    x -> FieldViews.value(this, f, set ? v : "", n -> {
+                        if (n.isEmpty()) t.fields.remove(f.id);
+                        else t.fields.put(f.id, n);
+                        fillDetails();
+                    }), () -> t.fields.remove(f.id));
+            if (set && (f.kind == Model.Field.PHONE || f.kind == Model.Field.LINK)) {
+                boolean phone = f.kind == Model.Field.PHONE;
+                row.addView(Kit.iconButton(this, phone ? R.drawable.ic_phone : R.drawable.ic_forward, phone ? R.string.call : R.string.open_the_link,
+                        x -> FieldViews.use(this, f, v)), row.getChildCount() - 1);
+            }
+            detailsBox.addView(row);
+        }
+        TextView field = Kit.button(this, getString(R.string.add_field), 2, v -> FieldViews.edit(this, repo, null, this::fillDetails));
+        field.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        detailsBox.addView(field);
         detailsBox.addView(Kit.switchRow(this, getString(R.string.pin_task), getString(R.string.pin_task_sub), t.pinned,
                 on -> t.pinned = on));
     }
@@ -757,6 +776,9 @@ public class TaskActivity extends BaseActivity {
             repo.addAttachment(a);
         }
         initial = json();
+        if (!ch.rules.isEmpty()) {
+            Ui.toast(this, getString(R.string.rule_did, RuleViews.then(this, repo, ch.rules.get(0))));
+        }
         if (ch.nextDue != null) Ui.toast(this, getString(R.string.done_next, Ui.day(this, ch.nextDue.toEpochDay())));
         long remind = repo.nextReminder(t, System.currentTimeMillis());
         if (remind > System.currentTimeMillis() && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)

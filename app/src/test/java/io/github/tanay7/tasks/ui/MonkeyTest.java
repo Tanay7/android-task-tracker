@@ -48,8 +48,8 @@ public class MonkeyTest {
 
     @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
     public static Collection<Object[]> screens() {
-        String[] names = {"Main:0", "Main:1", "Main:2", "Main:3", "Main:4", "Main:5", "Calendar:1", "Calendar:2", "Calendar:3", "Note:new", "Note:existing", "Note:list", "Draw", "Habits", "Goals", "Goal:existing", "Edit:new", "Edit:existing", "Settings",
-                "Appearance", "Manage:0", "Manage:1", "Manage:2", "Manage:3", "Backup", "Restore", "Lock:set",
+        String[] names = {"Main:0", "Main:1", "Main:2", "Main:3", "Main:4", "Main:5", "Calendar:1", "Calendar:2", "Calendar:3", "Note:new", "Note:existing", "Note:list", "Draw", "Habits", "Goals", "Goal:existing", "Review", "Search", "Edit:new", "Edit:existing", "Settings",
+                "Appearance", "Manage:0", "Manage:1", "Manage:2", "Manage:3", "Manage:4", "Manage:5", "Backup", "Restore", "Lock:set",
                 "Focus:task", "Focus:running"};
         List<String> all = new ArrayList<>(Arrays.asList(names));
         for (String n : names) if (!n.endsWith(":existing")) all.add(n + "@empty");
@@ -98,8 +98,21 @@ public class MonkeyTest {
         t.remindOffset = 30;
         t.reminders.add(60);
         t.nag = 10;
+        for (int kind : new int[]{Model.Field.MONEY, Model.Field.PHONE, Model.Field.LINK}) {
+            Model.Field f = new Model.Field();
+            f.name = "Field " + kind;
+            f.kind = kind;
+            t.fields.put(repo.saveField(f), kind == Model.Field.LINK ? "example.com" : "12345");
+        }
         repo.save(t, repo.subtasks(t.id));
         taskId = t.id;
+        io.github.tanay7.tasks.data.Rules.Rule r = new io.github.tanay7.tasks.data.Rules.Rule();
+        r.cond = io.github.tanay7.tasks.data.Rules.IF_TITLE;
+        r.condValue = "pay";
+        r.act = io.github.tanay7.tasks.data.Rules.THEN_PIN;
+        r.actValue = "1";
+        r.enabled = true;
+        repo.rules().save(r);
         HabitsGoalsScreenTest.habit(repo, "💧", "Water", 0xFF0284C7, 3, 127, 1, 2);
         HabitsGoalsScreenTest.habit(repo, "💪", "Exercise", 0xFFEA580C, 1, 31, 1);
         Model.Goal g = new Model.Goal();
@@ -135,6 +148,8 @@ public class MonkeyTest {
                     : p[1].equals("list") ? repo.notes().add(0, io.github.tanay7.tasks.data.Notes.parse("pen")) : noteId());
             case "Draw": return new Intent(c, DrawActivity.class);
             case "Habits": return new Intent(c, HabitsActivity.class);
+            case "Review": return new Intent(c, ReviewActivity.class);
+            case "Search": return new Intent(c, SearchActivity.class).putExtra(SearchActivity.EXTRA_TEXT, "a");
             case "Goals": return new Intent(c, GoalsActivity.class);
             case "Goal": return GoalsActivity.open(c, goalId);
             case "Settings": return new Intent(c, SettingsActivity.class);
@@ -200,7 +215,7 @@ public class MonkeyTest {
             dialogs(1, what);
             dismissAll();
         }
-        int least = screen.equals("Manage:3") || screen.equals("Restore") ? 2 : screen.startsWith("Focus:") ? 4 : screen.startsWith("Note:") || screen.equals("Goals") ? 3
+        int least = screen.equals("Search") ? empty ? 1 : 5 : screen.equals("Manage:3") || screen.equals("Restore") ? 2 : screen.startsWith("Focus:") ? 4 : screen.startsWith("Note:") || screen.equals("Goals") || screen.equals("Review") || screen.matches("Manage:[45]") ? 3
                 : screen.equals("Main:5") && empty ? 9 : 10;
         if (taps < least) problems.add("only " + taps + " taps: the screen's controls weren't found");
         if (!problems.isEmpty()) {
