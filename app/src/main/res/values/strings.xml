@@ -966,4 +966,76 @@
     <string name="full_screen_off">Not allowed: alarms ring, but show as a notification</string>
     <string name="full_screen_ask">To show alarms over the lock screen, allow “full-screen notifications” for Task Tracker on the next screen. Without it they still ring.</string>
     <string name="open_settings">Open settings</string>
+
+    <!-- habits and goals -->
+    <string name="more_tools">Habits, goals and more</string>
+    <string name="habits">Habits</string>
+    <string name="habits_sub">Things to do every day, with streaks</string>
+    <string name="habits_n">Habits: %1$d of %2$d</string>
+    <string name="see_all">See all</string>
+    <string name="new_habit">New habit</string>
+    <string name="edit_habit">Edit habit</string>
+    <string name="habit_hint">What do you want to do?</string>
+    <string name="habits_empty">Build a habit</string>
+    <string name="habits_empty_sub">Tick it every day and watch the streak grow. Start small: a glass of water, ten minutes of reading.</string>
+    <string name="no_habits_today">No habits today</string>
+    <string name="habits_all_done">All done for today 🎉</string>
+    <string name="habits_left">%1$d left today</string>
+    <string name="habit_archived_sub">Put away: not shown and no reminders, but its history stays</string>
+    <string name="show_archived">Show archived (%1$d)</string>
+    <string name="hide_archived">Hide archived</string>
+    <string name="ideas">Ideas</string>
+    <string-array name="habit_ideas">
+        <item>Drink water</item>
+        <item>Walk</item>
+        <item>Read</item>
+        <item>Meditate</item>
+        <item>Take medicine</item>
+        <item>Sleep on time</item>
+    </string-array>
+    <plurals name="days_in_a_row">
+        <item quantity="one">%1$d day in a row</item>
+        <item quantity="other">%1$d days in a row</item>
+    </plurals>
+    <string name="once_a_day">Once a day</string>
+    <string name="times_a_day">%1$d times a day</string>
+    <string name="fewer">Fewer</string>
+    <string name="more_times">More</string>
+    <string name="on_days">On these days</string>
+    <string name="every_day">Every day</string>
+    <string name="weekdays">Monday to Friday</string>
+    <string name="not_done_yet">Not done yet</string>
+    <string name="streak_now">Streak</string>
+    <string name="last_30_days">Last 30 days</string>
+    <string name="days_done">Days done</string>
+    <string name="edit">Edit</string>
+    <string name="deleted_named">“%1$s” deleted</string>
+    <string name="goal">Goal</string>
+    <string name="goals">Goals</string>
+    <string name="goals_sub">Big targets, and the tasks that lead there</string>
+    <string name="new_goal">New goal</string>
+    <string name="edit_goal">Edit goal</string>
+    <string name="goal_hint">What do you want to reach?</string>
+    <string name="goal_why">Why, or how you will know it is reached</string>
+    <string name="target_date">Target date</string>
+    <string name="goals_empty">What do you want to reach?</string>
+    <string name="goals_empty_sub">Set a goal, link the tasks that lead there, and see how far you are.</string>
+    <string name="goals_reached">Reached</string>
+    <string name="goal_reached_on">Reached %1$s 🎉</string>
+    <string name="goal_congrats">“%1$s” reached. Well done! 🎉</string>
+    <string name="goal_steps">Which steps lead there? Add tasks, or link ones you already have.</string>
+    <string name="no_tasks_yet">No tasks yet</string>
+    <string name="n_of_m_tasks">%1$d of %2$d tasks done</string>
+    <plurals name="days_late">
+        <item quantity="one">%1$d day late</item>
+        <item quantity="other">%1$d days late</item>
+    </plurals>
+    <string name="link_tasks">Link tasks</string>
+    <string name="unlink">Take out</string>
+    <string name="unlink_q">Take “%1$s” out of this goal?</string>
+    <string name="mark_reached">Mark as reached</string>
+    <string name="not_reached">Not reached yet</string>
+    <string name="delete_named_q">Delete “%1$s”?</string>
+    <string name="delete_goal_sub">Its tasks stay.</string>
+    <string name="focus_timer_sub">Work in rounds with short breaks</string>
 </resources>

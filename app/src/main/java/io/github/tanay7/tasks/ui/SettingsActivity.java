@@ -86,6 +86,8 @@ public class SettingsActivity extends BaseActivity {
                 String.valueOf(repo.statuses().size()), () -> manage(ManageActivity.STATUSES));
         row(card, R.drawable.ic_folder, getString(R.string.projects), getString(R.string.projects_sub),
                 String.valueOf(repo.projects().size()), () -> manage(ManageActivity.PROJECTS));
+        row(card, R.drawable.ic_flame, getString(R.string.habits), getString(R.string.habits_sub), null, () -> More.habits(this));
+        row(card, R.drawable.ic_target, getString(R.string.goals), getString(R.string.goals_sub), null, () -> More.goals(this));
         int templates = io.github.tanay7.tasks.data.Templates.list(prefs).size();
         row(card, R.drawable.ic_bookmark, getString(R.string.templates), getResources().getQuantityString(R.plurals.n_templates,
                 templates, templates), null, this::manageTemplates);

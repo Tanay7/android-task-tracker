@@ -1090,6 +1090,14 @@ public final class Repo {
         });
     }
 
+    /** 0 for none. */
+    public Change setGoal(Collection<Long> ids, long goalId) {
+        return bulk(ids, t -> {
+            t.goalId = goalId;
+            return true;
+        });
+    }
+
     /** Moves the due date, keeping the time (no date also drops the time). */
     public Change setDue(Collection<Long> ids, long day) {
         return bulk(ids, t -> {

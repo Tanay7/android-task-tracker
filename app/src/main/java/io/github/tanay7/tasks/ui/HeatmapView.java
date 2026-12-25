@@ -21,7 +21,8 @@ final class HeatmapView extends View {
     private DayOfWeek weekStart = DayOfWeek.MONDAY;
     private final Paint cell = new Paint(Paint.ANTI_ALIAS_FLAG), label = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF r = new RectF();
-    private final int base, empty;
+    private final int empty;
+    private int base;
 
     HeatmapView(Context c) {
         super(c);
@@ -30,6 +31,10 @@ final class HeatmapView extends View {
         label.setColor(c.getColor(R.color.text3));
         label.setTextSize(Ui.dp(c, 10));
         label.setTypeface(Typo.regular());
+    }
+
+    void color(int color) {
+        base = color;
     }
 
     void set(Map<Long, Integer> counts, LocalDate today, DayOfWeek weekStart) {

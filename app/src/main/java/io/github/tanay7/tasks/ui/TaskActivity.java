@@ -65,7 +65,7 @@ import io.github.tanay7.tasks.system.AttachmentProvider;
 public class TaskActivity extends BaseActivity {
 
     public static final String EXTRA_ID = "id", EXTRA_TITLE = "title", EXTRA_DUE = "due", EXTRA_TIME = "time",
-            EXTRA_PRIORITY = "priority", EXTRA_PROJECT = "project", EXTRA_STATUS = "status", EXTRA_TAGS = "tags",
+            EXTRA_GOAL = "goal", EXTRA_PRIORITY = "priority", EXTRA_PROJECT = "project", EXTRA_STATUS = "status", EXTRA_TAGS = "tags",
             EXTRA_REPEAT = "repeat", EXTRA_NOTES = "notes", EXTRA_ATTACHMENTS = "attachments";
     private static final int REQ_NOTIFY = 41;
 
@@ -115,6 +115,7 @@ public class TaskActivity extends BaseActivity {
             int p = i.getIntExtra(EXTRA_PRIORITY, -1);
             t.priority = p >= 0 ? p : prefs.defaultPriority();
             t.projectId = i.getLongExtra(EXTRA_PROJECT, 0);
+            t.goalId = i.getLongExtra(EXTRA_GOAL, 0);
             long[] tags = i.getLongArrayExtra(EXTRA_TAGS);
             if (tags != null) for (long tag : tags) t.tagIds.add(tag);
             t.repeat = i.getStringExtra(EXTRA_REPEAT) != null ? i.getStringExtra(EXTRA_REPEAT) : "";
@@ -350,6 +351,13 @@ public class TaskActivity extends BaseActivity {
                     t.projectId = id;
                     fillDetails();
                 }), () -> t.projectId = 0));
+        Model.Goal g = repo.goals().get(t.goalId);
+        detailsBox.addView(detailRow(R.drawable.ic_target, getString(R.string.goal),
+                g == null ? getString(R.string.none) : (g.emoji + " " + g.name).trim(), g != null,
+                v -> GoalViews.choose(this, repo, t.goalId, id -> {
+                    t.goalId = id;
+                    fillDetails();
+                }), () -> t.goalId = 0));
         StringBuilder tags = new StringBuilder();
         for (Long id : t.tagIds) {
             Model.Tag tag = repo.tag(id);

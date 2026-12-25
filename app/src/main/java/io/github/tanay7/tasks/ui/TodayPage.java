@@ -58,6 +58,11 @@ final class TodayPage extends Page {
     }
 
     @Override
+    void appbarActions(LinearLayout bar) {
+        a.addBarAction(R.drawable.ic_apps, R.string.more_tools, () -> More.show(a));
+    }
+
+    @Override
     void onResumed() {
         resumed = true;
         tick();
@@ -132,6 +137,8 @@ final class TodayPage extends Page {
             grid.addView(card);
         }
 
+        habits(today);
+
         if (dueToday.isEmpty()) {
             LinearLayout card = Kit.card(c);
             card.addView(Kit.header(c, c.getString(R.string.due_today), null, null));
@@ -172,6 +179,21 @@ final class TodayPage extends Page {
         View tip = Tips.card(a, this::refresh);
         if (tip != null) grid.addView(tip);
         tick();
+    }
+
+    /** Today's habits, to tick where the day's tasks are. */
+    private void habits(long today) {
+        List<Model.Habit> on = repo.habits().on(today);
+        if (on.isEmpty()) return;
+        int done = 0;
+        for (Model.Habit h : on) if (io.github.tanay7.tasks.data.Habits.done(h, today)) done++;
+        LinearLayout card = taskCard(c.getString(R.string.habits_n, done, on.size()), c.getString(R.string.see_all), () -> More.habits(a));
+        for (Model.Habit h : on) {
+            LinearLayout row = HabitViews.row(c, repo, h, today, () -> HabitViews.details(a, repo, h));
+            row.setPadding(Ui.dp(c, 4), 0, 0, 0);
+            card.addView(row);
+        }
+        grid.addView(card);
     }
 
     /** Offers to plan the day, until that was done today (late tasks since then bring it back). */

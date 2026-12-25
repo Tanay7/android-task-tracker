@@ -48,7 +48,7 @@ public class MonkeyTest {
 
     @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
     public static Collection<Object[]> screens() {
-        String[] names = {"Main:0", "Main:1", "Main:2", "Main:3", "Main:4", "Main:5", "Note:new", "Note:existing", "Note:list", "Draw", "Edit:new", "Edit:existing", "Settings",
+        String[] names = {"Main:0", "Main:1", "Main:2", "Main:3", "Main:4", "Main:5", "Note:new", "Note:existing", "Note:list", "Draw", "Habits", "Goals", "Goal:existing", "Edit:new", "Edit:existing", "Settings",
                 "Appearance", "Manage:0", "Manage:1", "Manage:2", "Manage:3", "Backup", "Restore", "Lock:set",
                 "Focus:task", "Focus:running"};
         List<String> all = new ArrayList<>(Arrays.asList(names));
@@ -72,7 +72,7 @@ public class MonkeyTest {
     private final boolean empty;
     private Context c;
     private Repo repo;
-    private long taskId;
+    private long taskId, goalId;
     private final List<String> problems = new ArrayList<>();
     private int taps;
 
@@ -100,6 +100,12 @@ public class MonkeyTest {
         t.nag = 10;
         repo.save(t, repo.subtasks(t.id));
         taskId = t.id;
+        HabitsGoalsScreenTest.habit(repo, "💧", "Water", 0xFF0284C7, 3, 127, 1, 2);
+        HabitsGoalsScreenTest.habit(repo, "💪", "Exercise", 0xFFEA580C, 1, 31, 1);
+        Model.Goal g = new Model.Goal();
+        g.name = "Big one";
+        goalId = repo.goals().save(g);
+        repo.setGoal(Arrays.asList(taskId, tasks.get(1).id), goalId);
     }
 
     @After
@@ -125,6 +131,9 @@ public class MonkeyTest {
             case "Note": return new Intent(c, NoteActivity.class).putExtra(NoteActivity.EXTRA_ID, p[1].equals("new") ? 0L
                     : p[1].equals("list") ? repo.notes().add(0, io.github.tanay7.tasks.data.Notes.parse("pen")) : noteId());
             case "Draw": return new Intent(c, DrawActivity.class);
+            case "Habits": return new Intent(c, HabitsActivity.class);
+            case "Goals": return new Intent(c, GoalsActivity.class);
+            case "Goal": return GoalsActivity.open(c, goalId);
             case "Settings": return new Intent(c, SettingsActivity.class);
             case "Appearance": return new Intent(c, AppearanceActivity.class);
             case "Manage": return new Intent(c, ManageActivity.class).putExtra(ManageActivity.EXTRA_MODE, Integer.parseInt(p[1]));
@@ -188,7 +197,7 @@ public class MonkeyTest {
             dialogs(1, what);
             dismissAll();
         }
-        int least = screen.equals("Manage:3") || screen.equals("Restore") ? 2 : screen.startsWith("Focus:") ? 4 : screen.startsWith("Note:") ? 3
+        int least = screen.equals("Manage:3") || screen.equals("Restore") ? 2 : screen.startsWith("Focus:") ? 4 : screen.startsWith("Note:") || screen.equals("Goals") ? 3
                 : screen.equals("Main:5") && empty ? 9 : 10;
         if (taps < least) problems.add("only " + taps + " taps: the screen's controls weren't found");
         if (!problems.isEmpty()) {

@@ -126,6 +126,12 @@
             android:name=".ui.ManageActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.HabitsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.GoalsActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.FocusActivity"
             android:exported="false" />
         <!-- An alarm-style reminder, over the lock screen. -->

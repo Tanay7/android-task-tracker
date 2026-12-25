@@ -44,6 +44,7 @@ final class QuickAdd {
         long project;
         long status;
         long tag = -1;
+        long goal;
         int priority = -1;
         String text = "";
         String notes = "";
@@ -56,6 +57,7 @@ final class QuickAdd {
             i.putExtra(TaskActivity.EXTRA_DUE, due);
             i.putExtra(TaskActivity.EXTRA_PROJECT, project);
             i.putExtra(TaskActivity.EXTRA_STATUS, status);
+            i.putExtra(TaskActivity.EXTRA_GOAL, goal);
             if (tag > 0) i.putExtra(TaskActivity.EXTRA_TAGS, new long[]{tag});
             i.putExtra(TaskActivity.EXTRA_PRIORITY, priority);
         }
@@ -66,6 +68,7 @@ final class QuickAdd {
             b.putLong("project", project);
             b.putLong("status", status);
             b.putLong("tag", tag);
+            b.putLong("goal", goal);
             b.putInt("priority", priority);
             b.putString("text", text);
             b.putString("notes", notes);
@@ -80,6 +83,7 @@ final class QuickAdd {
             d.project = b.getLong("project");
             d.status = b.getLong("status");
             d.tag = b.getLong("tag", -1);
+            d.goal = b.getLong("goal");
             d.priority = b.getInt("priority", -1);
             d.text = b.getString("text", "");
             d.notes = b.getString("notes", "");
@@ -328,6 +332,7 @@ final class QuickAdd {
         t.repeat = t.due == Model.NO_DATE ? "" : pickedRepeat != null ? pickedRepeat : r.repeat;
         t.priority = pickedPriority != UNSET ? pickedPriority : r.priority >= 0 ? r.priority
                 : d.priority >= 0 ? d.priority : a.prefs.defaultPriority();
+        t.goalId = d.goal;
         t.projectId = d.project;
         if (pickedProject >= 0) {
             t.projectId = pickedProject;
@@ -573,7 +578,7 @@ final class QuickAdd {
                 .putExtra(TaskActivity.EXTRA_NOTES, t.notes).putExtra(TaskActivity.EXTRA_DUE, t.due)
                 .putExtra(TaskActivity.EXTRA_TIME, t.dueTime).putExtra(TaskActivity.EXTRA_PRIORITY, t.priority)
                 .putExtra(TaskActivity.EXTRA_PROJECT, t.projectId).putExtra(TaskActivity.EXTRA_STATUS, t.statusId)
-                .putExtra(TaskActivity.EXTRA_REPEAT, t.repeat);
+                .putExtra(TaskActivity.EXTRA_REPEAT, t.repeat).putExtra(TaskActivity.EXTRA_GOAL, t.goalId);
         return i.putExtra(TaskActivity.EXTRA_TAGS, ids(t.tagIds));
     }
 }

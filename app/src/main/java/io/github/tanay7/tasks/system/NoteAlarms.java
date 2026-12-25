@@ -144,7 +144,7 @@ public final class NoteAlarms {
     private static void show(Context c, Model.Habit h, long today) {
         int streak = Habits.streak(h, today);
         String text = streak > 0 ? c.getResources().getQuantityString(R.plurals.habit_keep, streak, streak) : c.getString(R.string.habit_start);
-        Intent open = new Intent().setClassName(c, "io.github.tanay7.tasks.ui.HabitsActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        Intent open = new Intent(c, io.github.tanay7.tasks.ui.HabitsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         post(c, TAG_HABIT, h.id, builder(c, (h.emoji + " " + h.name).trim(), text)
                 .setContentIntent(PendingIntent.getActivity(c, 5000, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE))
                 .addAction(action(c, R.string.mark_done, AlarmReceiver.ACTION_HABIT_DONE, h.id)));
