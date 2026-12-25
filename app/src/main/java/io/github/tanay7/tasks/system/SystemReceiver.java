@@ -23,9 +23,11 @@ public class SystemReceiver extends BroadcastReceiver {
                 Reminders.dropOldAlarms(c);
                 Reminders.forget();
                 Reminders.scheduleAll(c);
+                NoteAlarms.schedule(c);
                 Focus.restore(c);
                 AutoBackup.schedule(c);
                 TaskWidget.updateAll(c);
+                NotesWidget.updateAll(c);
                 break;
             default:
                 break;

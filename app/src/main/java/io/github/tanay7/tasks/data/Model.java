@@ -63,6 +63,8 @@ public final class Model {
     public static final class Attachment {
         public long id;
         public long taskId;
+        /** The note it belongs to instead, or 0. */
+        public long noteId;
         /** The name it had when attached ("receipt.jpg"). */
         public String name = "";
         public String mime = "";
@@ -137,6 +139,16 @@ public final class Model {
         public long deleted;
         public boolean pinned;
         public int position;
+        /** 0 = part of no goal. */
+        public long goalId;
+        /** The reminder rings like an alarm clock until it is stopped. */
+        public boolean alarm;
+        /** Minutes between reminders until the task is done; 0 = once, negative = stopped for this time. */
+        public int nag;
+        /** More reminders: minutes before the due time. */
+        public List<Integer> reminders = new ArrayList<>();
+        /** Custom fields ({@link Field}) by their id. */
+        public java.util.Map<Long, String> fields = new java.util.TreeMap<>();
 
         // filled in by the repository when listing
         public List<Long> tagIds = new ArrayList<>();
@@ -185,6 +197,11 @@ public final class Model {
             t.deleted = deleted;
             t.pinned = pinned;
             t.position = position;
+            t.goalId = goalId;
+            t.alarm = alarm;
+            t.nag = nag;
+            t.reminders = new ArrayList<>(reminders);
+            t.fields = new java.util.TreeMap<>(fields);
             t.tagIds = new ArrayList<>(tagIds);
             t.subTotal = subTotal;
             t.subDone = subDone;
@@ -205,6 +222,17 @@ public final class Model {
         public int kind;
         public boolean pinned;
         public long created, updated;
+        /** 0 = none. */
+        public int color;
+        public String folder = "";
+        /** Epoch millis it was put in the trash, 0 = not deleted. */
+        public long deleted;
+        /** Epoch millis, 0 = none. */
+        public long remindAt;
+        /** A checklist with a price (and quantity) for each item, and their total. */
+        public boolean prices;
+        /** Photos, drawings and files. */
+        public final java.util.List<Attachment> files = new java.util.ArrayList<>();
         /** What a checklist holds: what is left, then what is ticked. */
         public final java.util.List<NoteItem> items = new java.util.ArrayList<>();
 
@@ -221,9 +249,56 @@ public final class Model {
         public int position;
         /** When it was ticked, or 0. */
         public long doneAt;
+        public double qty = 1, price;
+        /** Epoch millis, 0 = none. */
+        public long remindAt;
+
+        public double cost() {
+            return qty * price;
+        }
 
         public boolean done() {
             return doneAt > 0;
         }
+    }
+
+    /** Something big, reached with the tasks linked to it. */
+    public static final class Goal {
+        public long id;
+        public String name = "", emoji = "", notes = "";
+        public int color;
+        /** Epoch day or {@link #NO_DATE}. */
+        public long target = NO_DATE;
+        public long doneAt, created;
+        /** Its tasks (not the cancelled ones), and how many of them are finished. */
+        public int total, done;
+
+        public float progress() {
+            return doneAt > 0 ? 1 : total == 0 ? 0 : done / (float) total;
+        }
+    }
+
+    public static final class Habit {
+        public long id;
+        public String name = "", emoji = "";
+        public int color;
+        /** The days it is for: bit 0 is Monday, bit 6 Sunday. */
+        public int days = 127;
+        /** How many times a day. */
+        public int target = 1;
+        /** Minute of the day of its reminder, or -1. */
+        public int remind = -1;
+        public boolean archived;
+        public long created;
+        /** How often on each epoch day. */
+        public final java.util.TreeMap<Long, Integer> log = new java.util.TreeMap<>();
+    }
+
+    /** A field of one's own on every task. */
+    public static final class Field {
+        public static final int TEXT = 0, NUMBER = 1, MONEY = 2, PHONE = 3, LINK = 4;
+        public long id;
+        public String name = "";
+        public int kind;
     }
 }

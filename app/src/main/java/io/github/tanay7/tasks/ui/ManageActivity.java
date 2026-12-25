@@ -211,19 +211,15 @@ public class ManageActivity extends BaseActivity implements Repo.Listener {
         List<Model.Task> all = new ArrayList<>(repo.trash());
         int days = prefs.trashDays();
         hint(days > 0 ? R.string.trash_hint : R.string.trash_hint_never);
-        if (all.isEmpty()) {
+        List<Model.Note> notes = repo.notes().trash();
+        if (all.isEmpty() && notes.isEmpty()) {
             list.addView(Kit.empty(this, "🗑️", getString(R.string.trash_empty), getString(R.string.trash_empty_sub), null, null));
             return;
         }
         Collections.sort(all, (a, b) -> Long.compare(b.deleted, a.deleted));
         LinearLayout card = card();
         for (final Model.Task t : all) {
-            String sub = getString(R.string.deleted_ago, Ui.ago(t.deleted));
-            if (days > 0) {
-                long left = Math.max(0, (t.deleted + days * 86_400_000L - System.currentTimeMillis()) / 86_400_000L);
-                sub += " · " + getResources().getQuantityString(R.plurals.days_left, (int) left, (int) left);
-            }
-            LinearLayout row = Kit.listRow(this, null, t.title, sub, null);
+            LinearLayout row = Kit.listRow(this, null, t.title, deleted(t.deleted, days), null);
             row.setPadding(Ui.dp(this, 4), row.getPaddingTop(), 0, row.getPaddingBottom());
             row.addView(small(R.drawable.ic_undo, R.string.restore, v -> {
                 repo.restore(Collections.singletonList(t.id));
@@ -233,8 +229,24 @@ public class ManageActivity extends BaseActivity implements Repo.Listener {
                     t.title, getString(R.string.delete_forever), () -> repo.purge(Collections.singletonList(t.id)))));
             addRow(card, row);
         }
+        for (final Model.Note n : notes) {
+            String text = n.title.isEmpty() ? io.github.tanay7.tasks.data.Notes.text(n).trim() : n.title;
+            String name = text.isEmpty() ? getString(R.string.note) : text.split("\\R")[0];
+            LinearLayout row = Kit.listRow(this, Kit.glyph(this, n.kind == io.github.tanay7.tasks.data.Notes.KIND_LIST
+                    ? R.drawable.ic_checklist : R.drawable.ic_note, getColor(R.color.text2), 32), name, deleted(n.deleted, days), null);
+            row.setPadding(Ui.dp(this, 4), row.getPaddingTop(), 0, row.getPaddingBottom());
+            row.addView(small(R.drawable.ic_undo, R.string.restore, v -> {
+                repo.notes().bringBack(n.id);
+                Ui.toast(this, getString(R.string.restored_task, name));
+            }));
+            row.addView(small(R.drawable.ic_delete, R.string.delete_forever, v -> Ui.confirm(this, getString(R.string.delete_forever_q),
+                    name, getString(R.string.delete_forever), () -> repo.notes().purge(Collections.singletonList(n)))));
+            addRow(card, row);
+        }
         LinearLayout buttons = Kit.row(this);
         buttons.addView(Kit.button(this, getString(R.string.restore_all), 1, v -> {
+            for (Model.Note n : new ArrayList<>(notes)) repo.notes().bringBack(n.id);
+            if (all.isEmpty()) return;
             List<Long> ids = new ArrayList<>();
             for (Model.Task t : all) ids.add(t.id);
             repo.restore(ids);
@@ -244,8 +256,15 @@ public class ManageActivity extends BaseActivity implements Repo.Listener {
         list.addView(buttons, addLp());
     }
 
+    private String deleted(long at, int days) {
+        String s = getString(R.string.deleted_ago, Ui.ago(at));
+        if (days == 0) return s;
+        long left = Math.max(0, (at + days * 86_400_000L - System.currentTimeMillis()) / 86_400_000L);
+        return s + " · " + getResources().getQuantityString(R.plurals.days_left, (int) left, (int) left);
+    }
+
     private void emptyTrash() {
-        if (repo.trash().isEmpty()) {
+        if (repo.trash().isEmpty() && repo.notes().trash().isEmpty()) {
             Ui.toast(this, getString(R.string.trash_empty));
             return;
         }

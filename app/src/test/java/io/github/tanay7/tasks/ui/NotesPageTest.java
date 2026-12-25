@@ -262,8 +262,8 @@ public class NotesPageTest {
         described(root(a), c.getString(R.string.more_options)).performClick();
         idle();
         tap(dialog(), R.string.delete);
-        ok();
         assertTrue(repo.notes().all().isEmpty());
+        assertEquals("Wifi", repo.notes().trash().get(0).title);
         tap(root(a), R.string.undo);
         assertEquals("Wifi", repo.notes().all().get(0).title);
     }
@@ -300,5 +300,87 @@ public class NotesPageTest {
         Robolectric.buildActivity(SaveNoteActivity.class, new Intent(Intent.ACTION_SEND)).create();
         assertEquals(c.getString(R.string.nothing_to_save), ShadowToast.getTextOfLatestToast());
         assertFalse(repo.isEmpty());
+    }
+
+    @Test
+    public void pricesFoldersAndReminders() {
+        long id = repo.notes().create(Notes.KIND_LIST, "Shopping", "");
+        repo.notes().create(Notes.KIND_TEXT, "Ideas", "text");
+        new Prefs(c).currency("₹");
+        MainActivity a = open();
+        repo.notes().prices(id, true);
+        idle();
+        EditText f = null;
+        for (EditText e : fields(root(a))) if (c.getString(R.string.add_priced_hint).contentEquals(String.valueOf(e.getHint()))) f = e;
+        write(f, "3 x Pen 10");
+        write(f, "Milk 60.5");
+        assertNotNull(find(root(a), "Total ₹90.50"));
+        assertNotNull(find(root(a), "Pen\n3 × ₹10"));
+        repo.notes().tick(repo.notes().get(id).items.get(0), true);
+        idle();
+        assertNotNull(find(root(a), "Left ₹60.50 · Total ₹90.50"));
+        // the item's dialog changes quantity and price
+        tap(root(a), "Milk");
+        assertEquals("60.5", fields(dialog()).get(2).getText().toString());
+        fields(dialog()).get(1).setText("2");
+        fields(dialog()).get(2).setText("30");
+        ok();
+        assertEquals(60, repo.notes().get(id).items.get(0).cost(), 0.001);
+        // a reminder for one thing
+        tap(root(a), "Milk\n2 × ₹30");
+        tap(dialog(), R.string.remind_me);
+        tap(dialog(), R.string.tomorrow_morning);
+        assertTrue(repo.notes().get(id).items.get(0).remindAt > System.currentTimeMillis());
+        // folders: chips show once there is one
+        repo.notes().folder(id, "Home");
+        repo.notes().color(id, Ui.PALETTE[8]);
+        idle();
+        ScreensTest.shot(a, "phone-notes-prices");
+        tap(root(a), "Home");
+        assertNull(find(root(a), "Ideas"));
+        tap(root(a), R.string.all_notes);
+        assertNotNull(find(root(a), "Ideas"));
+    }
+
+    @Test
+    public void aNoteWithNothingInItGoesAgain() {
+        ActivityController<NoteActivity> n = Robolectric.buildActivity(NoteActivity.class, new Intent(c, NoteActivity.class)
+                .putExtra(NoteActivity.EXTRA_FOLDER, "Work")).setup();
+        idle();
+        View root = n.get().getWindow().getDecorView();
+        tap(root, "🔔 " + c.getString(R.string.remind_me));
+        tap(dialog(), R.string.tomorrow_morning);
+        assertEquals(1, repo.notes().all().size());
+        assertEquals("Work", repo.notes().all().get(0).folder);
+        n.recreate();
+        n.get().finish();
+        n.pause().stop().destroy();
+        assertTrue(repo.notes().all().isEmpty());
+    }
+
+    @Test
+    public void theTrashBringsNotesBack() {
+        long id = repo.notes().add(0, Notes.parse("pen"));
+        repo.notes().delete(id);
+        ManageActivity m = Robolectric.buildActivity(ManageActivity.class, new Intent(c, ManageActivity.class)
+                .putExtra(ManageActivity.EXTRA_MODE, ManageActivity.TRASH)).setup().get();
+        idle();
+        assertNotNull(find(m.getWindow().getDecorView(), "Quick list"));
+        described(m.getWindow().getDecorView(), c.getString(R.string.restore)).performClick();
+        idle();
+        assertEquals("pen/", titles(0));
+        assertNotNull(find(m.getWindow().getDecorView(), c.getString(R.string.trash_empty)));
+    }
+
+    @Test
+    public void addFromTheWidget() {
+        long id = repo.notes().create(Notes.KIND_LIST, "Shopping", "");
+        AddItemActivity a = Robolectric.buildActivity(AddItemActivity.class, new Intent(c, AddItemActivity.class)
+                .putExtra(AddItemActivity.EXTRA_LIST, id)).setup().get();
+        idle();
+        fields(dialog()).get(0).setText("milk\nbread");
+        ok();
+        assertEquals("milk/bread/", titles(0));
+        assertTrue(a.isFinishing());
     }
 }

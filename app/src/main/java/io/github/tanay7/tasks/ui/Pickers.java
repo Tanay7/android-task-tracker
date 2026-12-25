@@ -17,6 +17,7 @@ import android.widget.TextView;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -332,6 +333,74 @@ final class Pickers {
         });
     }
 
+    /** A time to be reminded at: soon, this evening, tomorrow morning, or any date and time. 0 for none. */
+    static void moment(Context c, CharSequence title, long current, LongCallback cb) {
+        LocalDateTime now = LocalDateTime.now();
+        List<Option> opts = new ArrayList<>();
+        List<LocalDateTime> at = new ArrayList<>();
+        at.add(now.plusHours(1));
+        opts.add(new Option(c.getString(R.string.in_one_hour), null, 0, R.drawable.ic_timer));
+        for (int h : new int[]{17, 20}) {
+            LocalDateTime t = now.toLocalDate().atTime(h, 0);
+            if (t.isAfter(now.plusMinutes(30))) {
+                at.add(t);
+                opts.add(new Option(c.getString(R.string.today_at), null, 0, R.drawable.ic_today));
+            }
+        }
+        at.add(now.toLocalDate().plusDays(1).atTime(9, 0));
+        opts.add(new Option(c.getString(R.string.tomorrow_morning), null, 0, R.drawable.ic_bell));
+        for (int i = 0; i < opts.size(); i++) {
+            opts.set(i, new Option(opts.get(i).label, Ui.time(c, at.get(i).getHour() * 60 + at.get(i).getMinute()), 0, opts.get(i).icon));
+        }
+        final int pick = opts.size();
+        opts.add(new Option(c.getString(R.string.remind_custom), current > 0 ? Ui.dateTime(c, current) : null, 0, R.drawable.ic_calendar));
+        if (current > 0) opts.add(new Option(c.getString(R.string.no_reminder), null, 0, R.drawable.ic_close));
+        choose(c, title, opts, -1, i -> {
+            if (i < pick) {
+                cb.on(Repo.millis(at.get(i).toLocalDate(), at.get(i).getHour() * 60 + at.get(i).getMinute()));
+            } else if (i > pick) {
+                cb.on(0);
+            } else {
+                LocalDateTime start = current > System.currentTimeMillis() ? Repo.dateTime(current) : now.plusHours(1);
+                calendar(c, start.toLocalDate().toEpochDay(), day -> time(c, start.getHour() * 60 + start.getMinute(), m -> {
+                    long millis = Repo.millis(LocalDate.ofEpochDay(day), m);
+                    if (millis <= System.currentTimeMillis()) Ui.toast(c, c.getString(R.string.time_is_past));
+                    else cb.on(millis);
+                }));
+            }
+        });
+    }
+
+    /** One of the app's colours, or none (0). */
+    static void color(Context c, CharSequence title, int current, Kit.IntCallback cb) {
+        LinearLayout box = Kit.column(c);
+        box.setPadding(Ui.dp(c, 20), Ui.dp(c, 12), Ui.dp(c, 20), 0);
+        final AlertDialog[] d = new AlertDialog[1];
+        box.addView(palette(c, current, color -> {
+            d[0].dismiss();
+            cb.on(color);
+        }));
+        d[0] = BaseActivity.show(new AlertDialog.Builder(c).setTitle(title).setView(box)
+                .setNeutralButton(R.string.no_color, (x, w) -> cb.on(0))
+                .setNegativeButton(android.R.string.cancel, null));
+    }
+
+    /** One of the names in use, a new one, or none (""). */
+    static void name(Context c, CharSequence title, List<String> names, String current, int newLabel, int noneLabel, int icon,
+                     TextCallback cb) {
+        List<Option> opts = new ArrayList<>();
+        for (String n : names) opts.add(new Option(n, null, 0, icon));
+        opts.add(new Option(c.getString(newLabel), null, 0, R.drawable.ic_add));
+        if (!current.isEmpty()) opts.add(new Option(c.getString(noneLabel), null, 0, R.drawable.ic_close));
+        choose(c, title, opts, names.indexOf(current), i -> {
+            if (i < names.size()) cb.on(names.get(i));
+            else if (i > names.size()) cb.on("");
+            else text(c, c.getString(newLabel), "", R.string.name, false, s -> {
+                if (!s.isEmpty()) cb.on(s);
+            });
+        });
+    }
+
     private static int indexOf(int[] a, int v) {
         for (int i = 0; i < a.length; i++) if (a[i] == v) return i;
         return -1;
@@ -428,7 +497,7 @@ final class Pickers {
 
     // ---------------------------------------------------------------- text, numbers, colours
 
-    static void text(Context c, CharSequence title, String initial, int hint, boolean multiline, TextCallback cb) {
+    static AlertDialog text(Context c, CharSequence title, String initial, int hint, boolean multiline, TextCallback cb) {
         LinearLayout box = Kit.column(c);
         box.setPadding(Ui.dp(c, 20), Ui.dp(c, 8), Ui.dp(c, 20), 0);
         EditText e = Kit.field(c);
@@ -451,6 +520,7 @@ final class Pickers {
         if (d.getWindow() != null) {
             d.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
         }
+        return d;
     }
 
     /** Minutes: chips for common lengths, or typed hours and minutes. */

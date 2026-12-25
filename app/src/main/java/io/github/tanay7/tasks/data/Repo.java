@@ -32,6 +32,9 @@ public final class Repo {
     /** Told about every change (reminders, home-screen widget). */
     public interface Hooks {
         void onTasksChanged(Context c, Collection<Long> taskIds);
+
+        /** Notes or habits changed. */
+        default void onNotesChanged(Context c) {}
     }
 
     public static volatile Hooks hooks;
@@ -124,9 +127,27 @@ public final class Repo {
         return notes;
     }
 
-    /** Only the screens care: tasks, reminders and the widget are as they were. */
+    private final Habits habits = new Habits(this);
+    private final Goals goals = new Goals(this);
+    private final Rules rules = new Rules(this);
+
+    public Habits habits() {
+        return habits;
+    }
+
+    public Goals goals() {
+        return goals;
+    }
+
+    public Rules rules() {
+        return rules;
+    }
+
+    /** Notes, habits or the like changed: the tasks are as they were. */
     void notesChanged() {
         version++;
+        Hooks h = hooks;
+        if (h != null) h.onNotesChanged(app);
         for (Listener l : listeners) l.onDataChanged();
     }
 
@@ -448,7 +469,7 @@ public final class Repo {
 
     private static final String TASK_COLS = "id, title, notes, status_id, priority, project_id, due, due_time, start,"
             + " remind_at, remind_offset, repeat, estimate, spent, timer_start, created, updated, completed, deleted,"
-            + " pinned, position";
+            + " pinned, position, goal_id, alarm, nag, reminders, fields";
 
     private static Model.Task readTask(Cursor c) {
         Model.Task t = new Model.Task();
@@ -473,6 +494,11 @@ public final class Repo {
         t.deleted = c.getLong(18);
         t.pinned = c.getInt(19) != 0;
         t.position = c.getInt(20);
+        t.goalId = c.getLong(21);
+        t.alarm = c.getInt(22) != 0;
+        t.nag = c.getInt(23);
+        t.reminders = Fields.numbers(c.getString(24));
+        t.fields = Fields.read(c.getString(25));
         return t;
     }
 
@@ -502,7 +528,7 @@ public final class Repo {
                 }
             }
         }
-        try (Cursor c = db.rawQuery("SELECT task_id, COUNT(*) FROM attachments GROUP BY task_id", null)) {
+        try (Cursor c = db.rawQuery("SELECT task_id, COUNT(*) FROM attachments WHERE note_id = 0 GROUP BY task_id", null)) {
             while (c.moveToNext()) {
                 Model.Task t = byId.get(c.getLong(0));
                 if (t != null) t.attachments = c.getInt(1);
@@ -559,7 +585,7 @@ public final class Repo {
 
     public List<Model.Attachment> attachments(long taskId) {
         List<Model.Attachment> out = new ArrayList<>();
-        try (Cursor c = db.rawQuery("SELECT id, task_id, name, mime, file, size, added FROM attachments WHERE task_id=? ORDER BY id",
+        try (Cursor c = db.rawQuery("SELECT id, task_id, name, mime, file, size, added FROM attachments WHERE task_id=? AND note_id=0 ORDER BY id",
                 args(taskId))) {
             while (c.moveToNext()) {
                 Model.Attachment a = new Model.Attachment();
@@ -577,6 +603,25 @@ public final class Repo {
     }
 
     /** Every attached file's own name (safe on any thread). */
+    /** Every file of a note, for {@link Notes}. */
+    List<Model.Attachment> noteFiles() {
+        List<Model.Attachment> out = new ArrayList<>();
+        try (Cursor c = db.rawQuery("SELECT id, name, mime, file, size, added, note_id FROM attachments WHERE note_id>0 ORDER BY id", null)) {
+            while (c.moveToNext()) {
+                Model.Attachment a = new Model.Attachment();
+                a.id = c.getLong(0);
+                a.name = c.getString(1);
+                a.mime = c.getString(2);
+                a.file = c.getString(3);
+                a.size = c.getLong(4);
+                a.added = c.getLong(5);
+                a.noteId = c.getLong(6);
+                out.add(a);
+            }
+        }
+        return out;
+    }
+
     public Set<String> attachmentFiles() {
         Set<String> out = new java.util.HashSet<>();
         try (Cursor c = db.rawQuery("SELECT file FROM attachments", null)) {
@@ -585,16 +630,21 @@ public final class Repo {
         return out;
     }
 
-    /** Attaches a file the app already keeps ({@link Attachments#importUri}) to a task. */
+    /** Attaches a file the app already keeps ({@link Attachments#importUri}) to a task or a note. */
     public long addAttachment(Model.Attachment a) {
         ContentValues v = new ContentValues();
-        v.put("task_id", a.taskId);
+        v.put("task_id", a.noteId > 0 ? 0 : a.taskId);
+        v.put("note_id", a.noteId);
         v.put("name", a.name);
         v.put("mime", a.mime);
         v.put("file", a.file);
         v.put("size", a.size);
         v.put("added", a.added > 0 ? a.added : System.currentTimeMillis());
         a.id = db.insert("attachments", null, v);
+        if (a.noteId > 0) {
+            notesChanged();
+            return a.id;
+        }
         touch(a.taskId);
         changed(one(a.taskId));
         return a.id;
@@ -604,6 +654,10 @@ public final class Repo {
     public void deleteAttachment(Model.Attachment a) {
         db.delete("attachments", "id=?", args(a.id));
         Attachments.delete(app, a.file);
+        if (a.noteId > 0) {
+            notesChanged();
+            return;
+        }
         touch(a.taskId);
         changed(one(a.taskId));
     }
@@ -683,6 +737,8 @@ public final class Repo {
     public static final class Change {
         public final List<Model.Task> before = new ArrayList<>();
         public final List<Long> spawned = new ArrayList<>();
+        /** The automatic rules that changed something. */
+        public final List<Rules.Rule> rules = new ArrayList<>();
         /** The due date of the next copy of a repeating task, if one was made. */
         public LocalDate nextDue;
 
@@ -698,6 +754,103 @@ public final class Repo {
         LocalDateTime at = LocalDate.ofEpochDay(t.due).atTime(LocalTime.of(minute / 60, minute % 60))
                 .minusMinutes(t.remindOffset);
         return at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
+    }
+
+    /**
+     * The next time the task reminds after {@code now}: its reminder, one of the extra ones before
+     * the due time, or (until it is done) the reminder repeated every so many minutes. 0 for never.
+     */
+    public long nextReminder(Model.Task t, long now) {
+        long main = remindTime(t), next = main > now ? main : 0;
+        if (t.nag > 0 && main > 0 && main <= now) {
+            long every = t.nag * 60_000L;
+            next = main + ((now - main) / every + 1) * every;
+        }
+        if (t.hasDue() && !t.reminders.isEmpty()) {
+            Model.Task at = new Model.Task();
+            at.due = t.due;
+            at.dueTime = t.dueTime;
+            for (int minutes : t.reminders) {
+                at.remindOffset = minutes;
+                long one = remindTime(at);
+                if (one > now && (next == 0 || one < next)) next = one;
+            }
+        }
+        return next;
+    }
+
+    /** Stops the repeated reminders until the task gets another reminder. */
+    public Change stopNagging(long id) {
+        return bulk(one(id), t -> {
+            if (t.nag <= 0) return false;
+            t.nag = -t.nag;
+            return true;
+        });
+    }
+
+    /** Moves a task to a day and a time (dragged in the day planner or the week). */
+    public Change setTime(long id, long day, int minute) {
+        return bulk(one(id), t -> {
+            t.due = day;
+            t.dueTime = minute;
+            return true;
+        });
+    }
+
+    /** Start and due date together (dragged on the timeline). */
+    public Change setDates(long id, long start, long due) {
+        return bulk(one(id), t -> {
+            t.start = start;
+            t.due = due;
+            return true;
+        });
+    }
+
+    // ---- custom fields
+
+    public List<Model.Field> fields() {
+        List<Model.Field> out = new ArrayList<>();
+        try (Cursor c = db.rawQuery("SELECT id, name, kind FROM custom_fields ORDER BY id", null)) {
+            while (c.moveToNext()) {
+                Model.Field f = new Model.Field();
+                f.id = c.getLong(0);
+                f.name = c.getString(1);
+                f.kind = c.getInt(2);
+                out.add(f);
+            }
+        }
+        return out;
+    }
+
+    public long saveField(Model.Field f) {
+        ContentValues v = new ContentValues();
+        v.put("name", f.name.trim());
+        v.put("kind", f.kind);
+        if (f.id == 0) f.id = db.insert("custom_fields", null, v);
+        else db.update("custom_fields", v, "id=?", args(f.id));
+        notesChanged();
+        return f.id;
+    }
+
+    /** Removes the field, and what the tasks have in it. */
+    public void deleteField(long id) {
+        db.beginTransaction();
+        try {
+            for (Model.Task t : query("fields != ''", null)) if (t.fields.remove(id) != null) writeRow(t);
+            db.delete("custom_fields", "id=?", args(id));
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+        changed(Collections.emptyList());
+    }
+
+    /** Seconds of tracked time in the activity log between two moments. */
+    public long tracked(long from, long to) {
+        try (Cursor c = db.rawQuery("SELECT SUM(CAST(value AS INTEGER)) FROM events WHERE kind=" + Model.Event.TIME
+                + " AND at>=? AND at<?", args(from, to))) {
+            return c.moveToFirst() ? Math.max(0, c.getLong(0)) : 0;
+        }
     }
 
     private ContentValues values(Model.Task t) {
@@ -722,6 +875,11 @@ public final class Repo {
         v.put("deleted", t.deleted);
         v.put("pinned", t.pinned ? 1 : 0);
         v.put("position", t.position);
+        v.put("goal_id", t.goalId);
+        v.put("alarm", t.alarm ? 1 : 0);
+        v.put("nag", t.nag);
+        v.put("reminders", Fields.text(t.reminders));
+        v.put("fields", Fields.write(t.fields));
         return v;
     }
 
@@ -805,6 +963,9 @@ public final class Repo {
     private void saveInTx(Model.Task t, List<Model.Subtask> subs, Change ch, long now) {
         Model.Task old = t.id > 0 ? task(t.id) : null;
         if (old != null) ch.before.add(old);
+        ch.rules.addAll(rules.apply(t, old));
+        // a new time to remind starts the repeated reminders again
+        if (t.nag < 0 && (old == null || remindTime(old) != remindTime(t))) t.nag = -t.nag;
         int oldKind = old == null ? -1 : kind(old.statusId);
         int newKind = kind(t.statusId);
         if (newKind == Model.KIND_DONE) {
@@ -853,6 +1014,7 @@ public final class Repo {
         n.timerStart = 0;
         n.created = now;
         n.updated = now;
+        n.nag = Math.abs(t.nag);
         if (t.hasDue() && t.start != Model.NO_DATE) n.start = t.start + (next.toEpochDay() - t.due);
         else n.start = Model.NO_DATE;
         if (t.remindOffset < 0 && t.remindAt > 0 && due != null) {
@@ -1009,6 +1171,7 @@ public final class Repo {
         List<Long> ids = new ArrayList<>();
         for (Model.Task t : trash()) ids.add(t.id);
         purge(ids);
+        notes.purge(new ArrayList<>(notes.trash()));
     }
 
     /** Deletes tasks that have been in the trash longer than the given days. */
@@ -1017,6 +1180,7 @@ public final class Repo {
         List<Long> ids = new ArrayList<>();
         for (Model.Task t : trash()) if (t.deleted < limit) ids.add(t.id);
         if (!ids.isEmpty()) purge(ids);
+        notes.purgeOld(limit);
         return ids.size();
     }
 
@@ -1136,7 +1300,7 @@ public final class Repo {
         db.beginTransaction();
         try {
             for (String table : new String[]{"tasks", "task_tags", "task_deps", "subtasks", "events", "tags", "attachments",
-                    "notes", "note_items"}) db.delete(table, null, null);
+                    "notes", "note_items", "goals", "habits", "habit_log", "custom_fields", "rules"}) db.delete(table, null, null);
             db.setTransactionSuccessful();
         } finally {
             db.endTransaction();

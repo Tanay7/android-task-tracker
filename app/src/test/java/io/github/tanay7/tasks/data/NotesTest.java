@@ -218,4 +218,106 @@ public class NotesTest {
         assertEquals(1000, notes.get(id).items.size());
         assertEquals("Thing 999", notes.get(id).items.get(999).title);
     }
+
+    @Test
+    public void coloursFoldersPricesAndReminders() throws Exception {
+        long id = list("Shopping", "milk"), other = list("Office", "xerox");
+        notes.folder(id, " Home  things ");
+        notes.folder(other, "home things");
+        assertEquals("one folder, however it is written", "[Home things]", notes.folders().toString());
+        notes.color(id, 0xFF123456);
+        notes.prices(id, true);
+        notes.price(item(id, "milk"), 2, 30.5);
+        notes.remind(id, 5000);
+        notes.remind(item(id, "milk"), 7000);
+        Model.NoteItem i = new Model.NoteItem();
+        i.title = "2 x Pen 10";
+        Notes.readPrice(i);
+        assertEquals("Pen 2.0 10.0", i.title + " " + i.qty + " " + i.price);
+        i = new Model.NoteItem();
+        i.title = "Tea ₹1,5";
+        Notes.readPrice(i);
+        assertEquals("Tea 1.0 1.5", i.title + " " + i.qty + " " + i.price);
+        i.title = "Bread";
+        Notes.readPrice(i);
+        assertEquals("Bread", i.title);
+        assertEquals(61, Notes.total(notes.get(id))[0], 0.001);
+        assertTrue(Notes.text(notes.get(id)), Notes.text(notes.get(id)).endsWith("☐ 2 x milk 30.5"));
+
+        Prefs prefs = new Prefs(c);
+        ByteArrayOutputStream json = new ByteArrayOutputStream();
+        Backup.write(repo, prefs, json);
+        Model.Note before = notes.get(id);
+        repo.deleteEverything();
+        Backup.restore(repo, prefs, new ByteArrayInputStream(json.toByteArray()));
+        for (int round = 0; round < 2; round++) {
+            Model.Note n = notes.get(id);
+            assertEquals("Home things", n.folder);
+            assertEquals(0xFF123456, n.color);
+            assertTrue(n.prices);
+            assertEquals(5000, n.remindAt);
+            assertEquals(7000, n.items.get(0).remindAt);
+            assertEquals(30.5, n.items.get(0).price, 0);
+            // and the same from Undo
+            notes.color(id, 0);
+            notes.clearDone(id);
+            notes.restore(before);
+        }
+    }
+
+    @Test
+    public void theTrashKeepsThemForAWhile() {
+        long id = list("Shopping", "milk"), old = list("Old", "x");
+        notes.delete(id);
+        notes.delete(old);
+        assertTrue(notes.all().isEmpty());
+        assertEquals(2, notes.trash().size());
+        assertNull("not to be changed from there", notes.get(id));
+        repo.db().execSQL("UPDATE notes SET deleted=? WHERE id=?", new Object[]{System.currentTimeMillis() - 31 * 86_400_000L, old});
+        repo.notesChanged();
+        repo.purgeOldTrash(30);
+        assertEquals(1, notes.trash().size());
+        notes.bringBack(id);
+        assertEquals("milk", shown(id));
+        notes.delete(id);
+        repo.emptyTrash();
+        assertTrue(repo.isEmpty());
+    }
+
+    /** An update from 1.5: tasks, notes and files as they were, and the new columns there. */
+    @Test
+    public void aDatabaseOfVersion4IsUpgraded() throws Exception {
+        File f = new File(c.getCacheDir(), "v4.db");
+        SQLiteDatabase old = SQLiteDatabase.openOrCreateDatabase(f, null);
+        SQLiteDatabase now = repo.db();
+        // the tables as they were: today's without what version 5 added
+        String added = "goal_id|alarm|nag|reminders|fields|note_id|color|deleted|remind_at|prices|folder|qty|price";
+        try (android.database.Cursor t = now.rawQuery("SELECT name, sql FROM sqlite_master WHERE type='table' AND name NOT IN"
+                + " ('goals','habits','habit_log','custom_fields','rules','sqlite_sequence','android_metadata')", null)) {
+            while (t.moveToNext()) {
+                String sql = t.getString(1);
+                boolean later = !sql.contains("statuses(") && !sql.contains("projects(");
+                if (later) sql = sql.replaceAll(", (" + added.replace("|deleted", t.getString(0).equals("tasks") ? "" : "|deleted")
+                        .replace("|color", t.getString(0).equals("tags") ? "" : "|color")
+                        .replace("|remind_at", t.getString(0).equals("tasks") ? "" : "|remind_at") + ") (INTEGER|TEXT|REAL) NOT NULL DEFAULT ('')?[0-9]*", "");
+                old.execSQL(sql);
+            }
+        }
+        old.execSQL("INSERT INTO statuses SELECT 1, 'To do', 0, 0, 0");
+        old.execSQL("INSERT INTO tasks(id, title, status_id, created, updated) VALUES(5, 'Old task', 1, 1, 1)");
+        old.execSQL("INSERT INTO notes(id, title, kind, created, updated) VALUES(3, 'Shopping', 0, 1, 1)");
+        old.execSQL("INSERT INTO note_items(note_id, title) VALUES(3, 'milk')");
+        try (android.database.Cursor x = old.rawQuery("SELECT * FROM tasks", null)) {
+            assertEquals("no new column yet", -1, x.getColumnIndex("goal_id"));
+        }
+        old.setVersion(4);
+        old.close();
+        DbBackup.restore(c, repo, new Prefs(c), Files.readAllBytes(f.toPath()));
+        assertEquals("Old task", repo.tasks().get(0).title);
+        assertTrue(repo.tasks().get(0).reminders.isEmpty());
+        assertEquals("milk", shown(3));
+        assertEquals(1, item(3, "milk").qty, 0);
+        notes.folder(3, "Home");
+        assertEquals("Home", notes.get(3).folder);
+    }
 }

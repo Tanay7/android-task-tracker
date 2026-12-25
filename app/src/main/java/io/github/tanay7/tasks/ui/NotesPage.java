@@ -46,6 +46,10 @@ final class NotesPage extends Page {
 
     private final Notes notes;
     private Grid grid;
+    private LinearLayout folders;
+    private View folderScroll;
+    /** The folder shown, or null for all notes. */
+    private String folder;
     private EditText search;
     private TextView nothing;
     private final Map<Long, Card> cards = new HashMap<>();
@@ -78,6 +82,13 @@ final class NotesPage extends Page {
         LinearLayout.LayoutParams sl = Kit.lp(Kit.MATCH, Kit.WRAP);
         sl.bottomMargin = Ui.dp(c, 12);
         column.addView(search, sl);
+        folders = Kit.row(c);
+        android.widget.HorizontalScrollView fs = new android.widget.HorizontalScrollView(c);
+        fs.setHorizontalScrollBarEnabled(false);
+        fs.addView(folders);
+        LinearLayout.LayoutParams fl = Kit.lp(Kit.MATCH, Kit.WRAP);
+        fl.bottomMargin = Ui.dp(c, 10);
+        column.addView(folderScroll = fs, fl);
         nothing = Kit.text(c, "", 15, R.color.text2);
         nothing.setGravity(Gravity.CENTER);
         nothing.setPadding(0, Ui.dp(c, 32), 0, 0);
@@ -85,6 +96,33 @@ final class NotesPage extends Page {
         grid = new Grid(c, 340);
         column.addView(grid, Kit.lp(Kit.MATCH, Kit.WRAP));
         return scrolling(column, 1280);
+    }
+
+    @Override
+    void save(android.os.Bundle out) {
+        out.putString("note_folder", folder);
+    }
+
+    @Override
+    void restore(android.os.Bundle in) {
+        folder = in.getString("note_folder");
+    }
+
+    private void fillFolders() {
+        List<String> names = notes.folders();
+        if (folder != null && !names.contains(folder)) folder = null;
+        folderScroll.setVisibility(names.isEmpty() ? View.GONE : View.VISIBLE);
+        folders.removeAllViews();
+        if (names.isEmpty()) return;
+        names.add(0, null);
+        for (String n : names) {
+            LinearLayout.LayoutParams lp = Kit.lp(Kit.WRAP, Kit.WRAP);
+            lp.setMarginEnd(Ui.dp(c, 8));
+            folders.addView(Kit.chip(c, n == null ? c.getString(R.string.all_notes) : n, java.util.Objects.equals(n, folder), v -> {
+                folder = n;
+                refresh();
+            }), lp);
+        }
     }
 
     // ---------------------------------------------------------------- the cards
@@ -95,14 +133,18 @@ final class NotesPage extends Page {
         List<Model.Note> all = notes.all();
         String find = search.getText().toString().trim().toLowerCase(Locale.getDefault());
         search.setVisibility(all.size() >= SEARCH_FROM || !find.isEmpty() ? View.VISIBLE : View.GONE);
+        fillFolders();
         List<Model.Note> shown = new ArrayList<>();
         // there is always a checklist to write in: it is made with the first thing on it
-        if (notes.quick() == null && find.isEmpty()) {
+        if (notes.quick() == null && find.isEmpty() && folder == null) {
             Model.Note first = new Model.Note();
             first.title = c.getString(R.string.quick_list);
             shown.add(first);
         }
-        for (Model.Note n : all) if (find.isEmpty() || Notes.text(n).toLowerCase(Locale.getDefault()).contains(find)) shown.add(n);
+        for (Model.Note n : all) {
+            if (folder != null && !folder.equals(n.folder)) continue;
+            if (find.isEmpty() || Notes.text(n).toLowerCase(Locale.getDefault()).contains(find)) shown.add(n);
+        }
         nothing.setVisibility(shown.isEmpty() ? View.VISIBLE : View.GONE);
         nothing.setText(R.string.no_notes_found);
 
@@ -151,7 +193,9 @@ final class NotesPage extends Page {
         private final TextView count;
         private final View pin;
         private final ImageButton more;
-        private final LinearLayout open = Kit.column(c), done = Kit.column(c);
+        private final LinearLayout open = Kit.column(c), done = Kit.column(c), pictures = Kit.row(c);
+        private final FlowLayout about = Kit.flow(c);
+        private final TextView total = Kit.bold(c, "", 15, R.color.text);
         private TextView text;
         EditText field;
         private boolean allOpen, allDone;
@@ -175,15 +219,23 @@ final class NotesPage extends Page {
             more = Kit.iconButton(c, R.drawable.ic_more, R.string.more_options, v -> menu(this.id));
             head.addView(more);
             view.addView(head);
+            about.setPadding(0, 0, 0, Ui.dp(c, 6));
+            view.addView(about);
+            pictures.setPadding(0, 0, 0, Ui.dp(c, 8));
             if (kind == Notes.KIND_TEXT) {
                 text = Kit.lines(Kit.text(c, "", 15, R.color.text2), 8);
                 text.setPadding(0, 0, Ui.dp(c, 6), Ui.dp(c, 4));
                 view.addView(text);
+                view.addView(pictures);
                 Kit.tappableCard(view, v -> edit(this.id));
                 return;
             }
+            view.addView(pictures);
             view.addView(open);
             view.addView(adder());
+            total.setPadding(0, Ui.dp(c, 8), Ui.dp(c, 6), 0);
+            total.setGravity(Gravity.END);
+            view.addView(total, Kit.lp(Kit.MATCH, Kit.WRAP));
             view.addView(done);
         }
 
@@ -220,6 +272,8 @@ final class NotesPage extends Page {
         private boolean add() {
             List<Model.NoteItem> items = Notes.parse(field.getText().toString());
             if (items.isEmpty()) return false;
+            Model.Note list = notes.get(id);
+            if (list != null && list.prices) for (Model.NoteItem i : items) Notes.readPrice(i);
             long to = notes.add(id, items);
             if (id == 0) {
                 // the first thing written down made the checklist: this card is now its card
@@ -233,14 +287,26 @@ final class NotesPage extends Page {
         }
 
         void fill(Model.Note n) {
-            StringBuilder key = new StringBuilder(n.title).append('\n').append(n.pinned).append(allOpen).append(allDone).append(id);
+            StringBuilder key = new StringBuilder(n.title).append('\n').append(n.pinned).append(allOpen).append(allDone).append(id)
+                    .append(n.color).append(n.folder).append(n.remindAt > System.currentTimeMillis() ? n.remindAt : 0).append(n.prices)
+                    .append(folder == null).append(n.prices ? a.prefs.currency() : "");
+            for (Model.Attachment f : n.files) key.append(' ').append(f.id);
             if (kind == Notes.KIND_TEXT) key.append(n.body);
-            for (Model.NoteItem i : n.items) key.append('\n').append(i.id).append(i.done()).append(i.title);
+            for (Model.NoteItem i : n.items) key.append('\n').append(i.id).append(i.done()).append(i.title).append(i.qty).append(' ')
+                    .append(i.price).append(i.remindAt > System.currentTimeMillis() ? i.remindAt : 0);
             if (key.toString().equals(filled)) return;
             filled = key.toString();
             title.setText(name(n));
             pin.setVisibility(n.pinned ? View.VISIBLE : View.GONE);
             more.setVisibility(id == 0 ? View.GONE : View.VISIBLE);
+            Ui.tintCard(view, n.color);
+            about.removeAllViews();
+            if (folder == null && !n.folder.isEmpty()) about.addView(Kit.meta(c, R.drawable.ic_folder, n.folder, c.getColor(R.color.text2)));
+            if (n.remindAt > System.currentTimeMillis()) {
+                about.addView(Kit.meta(c, R.drawable.ic_bell, Ui.dateTime(c, n.remindAt), c.getColor(R.color.primary)));
+            }
+            about.setVisibility(about.getChildCount() == 0 ? View.GONE : View.VISIBLE);
+            fillPictures(n);
             if (kind == Notes.KIND_TEXT) {
                 count.setText(Ui.day(c, java.time.Instant.ofEpochMilli(n.updated).atZone(java.time.ZoneId.systemDefault())
                         .toLocalDate().toEpochDay()));
@@ -248,14 +314,19 @@ final class NotesPage extends Page {
                 text.setText(n.body.length() > PREVIEW ? n.body.substring(0, PREVIEW) : n.body);
                 return;
             }
-            field.setHint(n.items.isEmpty() && (id == 0 || n.title.equals(c.getString(R.string.quick_list)))
+            double[] sums = Notes.total(n);
+            total.setVisibility(n.prices && sums[0] > 0 ? View.VISIBLE : View.GONE);
+            total.setText(sums[1] == 0 ? c.getString(R.string.list_total, Ui.money(c, sums[0]))
+                    : c.getString(R.string.list_total_left, Ui.money(c, sums[0] - sums[1]), Ui.money(c, sums[0])));
+            if (n.prices) field.setHint(R.string.add_priced_hint);
+            else field.setHint(n.items.isEmpty() && (id == 0 || n.title.equals(c.getString(R.string.quick_list)))
                     ? R.string.first_item_hint : R.string.add_item_hint);
             int ticked = n.done(), left = n.items.size() - ticked;
             count.setText(n.items.isEmpty() ? "" : c.getString(R.string.n_of_n, ticked, n.items.size()));
             open.removeAllViews();
             done.removeAllViews();
             int openShown = allOpen || left <= OPEN_SHOWN ? left : OPEN_SHOWN;
-            for (Model.NoteItem i : n.items.subList(0, openShown)) open.addView(row(i));
+            for (Model.NoteItem i : n.items.subList(0, openShown)) open.addView(row(i, n.prices));
             if (openShown < left) open.addView(showAll(left, () -> allOpen = true));
             if (ticked == 0) return;
             LinearLayout head = Kit.header(c, c.getString(R.string.ticked_n, ticked), c.getString(R.string.clear), () -> clearDone(id));
@@ -264,8 +335,33 @@ final class NotesPage extends Page {
             head.setPadding(0, Ui.dp(c, 8), Ui.dp(c, 6), 0);
             done.addView(head);
             int doneShown = allDone || ticked <= DONE_SHOWN + 1 ? ticked : DONE_SHOWN;
-            for (Model.NoteItem i : n.items.subList(left, left + doneShown)) done.addView(row(i));
+            for (Model.NoteItem i : n.items.subList(left, left + doneShown)) done.addView(row(i, n.prices));
             if (doneShown < ticked) done.addView(showAll(ticked, () -> allDone = true));
+        }
+
+        /** The first photos and drawings; a tap opens the note with all its files. */
+        private void fillPictures(Model.Note n) {
+            pictures.removeAllViews();
+            pictures.setVisibility(n.files.isEmpty() ? View.GONE : View.VISIBLE);
+            int size = Ui.dp(c, 60), shown = 0;
+            for (Model.Attachment f : n.files) {
+                if (!f.isImage() || shown == 4) continue;
+                shown++;
+                android.widget.FrameLayout tile = AttachmentBox.tileFrame(c, size);
+                android.widget.ImageView iv = new android.widget.ImageView(c);
+                tile.addView(iv, new android.widget.FrameLayout.LayoutParams(Kit.MATCH, Kit.MATCH));
+                AttachmentBox.loadThumb(iv, f, size);
+                tile.setContentDescription(f.name);
+                tile.setOnClickListener(v -> edit(id));
+                pictures.addView(tile, Kit.margins(size, size, c, 0, 0, 8, 0));
+            }
+            int more = n.files.size() - shown;
+            if (more == 0) return;
+            TextView t = Kit.meta(c, R.drawable.ic_attach, String.valueOf(more), c.getColor(R.color.text2));
+            t.setMinHeight(Ui.dp(c, 40));
+            t.setGravity(Gravity.CENTER_VERTICAL);
+            t.setOnClickListener(v -> edit(id));
+            pictures.addView(t);
         }
 
         private View showAll(int n, Runnable set) {
@@ -281,7 +377,7 @@ final class NotesPage extends Page {
             return t;
         }
 
-        private View row(Model.NoteItem i) {
+        private View row(Model.NoteItem i, boolean prices) {
             LinearLayout row = Kit.row(c);
             row.setMinimumHeight(Ui.dp(c, 46));
             CheckBox box = new CheckBox(c);
@@ -300,7 +396,24 @@ final class NotesPage extends Page {
             t.setPadding(Ui.dp(c, 2), Ui.dp(c, 6), Ui.dp(c, 8), Ui.dp(c, 6));
             t.setBackgroundResource(R.drawable.bg_drawer_item);
             t.setOnClickListener(v -> item(i));
+            boolean remind = i.remindAt > System.currentTimeMillis() && !i.done();
+            String each = prices && i.price > 0 && i.qty != 1 ? Notes.plain(i.qty) + " × " + Ui.money(c, i.price)
+                    : prices && i.price == 0 && i.qty != 1 ? Notes.plain(i.qty) + " ×" : "";
+            if (remind || !each.isEmpty()) {
+                // a second, small line under the text
+                android.text.SpannableStringBuilder b = new android.text.SpannableStringBuilder(i.title).append('\n');
+                int from = b.length();
+                b.append(each).append(remind && !each.isEmpty() ? " · " : "").append(remind ? "🔔 " + Ui.dateTime(c, i.remindAt) : "");
+                b.setSpan(new android.text.style.RelativeSizeSpan(0.8f), from, b.length(), 0);
+                b.setSpan(new android.text.style.ForegroundColorSpan(c.getColor(remind ? R.color.primary : R.color.text2)), from, b.length(), 0);
+                t.setText(b);
+            }
             row.addView(t, Kit.weight(1));
+            if (prices && i.price > 0) {
+                TextView cost = Kit.bold(c, Ui.money(c, i.cost()), 15, i.done() ? R.color.text3 : R.color.text);
+                cost.setPadding(Ui.dp(c, 4), 0, Ui.dp(c, 8), 0);
+                row.addView(cost);
+            }
             return row;
         }
     }
@@ -325,20 +438,42 @@ final class NotesPage extends Page {
         e.setText(i.title);
         e.setSelection(e.length());
         box.addView(e);
+        final Model.Note before = notes.get(i.noteId);
+        if (before == null) return;
+        EditText qty = Kit.field(c), price = Kit.field(c);
+        if (before.prices) {
+            LinearLayout row = Kit.row(c);
+            row.setPadding(0, Ui.dp(c, 10), 0, 0);
+            for (EditText f : new EditText[]{qty, price}) {
+                f.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+                f.setSelectAllOnFocus(true);
+                f.setSingleLine(true);
+                row.addView(f, Kit.weight(1));
+                if (f == qty) row.addView(Kit.hspace(c, 10));
+            }
+            qty.setHint(R.string.quantity);
+            price.setHint(R.string.price_each);
+            qty.setText(Notes.plain(i.qty));
+            if (i.price > 0) price.setText(Notes.plain(i.price));
+            box.addView(row);
+        }
         FlowLayout chips = Kit.flow(c);
         chips.setPadding(0, Ui.dp(c, 12), 0, 0);
         box.addView(chips);
         ScrollView sv = new ScrollView(c);
         sv.addView(box);
-        final Model.Note before = notes.get(i.noteId);
-        if (before == null) return;
         final AlertDialog d = BaseActivity.show(new AlertDialog.Builder(c).setTitle(R.string.edit_item).setView(sv)
                 .setPositiveButton(R.string.save, (dd, w) -> {
                     String s = e.getText().toString().trim();
                     if (!s.isEmpty() && !s.equals(i.title)) notes.edit(i, s);
+                    if (!before.prices) return;
+                    double q = Notes.number(qty.getText().toString()), each = Notes.number(price.getText().toString());
+                    if (q == 0) q = 1;
+                    if (q != i.qty || each != i.price) notes.price(i, q, each);
                 })
                 .setNegativeButton(android.R.string.cancel, null));
         if (!i.done()) {
+            chips.addView(chip(R.string.remind_me, d, () -> remind(shorter(i.title), i.remindAt, at -> notes.remind(i, at))));
             chips.addView(chip(R.string.make_task, d, () -> {
                 QuickAdd.Defaults q = new QuickAdd.Defaults();
                 q.text = e.getText().toString().trim().isEmpty() ? i.title : e.getText().toString().trim();
@@ -369,6 +504,13 @@ final class NotesPage extends Page {
         });
     }
 
+    private void remind(String title, long current, Pickers.LongCallback set) {
+        Pickers.moment(c, title, current > System.currentTimeMillis() ? current : 0, at -> {
+            set.on(at);
+            if (at > 0) a.needNotifications();
+        });
+    }
+
     private static String shorter(String s) {
         return s.length() <= 40 ? s : s.substring(0, 40).trim() + "…";
     }
@@ -393,11 +535,13 @@ final class NotesPage extends Page {
         List<Pickers.Option> options = new ArrayList<>();
         options.add(new Pickers.Option(c.getString(R.string.checklist), c.getString(R.string.checklist_sub), 0, R.drawable.ic_checklist));
         options.add(new Pickers.Option(c.getString(R.string.note), c.getString(R.string.note_sub), 0, R.drawable.ic_note));
+        options.add(new Pickers.Option(c.getString(R.string.drawing), c.getString(R.string.drawing_sub), 0, R.drawable.ic_draw));
         Pickers.choose(c, c.getString(R.string.new_note_or_list), options, -1, k -> {
             if (k == 1) edit(0);
+            else if (k == 2) a.startActivity(editor(0).putExtra(NoteActivity.EXTRA_DRAW, true));
             else Pickers.text(c, c.getString(R.string.new_checklist), "", R.string.checklist_name_hint, false, name -> {
                 search.setText("");
-                focus = notes.create(Notes.KIND_LIST, name, "");
+                focus = notes.create(Notes.KIND_LIST, name, "", folder == null ? "" : folder);
             });
         });
     }
@@ -408,7 +552,11 @@ final class NotesPage extends Page {
     }
 
     private void edit(long id) {
-        a.startActivity(new Intent(a, NoteActivity.class).putExtra(NoteActivity.EXTRA_ID, id));
+        a.startActivity(editor(id));
+    }
+
+    private Intent editor(long id) {
+        return new Intent(a, NoteActivity.class).putExtra(NoteActivity.EXTRA_ID, id).putExtra(NoteActivity.EXTRA_FOLDER, folder);
     }
 
     private void clearDone(long id) {
@@ -427,6 +575,14 @@ final class NotesPage extends Page {
         option(options, actions, R.string.rename, R.drawable.ic_edit, () -> Pickers.text(c, c.getString(R.string.rename), n.title,
                 R.string.checklist_name_hint, false, s -> notes.rename(id, s)));
         option(options, actions, n.pinned ? R.string.unpin_top : R.string.pin_top, R.drawable.ic_pin, () -> notes.pin(id, !n.pinned));
+        option(options, actions, R.string.remind_me, R.drawable.ic_bell, () -> remind(name(n), n.remindAt, at -> notes.remind(id, at)));
+        option(options, actions, R.string.color, R.drawable.ic_palette, () -> Pickers.color(c, name(n), n.color, color -> notes.color(id, color)));
+        option(options, actions, R.string.folder, R.drawable.ic_folder, () -> Pickers.name(c, name(n), notes.folders(), n.folder,
+                R.string.new_folder, R.string.no_folder, R.drawable.ic_folder, s -> notes.folder(id, s)));
+        if (list) {
+            option(options, actions, R.string.photos_and_drawings, R.drawable.ic_image, () -> edit(id));
+            option(options, actions, n.prices ? R.string.prices_off : R.string.prices_on, R.drawable.ic_money, () -> notes.prices(id, !n.prices));
+        }
         option(options, actions, R.string.share, R.drawable.ic_share, () -> share(a, n));
         if (n.done() > 0) option(options, actions, R.string.untick_all, R.drawable.ic_undo, () -> {
             notes.untickAll(id);
@@ -439,13 +595,9 @@ final class NotesPage extends Page {
             a.snack(c.getString(R.string.converted), c.getString(R.string.undo), () -> notes.restore(before));
         });
         option(options, actions, R.string.delete, R.drawable.ic_delete, () -> {
-            Runnable go = () -> {
-                notes.delete(id);
-                a.snack(c.getString(R.string.note_deleted, name(n)), c.getString(R.string.undo), () -> notes.restore(n));
-            };
-            // there is no trash for notes: ask, unless there is nothing in it
-            if (n.items.isEmpty() && n.body.isEmpty()) go.run();
-            else Ui.confirm(c, c.getString(R.string.delete_note_q, name(n)), c.getString(R.string.delete_note_msg), c.getString(R.string.delete), go);
+            keepDraft(id);
+            notes.delete(id);
+            a.snack(c.getString(R.string.moved_to_trash, name(n)), c.getString(R.string.undo), () -> notes.bringBack(id));
         });
         Pickers.choose(c, name(n), options, -1, k -> actions.get(k).run());
     }

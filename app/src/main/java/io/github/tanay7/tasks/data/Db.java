@@ -11,7 +11,7 @@ import io.github.tanay7.tasks.R;
 final class Db extends SQLiteOpenHelper {
 
     static final String NAME = "tasks.db";
-    static final int VERSION = 4;
+    static final int VERSION = 5;
 
     private final Context context;
 
@@ -53,6 +53,7 @@ final class Db extends SQLiteOpenHelper {
         createAttachments(db);
         createDependencies(db);
         createNotes(db);
+        createMore(db);
         seed(db);
     }
 
@@ -105,6 +106,47 @@ final class Db extends SQLiteOpenHelper {
         db.execSQL("CREATE INDEX IF NOT EXISTS note_items_note ON note_items(note_id)");
     }
 
+    /**
+     * Version 5: goals, habits, automatic rules and custom fields; alarms, repeated and extra
+     * reminders of a task; colours, folders, reminders, prices, files and the trash of the notes.
+     */
+    static void createMore(SQLiteDatabase db) {
+        String number = " INTEGER NOT NULL DEFAULT 0", text = " TEXT NOT NULL DEFAULT ''";
+        add(db, "tasks", "goal_id", number);
+        add(db, "tasks", "alarm", number);
+        add(db, "tasks", "nag", number);
+        add(db, "tasks", "reminders", text);
+        add(db, "tasks", "fields", text);
+        add(db, "attachments", "note_id", number);
+        for (String c : new String[]{"color", "deleted", "remind_at", "prices"}) add(db, "notes", c, number);
+        add(db, "notes", "folder", text);
+        add(db, "note_items", "remind_at", number);
+        add(db, "note_items", "qty", " REAL NOT NULL DEFAULT 1");
+        add(db, "note_items", "price", " REAL NOT NULL DEFAULT 0");
+        db.execSQL("CREATE TABLE IF NOT EXISTS goals(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,"
+                + " emoji TEXT NOT NULL DEFAULT '', color INTEGER NOT NULL DEFAULT 0, target INTEGER NOT NULL DEFAULT -1,"
+                + " notes TEXT NOT NULL DEFAULT '', done_at INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL DEFAULT 0)");
+        db.execSQL("CREATE TABLE IF NOT EXISTS habits(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,"
+                + " emoji TEXT NOT NULL DEFAULT '', color INTEGER NOT NULL DEFAULT 0, days INTEGER NOT NULL DEFAULT 127,"
+                + " target INTEGER NOT NULL DEFAULT 1, remind INTEGER NOT NULL DEFAULT -1, archived INTEGER NOT NULL DEFAULT 0,"
+                + " created INTEGER NOT NULL DEFAULT 0)");
+        db.execSQL("CREATE TABLE IF NOT EXISTS habit_log(habit_id INTEGER NOT NULL, day INTEGER NOT NULL,"
+                + " count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(habit_id, day))");
+        db.execSQL("CREATE TABLE IF NOT EXISTS custom_fields(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,"
+                + " kind INTEGER NOT NULL DEFAULT 0)");
+        db.execSQL("CREATE TABLE IF NOT EXISTS rules(id INTEGER PRIMARY KEY AUTOINCREMENT, cond INTEGER NOT NULL,"
+                + " cond_value TEXT NOT NULL DEFAULT '', act INTEGER NOT NULL, act_value TEXT NOT NULL DEFAULT '',"
+                + " enabled INTEGER NOT NULL DEFAULT 1)");
+    }
+
+    /** Adds a column, unless it is there. */
+    private static void add(SQLiteDatabase db, String table, String column, String type) {
+        try (android.database.Cursor c = db.rawQuery("PRAGMA table_info(" + table + ")", null)) {
+            while (c.moveToNext()) if (c.getString(1).equals(column)) return;
+        }
+        db.execSQL("ALTER TABLE " + table + " ADD COLUMN " + column + type);
+    }
+
     static void createAttachments(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE IF NOT EXISTS attachments(id INTEGER PRIMARY KEY AUTOINCREMENT, task_id INTEGER NOT NULL,"
                 + " name TEXT NOT NULL, mime TEXT NOT NULL DEFAULT '', file TEXT NOT NULL,"
@@ -117,5 +159,6 @@ final class Db extends SQLiteOpenHelper {
         if (oldVersion < 2) createAttachments(db);
         if (oldVersion < 3) createDependencies(db);
         if (oldVersion < 4) createNotes(db);
+        if (oldVersion < 5) createMore(db);
     }
 }

@@ -91,7 +91,7 @@ public class SettingsActivity extends BaseActivity {
                 templates, templates), null, this::manageTemplates);
         row(card, R.drawable.ic_tag, getString(R.string.tags), getString(R.string.tags_sub),
                 String.valueOf(repo.tags().size()), () -> manage(ManageActivity.TAGS));
-        int trash = repo.trash().size();
+        int trash = repo.trash().size() + repo.notes().trash().size();
         row(card, R.drawable.ic_delete, getString(R.string.trash), prefs.trashDays() > 0
                 ? getString(R.string.trash_sub, prefs.trashDays()) : getString(R.string.trash_sub_never),
                 String.valueOf(trash), () -> manage(ManageActivity.TRASH));
@@ -132,6 +132,11 @@ public class SettingsActivity extends BaseActivity {
                 pr[Math.max(0, Math.min(pr.length - 1, prefs.defaultPriority()))],
                 () -> single(R.string.default_priority, pr, prefs.defaultPriority(), i -> {
                     prefs.defaultPriority(i);
+                    build();
+                }));
+        row(card, R.drawable.ic_money, getString(R.string.currency), getString(R.string.currency_sub), prefs.currency(), () ->
+                Pickers.text(this, getString(R.string.currency), prefs.currency(), R.string.currency_hint, false, v -> {
+                    prefs.currency(v.length() > 5 ? v.substring(0, 5) : v);
                     build();
                 }));
         String[] trash = new String[TRASH_DAYS.length];

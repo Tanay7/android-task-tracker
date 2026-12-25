@@ -888,9 +888,6 @@
     <string name="converted">Changed</string>
     <string name="note_title">Title</string>
     <string name="note_hint">Write here. It saves itself.</string>
-    <string name="note_deleted">“%1$s” deleted</string>
-    <string name="delete_note_q">Delete “%1$s”?</string>
-    <string name="delete_note_msg">Notes don’t go to the trash.</string>
     <string name="search_notes">Search notes</string>
     <string name="no_notes_found">No notes found</string>
     <string name="save_to_notes">Save to Notes</string>
@@ -899,4 +896,50 @@
     <string name="sample_list">Buy a pen from Amazon\nTake a xerox of the ID card\n[x] Recharge the phone</string>
     <string name="sample_note">Gift ideas</string>
     <string name="sample_note_text">A plant for the desk\nThe book Sam talked about\nTickets for the new exhibition</string>
+
+    <!-- notes: reminders, photos and drawings, trash, colours and folders, prices, widget -->
+    <string name="remind_me">Remind me</string>
+    <string name="in_one_hour">In 1 hour</string>
+    <string name="today_at">Today</string>
+    <string name="tomorrow_morning">Tomorrow morning</string>
+    <string name="no_reminder">No reminder</string>
+    <string name="time_is_past">That time has passed. Choose a later one.</string>
+    <string name="no_color">No colour</string>
+    <string name="folder">Folder</string>
+    <string name="new_folder">New folder</string>
+    <string name="no_folder">No folder</string>
+    <string name="all_notes">All</string>
+    <string name="moved_to_trash">“%1$s” moved to the trash</string>
+    <string name="photos_and_drawings">Photos, drawings and files</string>
+    <string name="draw">Draw or write by hand</string>
+    <string name="drawing">Drawing</string>
+    <string name="drawing_sub">Draw or write with a finger or a pen</string>
+    <string name="discard_drawing_q">Discard the drawing?</string>
+    <string name="redo">Redo</string>
+    <string name="eraser">Eraser</string>
+    <string name="thin">Thin</string>
+    <string name="normal">Normal</string>
+    <string name="thick">Thick</string>
+    <string name="prices_on">Prices and total</string>
+    <string name="prices_off">Hide prices</string>
+    <string name="add_priced_hint">Milk 60, or 3 x Pen 10</string>
+    <string name="quantity">Quantity</string>
+    <string name="price_each">Price of one</string>
+    <string name="list_total">Total %1$s</string>
+    <string name="list_total_left">Left %1$s · Total %2$s</string>
+    <string name="currency">Currency sign</string>
+    <string name="currency_sub">Before prices and costs</string>
+    <string name="currency_hint">₹, $, €…</string>
+    <string name="widget_notes">Notes</string>
+    <string name="widget_notes_description">A checklist to tick off and add to</string>
+    <string name="widget_list_empty">Nothing on it yet</string>
+    <string name="widget_list_hint">Tap + to write something down</string>
+    <string name="widget_which_list">Which checklist?</string>
+    <string name="list_on_top">The one on top</string>
+    <string name="list_on_top_sub">Usually the Quick list</string>
+    <plurals name="habit_keep">
+        <item quantity="one">%1$d day done. Keep it going!</item>
+        <item quantity="other">%1$d days in a row. Keep it going!</item>
+    </plurals>
+    <string name="habit_start">Today is a good day to start.</string>
 </resources>

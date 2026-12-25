@@ -14,7 +14,7 @@ import io.github.tanay7.tasks.R;
 
 /**
  * The Notes page: checklists of small things ("buy a pen") that need no date or status, and plain
- * notes. They are apart from the tasks: no reminders, no statistics.
+ * notes. They are apart from the tasks: no due dates, no statistics.
  */
 public final class Notes {
 
@@ -28,7 +28,7 @@ public final class Notes {
             Pattern.DOTALL);
 
     private final Repo repo;
-    private List<Model.Note> cache;
+    private List<Model.Note> cache, trash;
     private int cached = -1;
 
     Notes(Repo repo) {
@@ -39,11 +39,22 @@ public final class Notes {
 
     /** Every note with its items: pinned ones first, then the newest. Don't change them. */
     public List<Model.Note> all() {
-        if (cache != null && cached == repo.version()) return cache;
-        List<Model.Note> out = new ArrayList<>();
+        read();
+        return cache;
+    }
+
+    /** Deleted notes, the latest first. */
+    public List<Model.Note> trash() {
+        read();
+        return trash;
+    }
+
+    private void read() {
+        if (cache != null && cached == repo.version()) return;
+        List<Model.Note> out = new ArrayList<>(), gone = new ArrayList<>();
         java.util.Map<Long, Model.Note> byId = new java.util.HashMap<>();
-        try (Cursor c = repo.db().rawQuery("SELECT id, title, body, kind, pinned, created, updated FROM notes"
-                + " ORDER BY pinned DESC, id DESC", null)) {
+        try (Cursor c = repo.db().rawQuery("SELECT id, title, body, kind, pinned, created, updated, color, folder, deleted,"
+                + " remind_at, prices FROM notes ORDER BY pinned DESC, id DESC", null)) {
             while (c.moveToNext()) {
                 Model.Note n = new Model.Note();
                 n.id = c.getLong(0);
@@ -53,12 +64,17 @@ public final class Notes {
                 n.pinned = c.getInt(4) != 0;
                 n.created = c.getLong(5);
                 n.updated = c.getLong(6);
-                out.add(n);
+                n.color = c.getInt(7);
+                n.folder = c.getString(8);
+                n.deleted = c.getLong(9);
+                n.remindAt = c.getLong(10);
+                n.prices = c.getInt(11) != 0;
+                (n.deleted == 0 ? out : gone).add(n);
                 byId.put(n.id, n);
             }
         }
         // what is left to do in its order, then what was ticked, the latest first
-        try (Cursor c = repo.db().rawQuery("SELECT id, note_id, title, position, done_at FROM note_items"
+        try (Cursor c = repo.db().rawQuery("SELECT id, note_id, title, position, done_at, qty, price, remind_at FROM note_items"
                 + " ORDER BY done_at > 0, done_at DESC, position, id", null)) {
             while (c.moveToNext()) {
                 Model.Note n = byId.get(c.getLong(1));
@@ -69,12 +85,32 @@ public final class Notes {
                 i.title = c.getString(2);
                 i.position = c.getInt(3);
                 i.doneAt = c.getLong(4);
+                i.qty = c.getDouble(5);
+                i.price = c.getDouble(6);
+                i.remindAt = c.getLong(7);
                 n.items.add(i);
             }
         }
+        for (Model.Attachment a : repo.noteFiles()) {
+            Model.Note n = byId.get(a.noteId);
+            if (n != null) n.files.add(a);
+        }
+        gone.sort((x, y) -> Long.compare(y.deleted, x.deleted));
         cache = Collections.unmodifiableList(out);
+        trash = Collections.unmodifiableList(gone);
         cached = repo.version();
-        return cache;
+    }
+
+    /** The names of the folders in use, in alphabetical order. */
+    public List<String> folders() {
+        java.util.TreeSet<String> names = new java.util.TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        for (Model.Note n : all()) if (!n.folder.isEmpty()) names.add(n.folder);
+        return new ArrayList<>(names);
+    }
+
+    public Model.NoteItem item(long itemId) {
+        for (Model.Note n : all()) for (Model.NoteItem i : n.items) if (i.id == itemId) return i;
+        return null;
     }
 
     public Model.Note get(long id) {
@@ -92,8 +128,13 @@ public final class Notes {
 
     /** A new, empty checklist or note. */
     public long create(int kind, String title, String body) {
+        return create(kind, title, body, "");
+    }
+
+    public long create(int kind, String title, String body, String folder) {
         long id = insert(kind, title, body, false);
-        repo.notesChanged();
+        if (folder != null && !folder.isEmpty()) folder(id, folder);
+        else repo.notesChanged();
         return id;
     }
 
@@ -141,6 +182,9 @@ public final class Notes {
             v.put("title", i.title);
             v.put("position", at++);
             v.put("done_at", i.doneAt);
+            v.put("qty", i.qty);
+            v.put("price", i.price);
+            v.put("remind_at", i.remindAt);
             repo.db().insertOrThrow("note_items", null, v);
         }
     }
@@ -184,6 +228,49 @@ public final class Notes {
         ContentValues v = new ContentValues();
         v.put("pinned", pinned ? 1 : 0);
         note(id, v);
+    }
+
+    /** 0 for no colour. */
+    public void color(long id, int color) {
+        ContentValues v = new ContentValues();
+        v.put("color", color);
+        note(id, v);
+    }
+
+    /** An empty name takes it out of its folder. */
+    public void folder(long id, String name) {
+        name = name.trim().replaceAll("\\s+", " ");
+        // the same folder, however it is written
+        for (String f : folders()) if (f.equalsIgnoreCase(name)) name = f;
+        ContentValues v = new ContentValues();
+        v.put("folder", name);
+        note(id, v);
+    }
+
+    public void prices(long id, boolean on) {
+        ContentValues v = new ContentValues();
+        v.put("prices", on ? 1 : 0);
+        note(id, v);
+    }
+
+    /** 0 for no reminder. */
+    public void remind(long id, long at) {
+        ContentValues v = new ContentValues();
+        v.put("remind_at", at);
+        note(id, v);
+    }
+
+    public void remind(Model.NoteItem i, long at) {
+        item(i, "remind_at", at);
+    }
+
+    public void price(Model.NoteItem i, double qty, double price) {
+        ContentValues v = new ContentValues();
+        v.put("qty", qty);
+        v.put("price", price);
+        repo.db().update("note_items", v, "id=?", Repo.args(i.id));
+        touch(i.noteId);
+        repo.notesChanged();
     }
 
     public void tick(Model.NoteItem i, boolean done) {
@@ -239,17 +326,45 @@ public final class Notes {
         repo.notesChanged();
     }
 
+    /** Puts a note in the trash. */
     public void delete(long id) {
+        ContentValues v = new ContentValues();
+        v.put("deleted", System.currentTimeMillis());
+        repo.db().update("notes", v, "id=?", Repo.args(id));
+        repo.notesChanged();
+    }
+
+    /** Takes a note out of the trash. */
+    public void bringBack(long id) {
+        ContentValues v = new ContentValues();
+        v.put("deleted", 0);
+        repo.db().update("notes", v, "id=?", Repo.args(id));
+        repo.notesChanged();
+    }
+
+    /** Deletes notes for good, with their files. */
+    public void purge(List<Model.Note> notes) {
+        if (notes.isEmpty()) return;
         SQLiteDatabase db = repo.db();
         db.beginTransaction();
         try {
-            db.delete("note_items", "note_id=?", Repo.args(id));
-            db.delete("notes", "id=?", Repo.args(id));
+            for (Model.Note n : notes) {
+                for (Model.Attachment a : n.files) Attachments.delete(repo.context(), a.file);
+                db.delete("attachments", "note_id=?", Repo.args(n.id));
+                db.delete("note_items", "note_id=?", Repo.args(n.id));
+                db.delete("notes", "id=?", Repo.args(n.id));
+            }
             db.setTransactionSuccessful();
         } finally {
             db.endTransaction();
         }
         repo.notesChanged();
+    }
+
+    void purgeOld(long before) {
+        List<Model.Note> old = new ArrayList<>();
+        for (Model.Note n : trash()) if (n.deleted < before) old.add(n);
+        purge(old);
     }
 
     /** Puts a note back as it was in {@code n} (from {@link #get} before the change): the Undo of everything here. */
@@ -265,6 +380,11 @@ public final class Notes {
             v.put("pinned", n.pinned ? 1 : 0);
             v.put("created", n.created);
             v.put("updated", n.updated);
+            v.put("color", n.color);
+            v.put("folder", n.folder);
+            v.put("deleted", n.deleted);
+            v.put("remind_at", n.remindAt);
+            v.put("prices", n.prices ? 1 : 0);
             db.replaceOrThrow("notes", null, v);
             db.delete("note_items", "note_id=?", Repo.args(n.id));
             for (Model.NoteItem i : n.items) {
@@ -274,6 +394,9 @@ public final class Notes {
                 iv.put("title", i.title);
                 iv.put("position", i.position);
                 iv.put("done_at", i.doneAt);
+                iv.put("qty", i.qty);
+                iv.put("price", i.price);
+                iv.put("remind_at", i.remindAt);
                 db.replaceOrThrow("note_items", null, iv);
             }
             db.setTransactionSuccessful();
@@ -325,9 +448,52 @@ public final class Notes {
         return out;
     }
 
+    private static final Pattern PRICED = Pattern.compile("^(?:(\\d{1,5}(?:[.,]\\d{1,3})?)\\s*[x×*]\\s+)?(.+?)"
+            + "(?:\\s+[^\\w\\s]?\\s?(\\d{1,9}(?:[.,]\\d{1,2})?))?$", Pattern.CASE_INSENSITIVE);
+
+    /** For a list with prices: "3 x Pen 10" is three pens at 10 each, "Milk 60" one at 60. */
+    public static void readPrice(Model.NoteItem i) {
+        Matcher m = PRICED.matcher(i.title);
+        if (!m.matches()) return;
+        if (m.group(1) != null) i.qty = number(m.group(1));
+        if (m.group(3) != null) i.price = number(m.group(3));
+        i.title = m.group(2).trim();
+    }
+
+    /** A number typed by hand ("2,50" as "2.50"), or 0. */
+    public static double number(String s) {
+        try {
+            double d = Double.parseDouble(s.trim().replace(',', '.'));
+            return Double.isFinite(d) && d >= 0 ? d : 0;
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    /** {everything, what is ticked} of a list with prices. */
+    public static double[] total(Model.Note n) {
+        double all = 0, ticked = 0;
+        for (Model.NoteItem i : n.items) {
+            all += i.cost();
+            if (i.done()) ticked += i.cost();
+        }
+        return new double[]{all, ticked};
+    }
+
+    /** "2" or "2.5". */
+    public static String plain(double d) {
+        java.math.BigDecimal b = java.math.BigDecimal.valueOf(d).setScale(3, java.math.RoundingMode.HALF_UP).stripTrailingZeros();
+        return b.scale() < 0 ? b.setScale(0).toPlainString() : b.toPlainString();
+    }
+
     private static String items(Model.Note n) {
         StringBuilder b = new StringBuilder();
-        for (Model.NoteItem i : n.items) b.append(b.length() > 0 ? "\n" : "").append(i.done() ? "☑ " : "☐ ").append(i.title);
+        for (Model.NoteItem i : n.items) {
+            b.append(b.length() > 0 ? "\n" : "").append(i.done() ? "☑ " : "☐ ");
+            if (n.prices && i.qty != 1) b.append(plain(i.qty)).append(" x ");
+            b.append(i.title);
+            if (n.prices && i.price > 0) b.append(' ').append(plain(i.price));
+        }
         return b.toString();
     }
 

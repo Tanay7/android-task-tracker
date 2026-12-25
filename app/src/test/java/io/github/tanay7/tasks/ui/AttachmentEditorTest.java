@@ -83,7 +83,7 @@ public class AttachmentEditorTest {
 
     private static void settle() throws Exception {
         for (int i = 0; i < 3; i++) {
-            TaskActivity.waitForFiles();
+            AttachmentBox.waitForFiles();
             idle();
         }
     }
@@ -318,5 +318,69 @@ public class AttachmentEditorTest {
         } catch (java.io.FileNotFoundException expected) {
             // only photos being taken can be written
         }
+    }
+
+    /** A drawing on a note: drawn, turned, undone, saved, shown on the Notes page, deleted for good with the note. */
+    @Test
+    public void aDrawingOnANote() throws Exception {
+        ActivityController<NoteActivity> n = Robolectric.buildActivity(NoteActivity.class, new Intent(c, NoteActivity.class)
+                .putExtra(NoteActivity.EXTRA_DRAW, true)).setup();
+        idle();
+        ShadowActivity.IntentForResult asked = shadowOf(n.get()).getNextStartedActivityForResult();
+        assertEquals(DrawActivity.class.getName(), asked.intent.getComponent().getClassName());
+
+        ActivityController<DrawActivity> d = Robolectric.buildActivity(DrawActivity.class).setup();
+        idle();
+        View sheet = null;
+        for (View v = d.get().content; sheet == null; ) sheet = ((ViewGroup) v).getChildAt(0);
+        line(sheet, 0.3f, 0.3f, 0.7f, 0.6f);
+        line(sheet, 0.3f, 0.6f, 0.7f, 0.3f);
+        line(sheet, 0.5f, 0.2f, 0.5f, 0.21f);
+        described(d.get().getWindow().getDecorView(), c.getString(R.string.undo)).performClick();
+        d.recreate();
+        idle();
+        ScreensTest.shot(d.get(), "phone-draw");
+        described(d.get().getWindow().getDecorView(), c.getString(R.string.save)).performClick();
+        assertTrue(d.get().isFinishing());
+        Intent result = shadowOf(d.get()).getResultIntent();
+        assertNotNull(DrawActivity.result(c, result));
+
+        n.get().onActivityResult(asked.requestCode, Activity.RESULT_OK, result);
+        settle();
+        Model.Note note = repo.notes().all().get(0);
+        assertEquals(1, note.files.size());
+        Model.Attachment a = note.files.get(0);
+        assertTrue(a.name, a.name.startsWith("Drawing "));
+        Bitmap b = android.graphics.BitmapFactory.decodeFile(Attachments.file(c, a.file).getPath());
+        assertEquals(1200, b.getWidth());
+        assertTrue("drawn in the middle", Color.red(b.getPixel(600, 900)) < 100);
+        assertTrue("white elsewhere", Color.red(b.getPixel(60, 60)) > 240);
+        n.get().finish();
+        n.pause().stop().destroy();
+        assertEquals("kept: it has a drawing", 1, repo.notes().all().size());
+        assertEquals("not counted for a task", 0, repo.attachments(0).size());
+
+        // in both kinds of backup, and gone with the note
+        assertTrue(repo.attachmentFiles().contains(a.file));
+        repo.notes().delete(note.id);
+        assertTrue(Attachments.file(c, a.file).isFile());
+        repo.emptyTrash();
+        assertFalse(Attachments.file(c, a.file).exists());
+        assertTrue(repo.attachmentFiles().isEmpty());
+    }
+
+    private static void line(View v, float x1, float y1, float x2, float y2) {
+        long t = android.os.SystemClock.uptimeMillis();
+        int w = v.getWidth(), h = v.getHeight();
+        // the sheet is in the middle, as big as fits
+        float s = Math.min(w / 1200f, h / 2000f), left = (w - 1200 * s) / 2, top = (h - 2000 * s) / 2;
+        for (int i = 0; i <= 10; i++) {
+            int action = i == 0 ? android.view.MotionEvent.ACTION_DOWN : i == 10 ? android.view.MotionEvent.ACTION_UP : android.view.MotionEvent.ACTION_MOVE;
+            float x = left + 1200 * s * (x1 + (x2 - x1) * i / 10), y = top + 2000 * s * (y1 + (y2 - y1) * i / 10);
+            android.view.MotionEvent e = android.view.MotionEvent.obtain(t, t + i * 10, action, x, y, 0);
+            v.dispatchTouchEvent(e);
+            e.recycle();
+        }
+        idle();
     }
 }

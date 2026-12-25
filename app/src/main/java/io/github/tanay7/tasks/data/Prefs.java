@@ -65,6 +65,19 @@ public final class Prefs {
     public int reminderTime() { return i("remind_time", 9 * 60); }
     public void reminderTime(int v) { put("remind_time", v); }
     /** What is typed on the Notes page and not added yet (on this phone only). */
+    /** The sign before prices: the phone's own currency unless another is chosen. */
+    public String currency() {
+        String s = sp.getString("currency", null);
+        if (s != null) return s;
+        try {
+            return java.util.Currency.getInstance(java.util.Locale.getDefault()).getSymbol();
+        } catch (RuntimeException e) {
+            // a language without a country
+            return "";
+        }
+    }
+    public void currency(String v) { put("currency", v); }
+
     public String noteDrafts() { return sp.getString("note_drafts", ""); }
     public void noteDrafts(String v) { if (!v.equals(noteDrafts())) put("note_drafts", v); }
     public boolean confirmDelete() { return b("confirm_delete", false); }
@@ -189,7 +202,7 @@ public final class Prefs {
             {"theme", 'i', 0, THEME_COUNT - 1}, {"accent", 'i', 0, 51}, {"font", 's'}, {"text_size", 'i', 0, 4},
             {"compact", 'b'},
             // behaviour
-            {"start_tab", 'i', 0, 5}, {"week_sunday", 'b'}, {"confirm_delete", 'b'}, {"haptics", 'b'}, {"swipe", 'b'},
+            {"start_tab", 'i', 0, 5}, {"week_sunday", 'b'}, {"confirm_delete", 'b'}, {"haptics", 'b'}, {"swipe", 'b'}, {"currency", 's'},
             {"board_cancelled", 'b'}, {"default_priority", 'i', 0, Model.P_URGENT}, {"trash_days", 'i', 0, 3650},
             // notifications
             {"remind_time", 'i', 0, 24 * 60 - 1}, {"digest", 'b'}, {"digest_time", 'i', 0, 24 * 60 - 1},

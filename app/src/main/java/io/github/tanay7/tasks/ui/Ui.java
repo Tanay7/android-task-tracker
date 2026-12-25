@@ -255,6 +255,33 @@ final class Ui {
     }
 
     /** A colour with an alpha (0–255). */
+    /** An amount in the currency chosen in Settings, without needless decimals. */
+    static String money(Context c, double amount) {
+        java.text.NumberFormat f = java.text.NumberFormat.getNumberInstance();
+        boolean whole = Math.abs(amount - Math.rint(amount)) < 0.005;
+        f.setMinimumFractionDigits(whole ? 0 : 2);
+        f.setMaximumFractionDigits(whole ? 0 : 2);
+        String symbol = new io.github.tanay7.tasks.data.Prefs(c).currency();
+        return symbol.length() > 1 ? symbol + " " + f.format(amount) : symbol + f.format(amount);
+    }
+
+    /** A card in a light shade of a colour (0 for a plain card). */
+    static void tintCard(View card, int color) {
+        Context c = card.getContext();
+        card.setBackgroundResource(R.drawable.bg_card);
+        if (color == 0) return;
+        android.graphics.drawable.GradientDrawable d = (android.graphics.drawable.GradientDrawable) card.getBackground().mutate();
+        int ink = Appearance.ink(color), base = c.getColor(R.color.surface);
+        d.setColor(mix(base, ink, 0.16f));
+        d.setStroke(dp(c, 1), mix(base, ink, 0.45f));
+    }
+
+    static int mix(int a, int b, float part) {
+        return android.graphics.Color.rgb(Math.round(android.graphics.Color.red(a) * (1 - part) + android.graphics.Color.red(b) * part),
+                Math.round(android.graphics.Color.green(a) * (1 - part) + android.graphics.Color.green(b) * part),
+                Math.round(android.graphics.Color.blue(a) * (1 - part) + android.graphics.Color.blue(b) * part));
+    }
+
     static int alpha(int color, int a) {
         return (color & 0x00FFFFFF) | (a << 24);
     }

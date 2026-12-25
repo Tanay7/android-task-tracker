@@ -123,6 +123,15 @@ abstract class BaseActivity extends Activity {
      * screens. Returns the column to fill.
      */
     protected LinearLayout screen(CharSequence title) {
+        return screen(title, true);
+    }
+
+    /** The same without scrolling and at full width: for one big thing that fills the screen. */
+    protected LinearLayout fullScreen(CharSequence title) {
+        return screen(title, false);
+    }
+
+    private LinearLayout screen(CharSequence title, boolean scrolls) {
         LinearLayout root = Kit.column(this);
         root.setBackgroundColor(getColor(R.color.bg));
         appbar = Kit.row(this);
@@ -142,6 +151,14 @@ abstract class BaseActivity extends Activity {
         root.addView(appbar, Kit.lp(Kit.MATCH, Kit.WRAP));
 
         frame = new FrameLayout(this);
+        root.addView(frame, new LinearLayout.LayoutParams(Kit.MATCH, 0, 1));
+        if (!scrolls) {
+            content = Kit.column(this);
+            frame.addView(content, new FrameLayout.LayoutParams(Kit.MATCH, Kit.MATCH));
+            setContentView(root);
+            Ui.applyInsets(root, appbar, content);
+            return content;
+        }
         scroll = new ScrollView(this);
         scroll.setClipToPadding(false);
         scroll.setFillViewport(true);
@@ -151,7 +168,6 @@ abstract class BaseActivity extends Activity {
         Ui.limitWidth(content, 760);
         scroll.addView(content, new FrameLayout.LayoutParams(Kit.MATCH, Kit.WRAP));
         frame.addView(scroll, new FrameLayout.LayoutParams(Kit.MATCH, Kit.MATCH));
-        root.addView(frame, new LinearLayout.LayoutParams(Kit.MATCH, 0, 1));
         setContentView(root);
         Ui.applyInsets(root, appbar, content);
         return content;
@@ -168,6 +184,19 @@ abstract class BaseActivity extends Activity {
         b.setImageTintList(android.content.res.ColorStateList.valueOf(getColor(R.color.text)));
         actions.addView(b);
         return b;
+    }
+
+    /** Asks to show notifications, when something needs them and they are off; also tells about exact alarms once. */
+    protected void needNotifications() {
+        if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 90);
+            return;
+        }
+        android.app.AlarmManager am = getSystemService(android.app.AlarmManager.class);
+        if (am != null && !am.canScheduleExactAlarms() && !prefs.raw().getBoolean("told_exact", false)) {
+            prefs.raw().edit().putBoolean("told_exact", true).apply();
+            Ui.toast(this, getString(R.string.exact_alarm_hint));
+        }
     }
 
     /** A short message at the bottom with an optional action (Undo). */

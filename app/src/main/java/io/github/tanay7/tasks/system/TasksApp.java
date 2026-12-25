@@ -23,15 +23,33 @@ public class TasksApp extends Application {
         ProblemReports.install(this);
         Reminders.createChannels(this);
         final Handler main = new Handler(Looper.getMainLooper());
-        final boolean[] widgetPosted = {false};
-        Repo.hooks = (c, ids) -> {
-            Reminders.onChanged(c, ids);
-            // many changes in a row (bulk edits) update the widget once
-            if (!widgetPosted[0]) {
-                widgetPosted[0] = true;
+        Repo.hooks = new Repo.Hooks() {
+            private boolean widgetPosted, notesPosted;
+
+            @Override
+            public void onTasksChanged(android.content.Context c, java.util.Collection<Long> ids) {
+                Reminders.onChanged(c, ids);
+                // many changes in a row (bulk edits) update the widget once
+                if (!widgetPosted) {
+                    widgetPosted = true;
+                    main.post(() -> {
+                        widgetPosted = false;
+                        TaskWidget.updateAll(c);
+                    });
+                }
+                // everything changed: a restore, or deleting it all
+                if (ids.isEmpty()) onNotesChanged(c);
+            }
+
+            @Override
+            public void onNotesChanged(android.content.Context c) {
+                if (notesPosted) return;
+                notesPosted = true;
                 main.post(() -> {
-                    widgetPosted[0] = false;
-                    TaskWidget.updateAll(c);
+                    notesPosted = false;
+                    NoteAlarms.schedule(c);
+                    NoteAlarms.tidy(c);
+                    NotesWidget.updateAll(c);
                 });
             }
         };
@@ -41,6 +59,7 @@ public class TasksApp extends Application {
             if (prefs.trashDays() > 0) repo.purgeOldTrash(prefs.trashDays());
             boolean dropped = Reminders.dropOldAlarms(this);
             Reminders.scheduleAll(this);
+            NoteAlarms.schedule(this);
             AutoBackup.schedule(this);
             if (dropped) {
                 Focus.restore(this);

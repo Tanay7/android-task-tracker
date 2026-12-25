@@ -28,6 +28,12 @@ public class AlarmReceiver extends BroadcastReceiver {
     static final String ACTION_TOMORROW = "io.github.tanay7.tasks.TOMORROW";
     static final String ACTION_STOP_TIMER = "io.github.tanay7.tasks.STOP_TIMER";
 
+    static final String ACTION_NOTES = "io.github.tanay7.tasks.NOTES";
+    static final String ACTION_NOTE_SNOOZE = "io.github.tanay7.tasks.NOTE_SNOOZE";
+    static final String ACTION_ITEM_DONE = "io.github.tanay7.tasks.ITEM_DONE";
+    static final String ACTION_ITEM_SNOOZE = "io.github.tanay7.tasks.ITEM_SNOOZE";
+    static final String ACTION_HABIT_DONE = "io.github.tanay7.tasks.HABIT_DONE";
+
     @Override
     public void onReceive(Context c, Intent intent) {
         String action = intent.getAction();
@@ -72,6 +78,15 @@ public class AlarmReceiver extends BroadcastReceiver {
                 }
                 break;
             }
+            case ACTION_NOTES:
+                NoteAlarms.ring(c);
+                break;
+            case ACTION_NOTE_SNOOZE:
+            case ACTION_ITEM_DONE:
+            case ACTION_ITEM_SNOOZE:
+            case ACTION_HABIT_DONE:
+                NoteAlarms.onAction(c, action, id);
+                break;
             case ACTION_STOP_TIMER:
                 repo.stopTimer(id);
                 break;
