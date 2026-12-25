@@ -72,7 +72,6 @@
     <string name="created">Created</string>
     <string name="created_updated">Created %1$s · changed %2$s</string>
     <string name="created_vs_completed">Created vs completed per week</string>
-    <string name="csv_saved">Spreadsheet saved</string>
     <plurals name="ics_saved">
         <item quantity="one">Calendar file saved with %d task</item>
         <item quantity="other">Calendar file saved with %d tasks</item>
@@ -569,6 +568,8 @@
         <item>Repeat</item>
         <item>Subtasks</item>
         <item>Notes</item>
+        <item>Start date</item>
+        <item>Goal</item>
     </string-array>
     <!-- backup & restore -->
     <string name="backup_restore">Backup &amp; restore</string>
@@ -1187,4 +1188,60 @@
     <string name="nothing_found">Nothing found</string>
     <string name="nothing_found_sub">Try fewer or shorter words.</string>
     <string name="file_of">On “%1$s”</string>
+
+    <!-- PDF, print and spreadsheets -->
+    <string name="export_print">Print or export</string>
+    <string name="export_print_sub">Tasks, notes or a report as a PDF or spreadsheet</string>
+    <string name="export_pdf">Export or print as PDF</string>
+    <string name="export_pdf_sub">A task list or report to save, share or print</string>
+    <string name="export_what">What</string>
+    <string name="export_as">As</string>
+    <string name="this_note">This note</string>
+    <string name="notes_and_lists">Notes and lists</string>
+    <string name="shown_n">Shown (%1$d)</string>
+    <string name="pdf">PDF</string>
+    <string name="spreadsheet">Spreadsheet (CSV)</string>
+    <string name="finished_too">Finished tasks too</string>
+    <string name="with_details">With notes and subtasks</string>
+    <string name="print">Print</string>
+    <string name="first_page">Picture of the first page</string>
+    <string name="table_about">A table of %1$d for Excel, Sheets or LibreOffice</string>
+    <plurals name="n_pages">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+    <string name="export_saved">Saved</string>
+    <string name="export_failed">It couldn’t be made: %1$s</string>
+    <string name="nothing_here">Nothing here.</string>
+    <string name="done_on">Done %1$s</string>
+    <string name="total_x">Total: %1$s</string>
+    <string name="streak_and_best">In a row: %1$d · Best: %2$d</string>
+    <string name="stat_finished">Finished</string>
+    <string-array name="csv_notes">
+        <item>Note</item>
+        <item>Folder</item>
+        <item>Text</item>
+        <item>Ticked</item>
+        <item>Quantity</item>
+        <item>Price</item>
+        <item>Cost</item>
+        <item>Created</item>
+        <item>Changed</item>
+    </string-array>
+    <string-array name="csv_habits">
+        <item>Habit</item>
+        <item>Date</item>
+        <item>Times</item>
+        <item>Goal</item>
+        <item>Done</item>
+    </string-array>
+    <string-array name="csv_goals">
+        <item>Goal</item>
+        <item>By</item>
+        <item>Tasks</item>
+        <item>Finished</item>
+        <item>Progress</item>
+        <item>Reached</item>
+        <item>Notes</item>
+    </string-array>
 </resources>

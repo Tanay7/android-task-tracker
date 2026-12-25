@@ -88,8 +88,8 @@ public class BackupTest {
         t.notes = "a, \"b\"";
         repo.save(t, null);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        Backup.writeCsv(repo, out, new String[]{"Title", "Status", "Priority", "Project", "Tags", "Due", "Time", "Created",
-                "Completed", "Estimate", "Tracked", "Repeat", "Subtasks", "Notes"}, new String[]{"None", "Low", "Medium", "High", "Urgent"});
+        Csv.tasks(repo, repo.tasks(), out, new String[]{"Title", "Status", "Priority", "Project", "Tags", "Due", "Time", "Created",
+                "Completed", "Estimate", "Tracked", "Repeat", "Subtasks", "Notes", "Start", "Goal"}, new String[]{"None", "Low", "Medium", "High", "Urgent"});
         String csv = new String(out.toByteArray(), StandardCharsets.UTF_8);
         assertTrue(csv, csv.contains("\"'=HYPERLINK(\"\"x\"\")\""));
         assertTrue(csv, csv.contains("\"a, \"\"b\"\"\""));

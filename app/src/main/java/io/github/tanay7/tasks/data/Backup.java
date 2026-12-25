@@ -21,7 +21,7 @@ import java.util.Map;
 
 /**
  * Readable backups (a JSON file with every task, status, project, tag, subtask and activity, and
- * the settings except the backup password) and a CSV of the tasks for spreadsheets. Database-file
+ * the settings except the backup password). Tables for spreadsheets are {@link Csv}. Database-file
  * backups are {@link DbBackup}. Files only: nothing goes online.
  */
 public final class Backup {
@@ -178,55 +178,6 @@ public final class Backup {
             if (b.size() > 64 * 1024 * 1024) throw new NotABackup("too big");
         }
         return b.toString("UTF-8");
-    }
-
-    // ------------------------------------------------------------------ CSV
-
-    /** One row per task (also finished ones; not the trash). */
-    public static void writeCsv(Repo repo, OutputStream out, String[] header, String[] priorityNames) throws IOException {
-        StringBuilder b = new StringBuilder("﻿");
-        row(b, (Object[]) header);
-        DateTimeFormatter dt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-        List<Model.Task> tasks = repo.tasks();
-        for (Model.Task t : tasks) {
-            Model.Project p = repo.project(t.projectId);
-            StringBuilder tags = new StringBuilder();
-            for (Long id : t.tagIds) {
-                Model.Tag tag = repo.tag(id);
-                if (tag == null) continue;
-                if (tags.length() > 0) tags.append(", ");
-                tags.append(tag.name);
-            }
-            row(b, t.title, repo.status(t.statusId).name,
-                    priorityNames[Math.max(0, Math.min(priorityNames.length - 1, t.priority))],
-                    p == null ? "" : p.name, tags,
-                    t.hasDue() ? LocalDate.ofEpochDay(t.due).toString() : "",
-                    t.dueTime >= 0 ? String.format(java.util.Locale.ROOT, "%02d:%02d", t.dueTime / 60, t.dueTime % 60) : "",
-                    Repo.dateTime(t.created).format(dt),
-                    t.completed > 0 ? Repo.dateTime(t.completed).format(dt) : "",
-                    t.estimate > 0 ? String.valueOf(t.estimate) : "",
-                    t.spent > 0 ? String.valueOf(Math.round(t.spent / 60.0)) : "",
-                    t.repeat, t.subTotal > 0 ? t.subDone + "/" + t.subTotal : "", t.notes);
-        }
-        out.write(b.toString().getBytes(StandardCharsets.UTF_8));
-        out.flush();
-    }
-
-    private static void row(StringBuilder b, Object... cells) {
-        for (int i = 0; i < cells.length; i++) {
-            if (i > 0) b.append(',');
-            b.append(csv(String.valueOf(cells[i])));
-        }
-        b.append("\r\n");
-    }
-
-    static String csv(String s) {
-        // a leading = + - @ would make a spreadsheet run it as a formula
-        if (!s.isEmpty() && "=+-@".indexOf(s.charAt(0)) >= 0) s = "'" + s;
-        if (s.contains(",") || s.contains("\"") || s.contains("\n") || s.contains("\r")) {
-            return "\"" + s.replace("\"", "\"\"") + "\"";
-        }
-        return s;
     }
 
     /** Count of the rows in each table, for the "Data" screen. */

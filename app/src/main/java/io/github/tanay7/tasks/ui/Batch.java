@@ -42,6 +42,13 @@ final class Batch {
                 a.refreshNow();
             });
         }
+        a.addBarAction(R.drawable.ic_print, R.string.export_print, () -> {
+            List<Model.Task> tasks = new ArrayList<>();
+            // as they are shown, then those chosen elsewhere
+            for (Model.Task t : a.currentPage().visibleTasks()) if (a.selected.contains(t.id)) tasks.add(t);
+            for (Model.Task t : repo.tasks()) if (a.selected.contains(t.id) && !tasks.contains(t)) tasks.add(t);
+            a.startActivity(ExportActivity.tasks(a, "", tasks));
+        });
         a.addBarAction(R.drawable.ic_delete, R.string.delete, () -> delete(a));
     }
 

@@ -73,6 +73,7 @@ public class TasksApp extends Application {
                 try {
                     io.github.tanay7.tasks.data.Attachments.cleanup(this, repo, DAY);
                     AttachmentProvider.cleanupCaptures(this, DAY);
+                    AttachmentProvider.cleanupExports(this, DAY);
                     ProblemReports.collectExits(this);
                 } catch (RuntimeException ignored) {
                     // tried again at the next start

@@ -119,6 +119,19 @@ final class TasksPage extends Page {
     }
 
     @Override
+    void appbarActions(LinearLayout bar) {
+        a.addBarAction(R.drawable.ic_print, R.string.export_print, () -> a.startActivity(ExportActivity.tasks(a, heading(), shown)));
+    }
+
+    /** What the list is of, for its export: the project or tag it is narrowed to. */
+    private String heading() {
+        Model.Project p = repo.project(q.project);
+        if (p != null) return p.name;
+        Model.Tag t = repo.tag(q.tag);
+        return t != null ? "#" + t.name : "";
+    }
+
+    @Override
     void onBack() {
         search.setText("");
     }

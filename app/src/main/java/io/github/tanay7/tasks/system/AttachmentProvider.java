@@ -27,12 +27,13 @@ import io.github.tanay7.tasks.data.Model;
  * <ul>
  *   <li>{@code content://…attachments/a/<file>/<name>}: an attached file, read only.</li>
  *   <li>{@code content://…attachments/capture/<file>}: a photo being taken, in the cache.</li>
+ *   <li>{@code content://…attachments/export/<file>}: a PDF or table made to be shared, read only.</li>
  * </ul>
  */
 public final class AttachmentProvider extends ContentProvider {
 
     public static final String AUTHORITY = "io.github.tanay7.tasks.attachments";
-    private static final String FILES = "a", CAPTURE = "capture";
+    private static final String FILES = "a", CAPTURE = "capture", EXPORT = "export";
 
     /** The address other apps can read an attachment at. */
     public static Uri uri(Model.Attachment a) {
@@ -60,11 +61,37 @@ public final class AttachmentProvider extends ContentProvider {
 
     /** Deletes photos the camera app was given but that were never added (older than {@code minAgeMs}). */
     public static void cleanupCaptures(Context c, long minAgeMs) {
-        File[] files = new File(c.getCacheDir(), CAPTURE).listFiles();
+        cleanup(new File(c.getCacheDir(), CAPTURE), minAgeMs);
+    }
+
+    private static void cleanup(File dir, long minAgeMs) {
+        File[] files = dir.listFiles();
         if (files == null) return;
         long now = System.currentTimeMillis();
         for (File f : files) if (now - f.lastModified() >= minAgeMs) //noinspection ResultOfMethodCallIgnored
             f.delete();
+    }
+
+    /** A place for a file made to be shared. */
+    public static File newExport(Context c, String name) {
+        File dir = new File(c.getCacheDir(), EXPORT);
+        if (!dir.isDirectory()) //noinspection ResultOfMethodCallIgnored
+            dir.mkdirs();
+        return new File(dir, name);
+    }
+
+    public static Uri exportUri(File f) {
+        return new Uri.Builder().scheme("content").authority(AUTHORITY).appendPath(EXPORT).appendPath(f.getName()).build();
+    }
+
+    private static File export(Context c, String name) {
+        // a name only, never a way to another folder
+        return name.contains("/") || name.contains("\\") || name.startsWith(".") ? null : new File(new File(c.getCacheDir(), EXPORT), name);
+    }
+
+    /** Deletes shared files older than {@code minAgeMs}: whoever got them has a copy by then. */
+    public static void cleanupExports(Context c, long minAgeMs) {
+        cleanup(new File(c.getCacheDir(), EXPORT), minAgeMs);
     }
 
     @Override
@@ -79,6 +106,7 @@ public final class AttachmentProvider extends ContentProvider {
         if (c == null || parts.size() < 2) return null;
         if (FILES.equals(parts.get(0)) && parts.size() == 3) return Attachments.file(c, parts.get(1));
         if (CAPTURE.equals(parts.get(0)) && parts.size() == 2) return capture(c, parts.get(1));
+        if (EXPORT.equals(parts.get(0)) && parts.size() == 2) return export(c, parts.get(1));
         return null;
     }
 

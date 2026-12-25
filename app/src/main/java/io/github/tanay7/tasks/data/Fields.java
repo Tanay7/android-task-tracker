@@ -27,6 +27,15 @@ public final class Fields {
         return b.toString();
     }
 
+    /** What was typed as a number ("-12.50", "2,50", "1,250", "1,25,000.50"), or NaN when it isn't one. */
+    public static double number(String s) {
+        String t = s.trim();
+        // commas between thousands (or lakhs) go; a single other one is a decimal comma
+        t = t.matches("-?\\d{1,3}(,\\d{2,3})*,\\d{3}(\\.\\d*)?") ? t.replace(",", "") : t.replace(',', '.');
+        if (!t.matches("-?(\\d+\\.?\\d*|\\.\\d+)")) return Double.NaN;
+        return Double.parseDouble(t);
+    }
+
     public static Map<Long, String> read(String json) {
         Map<Long, String> out = new TreeMap<>();
         if (json == null || json.isEmpty()) return out;

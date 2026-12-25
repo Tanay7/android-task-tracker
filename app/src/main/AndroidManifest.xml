@@ -134,6 +134,9 @@
             android:name=".ui.GoalsActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.ExportActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.ReviewActivity"
             android:exported="false" />
         <activity

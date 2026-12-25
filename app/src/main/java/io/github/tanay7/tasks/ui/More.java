@@ -23,6 +23,8 @@ final class More {
         runs.add(() -> goals(a));
         opts.add(new Pickers.Option(a.getString(R.string.weekly_review), a.getString(R.string.weekly_review_sub), blue, R.drawable.ic_trend));
         runs.add(() -> review(a));
+        opts.add(new Pickers.Option(a.getString(R.string.export_print), a.getString(R.string.export_print_sub), blue, R.drawable.ic_print));
+        runs.add(() -> a.startActivity(ExportActivity.open(a, ExportActivity.TASKS, 0, false)));
         opts.add(new Pickers.Option(a.getString(R.string.focus_timer), a.getString(R.string.focus_timer_sub), blue, R.drawable.ic_timer));
         runs.add(() -> a.startActivity(FocusActivity.open(a, 0)));
         Pickers.choose(a, a.getString(R.string.more_tools), opts, -1, i -> runs.get(i).run());

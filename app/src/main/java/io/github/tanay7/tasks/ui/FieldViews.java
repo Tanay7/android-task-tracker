@@ -10,8 +10,8 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 
 import io.github.tanay7.tasks.R;
+import io.github.tanay7.tasks.data.Fields;
 import io.github.tanay7.tasks.data.Model;
-import io.github.tanay7.tasks.data.Notes;
 import io.github.tanay7.tasks.data.Repo;
 
 /** Fields of one's own on tasks: a cost, a phone number, a link, a number or text. */
@@ -28,7 +28,7 @@ final class FieldViews {
 
     static String show(Context c, Model.Field f, String value) {
         if (f.kind != Model.Field.MONEY) return value;
-        double n = Notes.number(value);
+        double n = Fields.number(value);
         return Double.isNaN(n) ? value : Ui.money(c, n);
     }
 

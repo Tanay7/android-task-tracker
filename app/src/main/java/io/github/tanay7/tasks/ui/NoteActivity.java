@@ -54,6 +54,10 @@ public class NoteActivity extends BaseActivity {
         list = n != null && n.kind == Notes.KIND_LIST;
         LinearLayout c = screen(getString(list ? R.string.checklist : R.string.note));
         action(R.drawable.ic_share, R.string.share, this::share);
+        action(R.drawable.ic_print, R.string.export_print, () -> {
+            save();
+            if (id > 0) startActivity(ExportActivity.open(this, ExportActivity.NOTE, id, false));
+        });
         action(R.drawable.ic_delete, R.string.delete, this::delete);
         action(R.drawable.ic_check, R.string.save, this::finish);
         title = Kit.field(this);
