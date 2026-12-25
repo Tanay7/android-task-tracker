@@ -128,6 +128,9 @@
             android:name=".ui.ManageActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.GuideActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.HabitsActivity"
             android:exported="false" />
         <activity

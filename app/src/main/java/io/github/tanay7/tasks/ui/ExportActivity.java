@@ -81,6 +81,7 @@ public class ExportActivity extends BaseActivity {
             finished = state.getBoolean("finished");
         }
         list = screen(getString(R.string.export_print));
+        help("export");
         fill();
     }
 

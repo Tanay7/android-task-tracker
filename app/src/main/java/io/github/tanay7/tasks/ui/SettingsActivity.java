@@ -44,6 +44,7 @@ public class SettingsActivity extends BaseActivity {
     private void build() {
         int y = scroll.getScrollY();
         list.removeAllViews();
+        guide();
         appearance();
         organise();
         behaviour();
@@ -299,6 +300,14 @@ public class SettingsActivity extends BaseActivity {
         danger.setTextColor(getColor(R.color.danger));
     }
 
+    private void guide() {
+        LinearLayout card = Kit.card(this);
+        card.setPadding(Ui.dp(this, 14), Ui.dp(this, 4), Ui.dp(this, 14), Ui.dp(this, 4));
+        row(card, R.drawable.ic_help, getString(R.string.how_to_use), getString(R.string.how_to_use_sub), null,
+                () -> startActivity(GuideActivity.open(this, null)));
+        list.addView(card, Kit.lp(Kit.MATCH, Kit.WRAP));
+    }
+
     private void about() {
         LinearLayout card = section(R.string.about);
         String version;
@@ -310,7 +319,8 @@ public class SettingsActivity extends BaseActivity {
         row(card, R.drawable.ic_info, getString(R.string.app_name), getString(R.string.version_x, version), null, null);
         row(card, R.drawable.ic_sparkle, getString(R.string.built_by), null, null, null);
         row(card, R.drawable.ic_lock, getString(R.string.privacy), getString(R.string.privacy_sub), null, null);
-        row(card, R.drawable.ic_note, getString(R.string.quick_add_help), getString(R.string.quick_add_help_sub), null, null);
+        row(card, R.drawable.ic_note, getString(R.string.quick_add_help), getString(R.string.quick_add_help_sub), null,
+                () -> startActivity(GuideActivity.open(this, "quick")));
         row(card, R.drawable.ic_font, getString(R.string.licenses), getString(R.string.licenses_sub), null, null);
         int problems = io.github.tanay7.tasks.system.ProblemReports.list(this).size();
         row(card, R.drawable.ic_warning, getString(R.string.problem_reports), problems == 0 ? getString(R.string.problem_none)

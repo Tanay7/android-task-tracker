@@ -22,6 +22,7 @@ public class AppearanceActivity extends BaseActivity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         list = screen(getString(R.string.appearance));
+        help("look");
         action(R.drawable.ic_undo, R.string.reset_appearance, () -> {
             prefs.theme(Prefs.THEME_SYSTEM);
             prefs.accent(0);

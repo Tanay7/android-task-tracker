@@ -40,6 +40,7 @@ public class SearchActivity extends TaskScreen {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         LinearLayout list = screen(getString(R.string.search_all));
+        help("everything");
         field = Kit.field(this);
         field.setHint(R.string.search_all_hint);
         field.setSingleLine(true);

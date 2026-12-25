@@ -92,7 +92,8 @@ final class TasksPage extends Page {
         bar.addView(search, Kit.weight(1));
         bar.addView(Kit.iconButton(c, R.drawable.ic_help, R.string.search_tips, v -> BaseActivity.show(
                 new android.app.AlertDialog.Builder(c).setTitle(R.string.search_tips).setMessage(R.string.search_tips_text)
-                        .setPositiveButton(android.R.string.ok, null))));
+                        .setPositiveButton(android.R.string.ok, null)
+                        .setNeutralButton(R.string.guide_examples, (d, w) -> a.startActivity(GuideActivity.open(a, "search"))))));
         top.addView(bar, Kit.lp(Kit.MATCH, Kit.WRAP));
         HorizontalScrollView hs = new HorizontalScrollView(c);
         hs.setHorizontalScrollBarEnabled(false);
@@ -155,6 +156,16 @@ final class TasksPage extends Page {
     void reloadQuery() {
         q = TaskQuery.decode(a.prefs.tasksQuery());
         if (search != null && search.getText().length() > 0) search.setText("");
+    }
+
+    /** Looks for this in all tasks, without the filters that were on. */
+    void find(String text) {
+        view();
+        q.clearFilters();
+        q.text = text;
+        search.setText(text);
+        search.setSelection(text.length());
+        saveQuery();
     }
 
     private void saveQuery() {

@@ -179,6 +179,11 @@ abstract class BaseActivity extends Activity {
         else finish();
     }
 
+    /** A button that opens the guide at the topic about this screen. */
+    protected void help(String topic) {
+        action(R.drawable.ic_help, R.string.how_to_use, () -> startActivity(GuideActivity.open(this, topic)));
+    }
+
     protected ImageButton action(int icon, int description, Runnable onClick) {
         ImageButton b = Kit.iconButton(this, icon, description, v -> onClick.run());
         b.setImageTintList(android.content.res.ColorStateList.valueOf(getColor(R.color.text)));

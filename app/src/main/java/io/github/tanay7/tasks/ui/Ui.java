@@ -58,6 +58,9 @@ final class Ui {
     static void limitWidth(final View v, final int maxDp) {
         if (v == null) return;
         final int baseL = v.getPaddingLeft(), baseR = v.getPaddingRight();
+        // right from the first layout for what is as wide as the window; the listener is for the rest
+        int first = Math.max(0, (dp(v.getContext(), widthDp(v.getContext())) - baseL - baseR - dp(v.getContext(), maxDp)) / 2);
+        if (first > 0) v.setPadding(baseL + first, v.getPaddingTop(), baseR + first, v.getPaddingBottom());
         v.addOnLayoutChangeListener((view, l, t, r, b, ol, ot, or, ob) -> {
             int max = dp(view.getContext(), maxDp);
             int extra = Math.max(0, (r - l - baseL - baseR - max) / 2);

@@ -65,6 +65,7 @@ public class RestoreActivity extends BaseActivity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         list = screen(getString(R.string.restore_backup));
+        help("restore");
         if (state == null && getIntent().getBooleanExtra(EXTRA_OFFER, false)) {
             offerLatest = true;
             if (prefs.backupFolder() == null) chooseFolder();

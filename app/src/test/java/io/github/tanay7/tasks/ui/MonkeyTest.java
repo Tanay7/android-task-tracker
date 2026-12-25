@@ -48,7 +48,7 @@ public class MonkeyTest {
 
     @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
     public static Collection<Object[]> screens() {
-        String[] names = {"Main:0", "Main:1", "Main:2", "Main:3", "Main:4", "Main:5", "Calendar:1", "Calendar:2", "Calendar:3", "Note:new", "Note:existing", "Note:list", "Draw", "Habits", "Goals", "Goal:existing", "Review", "Search", "Export:0", "Export:1", "Export:3", "Edit:new", "Edit:existing", "Settings",
+        String[] names = {"Main:0", "Main:1", "Main:2", "Main:3", "Main:4", "Main:5", "Calendar:1", "Calendar:2", "Calendar:3", "Note:new", "Note:existing", "Note:list", "Draw", "Habits", "Goals", "Goal:existing", "Review", "Search", "Guide:all", "Guide:quick", "Guide:search", "Guide:examples", "Export:0", "Export:1", "Export:3", "Edit:new", "Edit:existing", "Settings",
                 "Appearance", "Manage:0", "Manage:1", "Manage:2", "Manage:3", "Manage:4", "Manage:5", "Backup", "Restore", "Lock:set",
                 "Focus:task", "Focus:running"};
         List<String> all = new ArrayList<>(Arrays.asList(names));
@@ -152,6 +152,7 @@ public class MonkeyTest {
                     : ExportActivity.open(c, Integer.parseInt(p[1]), empty ? 0 : repo.notes().all().get(0).id, false);
             case "Review": return new Intent(c, ReviewActivity.class);
             case "Search": return new Intent(c, SearchActivity.class).putExtra(SearchActivity.EXTRA_TEXT, "a");
+            case "Guide": return GuideActivity.open(c, p[1].equals("all") ? null : p[1]);
             case "Goals": return new Intent(c, GoalsActivity.class);
             case "Goal": return GoalsActivity.open(c, goalId);
             case "Settings": return new Intent(c, SettingsActivity.class);

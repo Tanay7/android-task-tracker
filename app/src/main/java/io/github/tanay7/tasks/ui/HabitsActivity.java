@@ -22,6 +22,7 @@ public class HabitsActivity extends BaseActivity implements Repo.Listener {
         super.onCreate(state);
         archived = state != null && state.getBoolean("archived");
         list = screen(getString(R.string.habits));
+        help("habits");
         action(R.drawable.ic_add, R.string.new_habit, () -> HabitViews.edit(this, repo, null));
         repo.addListener(this);
     }

@@ -27,6 +27,8 @@ final class More {
         runs.add(() -> a.startActivity(ExportActivity.open(a, ExportActivity.TASKS, 0, false)));
         opts.add(new Pickers.Option(a.getString(R.string.focus_timer), a.getString(R.string.focus_timer_sub), blue, R.drawable.ic_timer));
         runs.add(() -> a.startActivity(FocusActivity.open(a, 0)));
+        opts.add(new Pickers.Option(a.getString(R.string.how_to_use), a.getString(R.string.how_to_use_sub), blue, R.drawable.ic_help));
+        runs.add(() -> a.startActivity(GuideActivity.open(a, null)));
         Pickers.choose(a, a.getString(R.string.more_tools), opts, -1, i -> runs.get(i).run());
     }
 

@@ -28,6 +28,7 @@ public class ReviewActivity extends TaskScreen {
         super.onCreate(state);
         day = state != null ? state.getLong("day") : reviewed(this).toEpochDay();
         list = screen(getString(R.string.weekly_review));
+        help("review");
         action(R.drawable.ic_print, R.string.export_print, () -> startActivity(ExportActivity.open(this, ExportActivity.REVIEW,
                 LocalDate.ofEpochDay(day).with(TemporalAdjusters.previousOrSame(Ui.weekStart(this))).toEpochDay(), false)));
         prefs.reviewSeen(reviewed(this).toEpochDay());

@@ -32,6 +32,8 @@ import io.github.tanay7.tasks.data.Repo;
 public class MainActivity extends BaseActivity implements TaskRow.Host, Repo.Listener {
 
     public static final String EXTRA_TAB = "tab";
+    /** From the guide: what to show on that page, and the topic to lead back to. */
+    static final String EXTRA_GO = "go", EXTRA_GUIDE = "guide";
     public static final String ACTION_QUICK_ADD = "io.github.tanay7.tasks.QUICK_ADD";
 
     static final int[] TAB_NAMES = {R.string.tab_today, R.string.tab_tasks, R.string.tab_board, R.string.tab_calendar,
@@ -122,6 +124,28 @@ public class MainActivity extends BaseActivity implements TaskRow.Host, Repo.Lis
         if (intent != null && ACTION_QUICK_ADD.equals(intent.getAction())) {
             handler.post(() -> QuickAdd.show(this, repo, pages[tab].quickAddDefaults()));
         }
+        String what = intent == null ? null : intent.getStringExtra(EXTRA_GO);
+        if (what != null) handler.post(() -> go(what, intent.getStringExtra(EXTRA_GUIDE)));
+    }
+
+    /** Shows what a button or an example in the guide is about, with a way back to it. */
+    private void go(String what, String topic) {
+        CalendarPage calendar = (CalendarPage) pages[Prefs.TAB_CALENDAR];
+        long today = java.time.LocalDate.now().toEpochDay();
+        switch (what) {
+            case "month": calendar.open(CalendarPage.MONTH, today); break;
+            case "week": calendar.open(CalendarPage.WEEK, today); break;
+            case "day": calendar.open(CalendarPage.DAY, today); break;
+            case "timeline": calendar.open(CalendarPage.TIMELINE, today); break;
+            case "board": case "matrix":
+                prefs.boardMatrix(what.equals("matrix"));
+                refreshNow();
+                break;
+            default:
+                if (what.startsWith("find:")) ((TasksPage) pages[Prefs.TAB_TASKS]).find(what.substring(5));
+        }
+        Guide.Topic t = topic == null ? null : Guide.topic(this, topic);
+        if (t != null) snack(getString(R.string.guide_from, t.title), getString(R.string.guide_back), () -> startActivity(GuideActivity.open(this, topic)));
     }
 
     @Override

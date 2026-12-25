@@ -1,0 +1,1282 @@
+// The text of "How to use". See ui/Guide.java for how it is read.
+//   == an area              # id | icon | title | more words to find it by
+//   @ what to open | label  ## a heading        1. a step       - a point
+//   ! a tip                 * an example, up to the next empty line
+//   > quick add text | what it does             ? search text | what it finds
+//   : a word | what it means                    & topics to read next
+// {name} is the string of that name, so the names of buttons are always the app's own. `x` is something to type.
+
+== Start here
+
+# start | ic_play | Your first five minutes | begin new tutorial basics introduction welcome
+Add a task, finish it, and see where things are. No account and no internet: you can start right away.
+@ quickadd | Add a task now
+@ today | Open {tab_today}
+## Add your first task
+1. Tap the round *+* button at the bottom right.
+2. Write what you have to do, with the day and time in it, just as you would say it.
+3. Look at the buttons under the text: they show what was understood.
+4. Tap {add}.
+> Call mum tomorrow 6pm | The task is “Call mum”, due tomorrow at 18:00
+> Buy milk today | The task is “Buy milk”, due today
+## Finish it
+1. Find the task on the {tab_today} or {tab_tasks} page.
+2. Tap the circle in front of it. It gets a tick and moves to the finished ones.
+3. Ticked the wrong one? Tap {undo} in the bar at the bottom, or tap the circle again.
+## See more of the app at once
+- An empty app shows {add_samples} on the {tab_today} page: eight example tasks to try things on. You can also add them later under {settings}.
+- Everything you see can be tapped. Most things can also be held for more choices.
+* An evening with the app, in one minute
+1. In the evening you add `Dentist friday 10am`, `Buy milk tomorrow` and `Pay rent monthly !high`.
+2. The next morning {tab_today} shows “Buy milk”. You tick it off in the shop.
+3. On Friday the dentist is there, at 10:00.
+4. When you tick “Pay rent”, the one for next month is added by itself.
+
+! You don’t need every feature. A list with days and reminders is enough to start; come back here when you want more.
+& around, quick, examples
+
+# around | ic_home | Finding your way around | navigation pages menu buttons tabs where icons
+Six pages at the bottom (at the side on a tablet), one round button to add things, and a few buttons at the top.
+@ today | Open {tab_today}
+@ settings | Open {settings}
+## The six pages
+: {tab_today} | What needs you today: overdue, due today, habits, the next 7 days
+: {tab_tasks} | Every task, with search, filters, sorting and saved views
+: {tab_notes} | Quick lists, shopping lists, notes and drawings
+: {tab_board} | Your tasks as cards in columns, one for each status
+: {tab_calendar} | Month, week, day by the hour, and a timeline
+: {tab_stats} | How much you finish, streaks and charts
+## The buttons at the top
+: Gear | {settings}, on every page
+: Magnifier | {search_all}, on {tab_today}
+: Squares | {more_tools}, on {tab_today}: habits, goals, weekly review, printing, the focus timer and this guide
+: Printer | {export_print}, on {tab_tasks}: what is shown now
+: Pencil | {manage_statuses}, on {tab_board}
+: Calendar | Your phone’s calendar events, on {tab_calendar}
+: Sun | {go_to_today}, on {tab_calendar}
+## The round + button
+- *Tap it* to add. On {tab_notes} it makes a new list, note or drawing; everywhere else it adds a task.
+- *Hold it* for the long way: the full task editor, or on {tab_notes} a new plain note.
+- It knows where you are. On the {tab_calendar}, the new task gets the chosen day; on the {tab_board} with one project chosen, it gets that project.
+## Habits everywhere in the app
+- *Tap* a row to open it. *Tap its circle* to finish it.
+- *Hold* a row to select it, then tap others.
+- *Swipe* a task right to finish it, left to give it another day.
+- After almost every change, {undo} waits in the bar at the bottom for a few seconds.
+* Where does this go?
+1. “Buy a pen”: no day, no hurry. It goes on the {quick_list} on {tab_notes}.
+2. “Dentist on Friday at 10”: it has a day. It is a task: tap + on any other page.
+3. “Drink more water”: every day, again and again. It is a habit: squares, {habits}.
+4. “Learn to swim”: something big. It is a goal, with a few tasks to get there: squares, {goals}.
+
+! You can choose which page opens first: {settings}, {start_screen}.
+& start, rows, settings
+
+# examples | ic_magic | Real examples, start to finish | recipes examples ideas use cases student work home bills shopping
+Seven everyday jobs, each done step by step. Copy the one that is most like yours.
+@ quickadd | Add a task now
+* The monthly bills
+1. Tap + and write the text below. It repeats, is important, and lands in a “Finance” project.
+> Pay rent monthly 9am !high +Finance | Every month, 9:00, high priority
+2. Open the task and tap {reminder}, then {remind_1d}.
+3. Under {fields}, add a {field_money} field called “Cost”, and write the amount in the task.
+4. Each month, tick it off. The next month’s bill is added by itself.
+
+* The shopping list
+1. Open {tab_notes} and write “Milk” in the {quick_list}. Press Done on the keyboard, then write the next one.
+2. For a budget, tap ⋮ on the list and choose {prices_on}. Write `Milk 60` or `3 x Pen 10`.
+3. In the shop, tick things off. The bottom of the list shows what is left to pay.
+4. Afterwards tap {clear} to remove what is ticked, or ⋮ and {untick_all} to use the list again next week.
+
+* An exam
+1. On {goals}, make a goal “Pass the maths exam” with the date of the exam.
+2. Open it, tap {add_task} and add the chapters, each with its own day.
+> Revise chapter 3 next monday 5pm #study | A Monday at 17:00, tagged #study
+3. Each time you study, open the task and tap {focus}: 25 minutes of work, 5 of rest.
+4. The goal’s ring fills as you finish the chapters.
+
+* A project at work
+1. Make a project: {settings}, {projects}, then +. Give it a colour and an icon.
+2. Add the tasks. In the ones that take days, set both {start_date} and {due_date}.
+3. If one can’t start before another is ready, open it, tap {waiting_on} and choose the other.
+4. Open {tab_calendar}, then {timeline}: bars for the tasks, arrows for what waits on what.
+5. On the {tab_board}, choose the project at the top and drag cards from {status_todo} to {status_done}.
+
+* A medicine you must not forget
+1. On {habits}, tap {new_habit} and name it “Take medicine”.
+2. Tap + until it says how many times a day, and choose a {reminder} time.
+3. For a one-time dose with a loud alarm, use a task instead:
+> Take antibiotics today 8pm !urgent | Tonight at 20:00
+4. Open that task and turn on {reminder}, {alarm_style} and {nag}.
+
+* Waiting for somebody’s answer
+1. You sent an e-mail and need the reply. Add the task and set its status to {status_waiting}.
+> Reply from the landlord in 3 days !medium | Comes back to you in three days
+2. In three days it is on {tab_today}. Got the answer? Tick it. If not, swipe it left and choose a later day.
+
+* A messy Monday morning
+1. Open {tab_today} and tap {plan_my_day}.
+2. For each task choose {today}, {tomorrow}, {this_weekend} or a date. {skip} leaves it as it is.
+3. Open {tab_calendar}, {day}, and drag today’s tasks into the hours you have.
+4. Work through them. What you don’t reach shows as overdue tomorrow, with {move_to_today} next to it.
+
+& quick, lists, goals, plan
+
+== Adding and changing tasks
+
+# quick | ic_add | Quick add | new create natural language typing fast
+Write a task as you would say it. The day, time, repeat, priority, tags and project are picked out of your words.
+@ quickadd | Open quick add
+## How to use it
+1. Tap *+*. The keyboard opens.
+2. Write the task with its day, time and so on, in any order.
+3. Check the buttons under the text: {date}, {priority}, {project}, {tags} and {repeat} show what was understood.
+4. Something missing or wrong? Tap that button and choose. What you choose with a button always wins over the text.
+5. Tap {add}. Or press *Done on the keyboard*: that adds it and waits for the next task.
+6. Want more, such as notes, a photo or a reminder? Tap {details} to go on in the full editor.
+## Try these
+Tap one: quick add opens with it, so you can see what it does. Nothing is added until you tap {add}.
+> Call mum tomorrow 6pm #family !high | Tomorrow, 18:00, tag family, high priority
+> Report fri 5pm +Work | Friday, 17:00, project Work
+> Gym every mon and thu 7am | Repeats on Mondays and Thursdays at 7:00
+> Pay rent monthly !1 | Every month, urgent
+> Renew passport dec 24 | On the 24th of December
+> Water the plants every 3 days | Repeats every three days, starting today
+> Book flights in 2 weeks | Two weeks from today
+> Pick up the parcel tonight | Today at 20:00
+## Tags and projects while typing
+- Type `#` and your tags appear above the keyboard; type `+` or `@` for projects, `!` for priorities. Tap one to use it.
+- A tag or project that doesn’t exist yet is made when you add the task.
+- Use `_` for a space in a project: `+New_house` is the project “New house”.
+## Paste a list
+1. Copy several lines, from an e-mail or a chat for example.
+2. Tap + and paste them.
+3. Choose {as_checklist} for one task with subtasks, or leave it off to add one task for each line.
+* A list from a chat
+You paste three lines: “Book the hall friday”, “Order cake”, “Send invitations !high”. The button says you are adding 3 tasks. The first gets Friday, the last high priority.
+
+! If a word of the title was taken as a date (“Read The Day After Tomorrow”), tap {details} and write the title there. Nothing is picked out of the title in the full editor.
+& words, suggest, fromapps, editor
+
+# words | ic_font | Every word quick add knows | list dates times repeats syntax cheat sheet
+The full list. Capitals don’t matter, and the words can stand anywhere in the text.
+@ quickadd | Open quick add
+## Days
+: today, tod | Today
+: tomorrow, tmr, tom | Tomorrow
+: mon, tuesday, fri … | The next one of that day
+: next friday, this friday | The same: the next Friday
+: weekend, this weekend | Saturday
+: this week | Friday of this week
+: next week | Monday of next week
+: this month | The last day of this month
+: next month | The 1st of next month
+: next year | The 1st of January
+: in 3 days, in a week, in two months, in 1 year | Counted from today
+: dec 24, 24 december, 24th of dec | That date, this year or next
+: 24 dec 2027 | That date in that year
+: 2027-01-15 | Year, month, day
+You can put `on`, `by` or `due` in front: `by friday`.
+## Times
+: 5pm, 5:30pm, 9 am | With am or pm
+: 17:30 | 24-hour clock
+: at 5, at 17 | Full hours of the 24-hour clock: `at 5` is 5 in the morning
+: morning | 9:00
+: noon, midday | 12:00
+: evening | 18:00
+: tonight | Today at 20:00
+: midnight | 0:00
+A time without a day means today.
+## Repeats
+: daily, every day | {repeat_daily}
+: weekdays, every weekday | Monday to Friday
+: every weekend | Saturdays and Sundays
+: weekly, every week | Every week, on the day it is due
+: every monday, every mon and thu | On those days
+: fortnightly, every 2 weeks, every other week | Every second week
+: monthly, every month | On the same day each month
+: yearly, annually, every year | On the same date each year
+: every 3 days, every 6 months | Any number of days, weeks, months or years
+Without a day, it starts with the next day that fits, often today. To start later, write the first day as well: `jan 1 monthly`.
+## Priority, tags, project
+: !1 or !urgent | {priority_urgent}
+: !2 or !high | {priority_high}
+: !3 or !medium | {priority_medium}
+: !4 or !low | {priority_low}
+: #shopping | The tag “shopping”; use as many tags as you like
+: +Work or @Work | The project “Work”
+## Put together
+> Team lunch next week noon +Work #food | Monday of next week, 12:00
+> Dentist 24 january 10:30 !high | The 24th of January, 10:30, high priority
+> Take out the bins every other week | Every second week
+> Back up the laptop every 6 months !low | Twice a year, low priority
+& quick, repeat, organise
+
+# editor | ic_edit | The task editor, field by field | edit details form open change fields title
+Tap a task to open it. Everything a task can hold is here, from top to bottom.
+@ newtask | Open a new task
+## The fields
+: Title | What needs doing
+: {status} | Where it stands: {status_todo}, {status_in_progress}, {status_waiting} and so on
+: {priority} | {priority_none} up to {priority_urgent}
+: {due_date} | The day it must be done
+: {time} | The hour. Without it, the task is for the whole day
+: {reminder} | When the phone tells you. Needs a due date, or a date and time of its own
+: {repeat} | {repeat_daily}, {repeat_monthly} or your own rhythm
+: {project} | The one area it belongs to
+: {goal} | The bigger target it helps to reach
+: {tags} | Any number of labels
+: {waiting_on} | Tasks that must be finished first
+: {start_date} | When you mean to begin. The {timeline} draws the bar from here
+: {estimate} | How long you think it takes
+: {pin_task} | Keeps it on the {tab_today} page, even without a date
+: {subtasks} | The small steps, each with its own tick
+: {attachments} | Photos and files
+: {notes} | Anything else. No limit
+: {time_tracking} | A timer, and time added by hand
+: {activity} | What happened to the task, and when
+## Save or leave
+1. Change what you like. Nothing is saved yet.
+2. Tap the tick at the top right to {save}.
+3. Go back without saving and the app asks: {save}, {discard} or stay.
+On a saved task, attachments and tracked time are kept at once.
+## The buttons at the top
+- {duplicate}: a copy, with its subtasks and files, to change a little.
+- {share}: the task as text, for a message or an e-mail.
+- {delete}: to the {trash}, where it can be brought back.
+- {templates}: the bookmark. Save this task as a pattern, or fill it in from one.
+* A task that uses most of it
+Title “Hand in the tax papers”. {priority}: {priority_high}. {due_date}: the 30th, {reminder}: {remind_1d}. {project}: Finance. {estimate}: 2 h. {subtasks}: “Find the receipts; Fill in the form; Ask Sam to check”. {attachments}: a photo of the letter. {notes}: the reference number.
+
+& subtasks, reminders, files, fields
+
+# rows | ic_checklist | Finish, move, select many | swipe gestures hold long press bulk multiple done tick reschedule
+What you can do right in a list, without opening a task.
+@ tasks | Open {tab_tasks}
+## One task
+- *Tap the circle*: done. Tap again: not done.
+- *Swipe right*: done.
+- *Swipe left*: choose another day.
+- *Tap the row*: open it.
+Swiping can be turned off: {settings}, {swipe_tasks}.
+## Many tasks at once
+1. *Hold* a task until it is selected.
+2. Tap the others you want, or tap the {select_all} button at the top.
+3. Use the buttons at the top: {mark_done}, {status}, {due_date}, {priority}, {project}, {add_tag}, {pin}, {export_print}, {delete}. Swipe that bar sideways if some don’t fit.
+4. Tap the cross or go back to stop selecting.
+* Move Friday’s leftovers to Monday
+1. On {tab_tasks}, hold the first task, then tap the other four.
+2. Tap the calendar button at the top and choose Monday.
+3. All five move. Changed your mind? {undo} puts all five back.
+
+## What the small signs in a row mean
+- A flag: the priority. Red text: overdue.
+- A lock with {blocked}: it waits for another task.
+- Arrows in a circle: it repeats. A bell: it has a reminder.
+- 2/5: two of five subtasks are done. A paperclip: files.
+& editor, trash, waiting
+
+# repeat | ic_repeat | Tasks that repeat | recurring daily weekly monthly yearly again every custom
+Bills, bins, birthdays: tick it off, and the next one appears by itself.
+@ newtask | Open a new task
+## Make a task repeat
+1. Write it in quick add (`every monday`), or open the task and tap {repeat}.
+2. Choose one: {repeat_daily}, {repeat_weekdays}, {repeat_weekly}, every 2 weeks, {repeat_monthly} or {repeat_yearly}.
+3. For anything else tap {repeat_custom}: a number of days, weeks, months or years, the days of the week, or {repeat_last_day} of the month.
+## What happens when you finish it
+- The finished one stays in your history, and the next one is added with its new date. The bar at the bottom tells you which day.
+- If you are late, the next one is in the future. You never get a pile of old copies.
+## From the due date, or from when it’s done?
+: Normal | The next date is counted from the due date. Right for rent: always the 1st
+: {repeat_after_title} | Counted from the day you finish. Right for a haircut: 6 weeks after the last one
+* Every last day of the month
+1. Open the task, tap {repeat}, then {repeat_custom}.
+2. Choose every 1 month and {repeat_last_day}.
+3. It is due on the 31st, the 30th or the 28th, whatever the month has.
+
+* Water the plants, but only when they need it
+Set {repeat_custom}, every 4 days, and turn on {repeat_after_title}. Watered two days late? The next time is four days from today, not two.
+
+> Pay rent jan 1 monthly | On the 1st of every month, from January
+> Gym every mon wed and fri 7am | Three times a week
+> Change the water filter every 6 months | Twice a year
+! To stop a repeat, open the task and set {repeat} to {repeat_none}.
+& words, habits, reminders
+
+# reminders | ic_bell | Reminders and alarms | notification alert ring sound snooze nag alarm late
+A task can remind you once, several times, until you do it, or like an alarm clock.
+@ settings | Open {settings}
+## Set a reminder
+1. Open the task and give it a {due_date}, and a {time} if it has one.
+2. Tap {reminder} and choose: {remind_at_due}, {remind_10m}, {remind_30m}, {remind_1h}, {remind_1d}, or your own date and time.
+3. Save. The first time, Android asks whether the app may send notifications: allow it.
+A task with a date but no time reminds you at the {default_reminder_time}, 9:00 unless you change it in {settings}.
+## When it comes
+The notification has buttons, so you don’t need to open the app:
+- {mark_done}: finished.
+- {snooze_1h}: again in an hour.
+- {tomorrow}: again tomorrow.
+Tap the notification itself to open the task.
+## More than one reminder
+1. Under {reminder}, tap {more_reminders}.
+2. Tick as many as you need, for example 1 day, 1 hour and 10 minutes before. {other_time} takes any length of time.
+## {nag}
+1. Tap {nag} and choose how often: every 5, 10, 15, 30, 60 or 120 minutes.
+2. The reminder comes back until you tick the task off or tap {stop_reminding}.
+## {alarm_style}
+1. Turn on {alarm_style} in the task.
+2. At the time, it rings with the alarm sound and shows full screen, also over the lock screen.
+3. Tap {mark_done}, {stop_alarm}, or one of the {snooze_in} buttons: 10 minutes or 1 hour.
+For the full screen, Android needs a permission. The app asks when you first turn it on; it is also under {settings}, {full_screen_alarms}.
+* A flight you must not miss
+1. Add the task below, then open it.
+> Flight to Delhi 24 january 6:30am !urgent | The date and the time of the flight
+2. {reminder}: {remind_1d}, to pack. {more_reminders}: 3 hours before, to leave.
+3. Turn on {alarm_style}, so that it wakes you.
+
+* A pill at 8, no excuses
+Due every day at 8:00, {reminder}: {remind_at_due}, {nag}: every 5 minutes. It keeps coming until you tick it.
+
+## The {daily_digest}
+{settings}, {daily_digest}: one notification each morning with what is due and overdue. Choose its time below the switch.
+! Reminders late or missing? See “When something doesn’t work”.
+& trouble, repeat, habits
+
+# subtasks | ic_list | Subtasks: small steps | checklist steps split progress
+Split a big task into steps and tick them one by one.
+@ newtask | Open a new task
+## Add steps
+1. Open the task and find {subtasks}.
+2. Write a step and press Done on the keyboard. The field is ready for the next one.
+3. In a hurry? Write several with `;` between them: `Outline; Draft; Check; Send` makes four.
+## Work with them
+- Tap the box: done. The bar shows how far you are, and the lists show it as 2/4.
+- Tap the text to change it, the arrow to move it up, the cross to remove it.
+- Save the task to keep the changes.
+* Pack for a trip
+1. Add a task “Pack for Goa”, due the evening before.
+2. In {subtasks} write `Passport; Charger; Sunscreen; Tickets`.
+3. Tick them as they go into the bag. When all four are ticked, tick the task.
+4. You travel often? Tap the bookmark and save it as a template.
+
+! A plain list with no day, such as shopping, is better on the {tab_notes} page. A task with subtasks is for things with a day or a reminder.
+& templates, lists, quick
+
+# files | ic_attach | Photos and files on a task | attachment picture camera image pdf document paperclip
+Keep the letter, the receipt or the drawing with the task it belongs to.
+@ newtask | Open a new task
+## Attach something
+1. Open the task, go to {attachments} and tap {add_attachment}.
+2. Choose {take_photo}, {choose_photos} or {choose_files}.
+3. You can choose several photos or files at once.
+## Look at it, share it, remove it
+- Tap a photo to see it full screen. From there you can open it in another app, share it or remove it.
+- Tap any other file to open it in an app that can show it.
+- Hold an attachment for the same choices.
+* A broken tap
+1. Take a photo of the tap from inside the task “Call the plumber”.
+2. When you talk to the plumber, open the photo and tap {share} to send it.
+3. Later, attach the photo of the bill as well.
+
+## Good to know
+- The app keeps its own copy. You can delete the photo from your gallery and it stays in the task.
+- Photos are made a little smaller to save space, still sharp on any screen. Other files stay as they are, up to 25 MB each.
+- Files are part of {backup_now} and of automatic backups, not of the readable backup.
+& notes, backup, fromapps
+
+# organise | ic_folder | Projects, tags and priorities | labels categories colour group folder sort
+Three ways to sort your tasks. Use one, two or all of them.
+@ projects | Open {projects}
+@ tags | Open {tags}
+## Which is which?
+: {project} | Where it belongs: Work, Home, Finance. A task has one or none
+: {tag} | What it is like: #phone, #errand, #5min. A task can have many
+: {priority} | How important it is: {priority_none}, {priority_low}, {priority_medium}, {priority_high}, {priority_urgent}
+## Projects
+1. {settings}, {projects}, then +. Or type `+Garden` in quick add: a new project is made.
+2. Give it a name, an icon and a colour. The colour shows in lists, on the board and in the timeline.
+3. Tap a project to change it, use the arrow to change the order.
+4. Finished with it? Turn on {archived}: it leaves the menus, and its tasks stay.
+## Tags
+1. Type `#errand` in quick add, or tap {tags} in the editor.
+2. {settings}, {tags}: tap one to rename it, change its colour or delete it. Tasks keep everything else.
+* Everything you can do on the phone, in one tap
+1. Give such tasks the tag #phone.
+> Call the bank #phone | A task with the tag phone
+2. You have ten minutes on the bus. On {tab_tasks}, tap {tag} and choose #phone.
+3. Use it often? Tap {save_view}, and it is one tap away.
+
+! Start with two or three projects and no tags. Add a tag only when you miss it.
+& tasks, views, rules
+
+# statuses | ic_board | Statuses: where a task stands | in progress waiting done cancelled columns workflow custom
+Every task has one status. They are also the columns of the {tab_board}.
+@ statuses | Open {statuses}
+## The ones you start with
+{status_todo}, {status_in_progress}, {status_waiting}, {status_review}, {status_done} and {status_cancelled}.
+## Change a task’s status
+- Tap {status} in the editor, drag the card on the {tab_board}, or hold tasks and use the status button.
+- The circle in a list is the quick way to {status_done}.
+## Make your own
+1. {settings}, {statuses}, then +.
+2. Name it, choose a colour, and choose what it counts as: {kind_todo}, {kind_active}, {kind_waiting}, {kind_done} or {kind_cancelled}. That decides how it is counted in progress and statistics.
+3. Use the arrow to put it in the right place.
+* A small shop
+1. Rename {status_todo} to “Ordered”.
+2. Add “Packed” and “Sent”, both counting as {kind_active}.
+3. Rename {status_done} to “Delivered”.
+4. Now each order is a card you drag from left to right.
+
+! At least one status must count as {kind_todo} and one as {kind_done}, so those keep their meaning.
+& board, waiting, organise
+
+# waiting | ic_lock | Tasks that wait for others | dependency blocked dependencies before after order
+Some things can’t start until something else is finished. The app keeps track.
+@ timeline | Open {timeline}
+## Set it
+1. Open the task that has to wait.
+2. Tap {waiting_on} and choose one or more tasks that come first.
+3. Save. It shows a lock and {blocked} until all of them are finished or cancelled.
+## See it
+- The task that others wait for says how many are waiting on it.
+- In the {timeline}, arrows go from one to the next.
+- To list everything that is stuck, search for `is:blocked` on {tab_tasks}.
+? is:blocked | Tasks that wait for another one
+* Painting the room
+1. Tasks: “Buy paint”, “Empty the room”, “Paint the walls”.
+2. In “Paint the walls”, {waiting_on}: the other two.
+3. Tick “Buy paint”: still {blocked}. Tick “Empty the room”: the lock is gone. Time to paint.
+
+! Waiting for a person, not a task? Use the status {status_waiting} instead.
+& timeline, statuses, search
+
+# templates | ic_bookmark | Templates: tasks you make often | pattern reuse copy blueprint
+Save a task as a pattern and use it again, with its steps, priority, tags and the rest.
+@ newtask | Open a new task
+## Save one
+1. Open a task that is as you want it, or make a new one.
+2. Tap the bookmark at the top, then {save_as_template}.
+3. Give it a name.
+It keeps the title, notes, priority, project, tags, repeat, estimate, subtasks, time and reminder. The due date is kept as “so many days from today”.
+## Use one
+1. Hold + for a new task.
+2. Tap the bookmark and choose the template. Everything is filled in.
+3. Change what is different this time, and save.
+* A new client
+Template “New client”: subtasks “Send the contract; Make a folder; First call; Send the invoice”, project Work, due in 7 days. For each new client: hold +, bookmark, “New client”, add the name to the title, save.
+
+## Remove one
+{settings}, {templates}: tap a template to delete it. Tasks made from it stay.
+& subtasks, repeat, editor
+
+# fields | ic_table | Your own fields | custom cost price phone link number money column
+Something your tasks need that the app doesn’t have? Add a field: a cost, a phone number, a link.
+@ fields | Open {fields}
+## Add a field
+1. {settings}, {fields}, then +. Or tap “{add_field}” in a task.
+2. Name it and choose what it holds:
+: {field_text} | A few words: “Size”, “Room”
+: {field_number} | A number: “Pages”
+: {field_money} | An amount, shown with your currency sign
+: {field_phone} | A number to call, with a button that opens the dialler
+: {field_link} | A web address, with a button that opens it
+3. Every task now has it, under {details}. Fill it in where it makes sense and leave it empty elsewhere.
+* What the renovation costs
+1. Make a {field_money} field “Cost”.
+2. Fill it in for “Paint”, “Tiles” and “Electrician”. The costs show in the task list.
+3. For the sum, use {export_print}, {spreadsheet}: “Cost” is a column of its own.
+
+* Calls to make
+Make a {field_phone} field “Phone”. In “Book the dentist”, write the number. When it is time, open the task and tap {call}.
+
+! The currency sign is under {settings}, {currency}.
+& rules, export, editor
+
+== Planning and finding
+
+# today | ic_today | The Today page | start home overview overdue due streak dashboard
+Everything that needs you now, on one page. Look here first in the morning.
+@ today | Open {tab_today}
+## From top to bottom
+- *The big card*: a ring for how much of today is done, how many are due, overdue and finished, and your {stat_streak}: the days in a row on which you finished something.
+- *Running timers*, if there are any, each with {stop}.
+- *{plan_my_day}*, when tasks are overdue or have no date.
+- *{weekly_review}*, at the end of the week.
+- *{overdue}*: what is late. {move_to_today} moves all of it to today.
+- *{habits}*: today’s habits, to tick.
+- *{due_today}*.
+- *{pinned_and_active}*: tasks you pinned, and what you started that has no date.
+- *{next_7_days}*, with a button to the calendar.
+- *Done today*: tap {show} to see them.
+* A calm morning in three steps
+1. Overdue: tap {move_to_today}, or swipe one left to choose a better day.
+2. Read through {due_today}. Too much? Swipe two of them left, to tomorrow.
+3. Start with the first. Tick it. The ring moves.
+
+! Want something always in sight? Open it and turn on {pin_task}.
+& plan, review, habits
+
+# plan | ic_magic | Plan my day | schedule overdue undated organise morning
+Goes through what is late or has no date, one task at a time, and asks when you’ll do it.
+@ today | Open {tab_today}
+## How it works
+1. On {tab_today}, tap the {plan_my_day} card. It shows when at least two tasks need a day.
+2. For the task shown, tap {today}, {tomorrow}, {this_weekend}, {next_week} or {pick_date}
+3. Or tap {done} if you did it already, or {skip} to leave it.
+4. {back} takes your last answer back.
+5. At the end you see how many changed, and {undo} puts all of them back.
+First come the overdue tasks, then up to 15 without a date. The card comes back tomorrow, or as soon as something is overdue.
+* Two minutes on Sunday evening
+“Clean the car”: {this_weekend}. “Reply to Ana”: {today}. “Learn Spanish”: {skip}. “Buy a gift”: {pick_date} and the day before the party. Four taps, and the week is sorted.
+
+& today, week, review
+
+# tasks | ic_filter | The Tasks page: filter, sort, group | list all find order show finished
+All your tasks in one list, as long or as short as you want it.
+@ tasks | Open {tab_tasks}
+## Filters
+Tap a button under the search field:
+: {status} | {filter_open}, {filter_everything} (with finished ones), or one status
+: {project} | One project, or {no_project}
+: {tag} | One tag
+: {priority} | One priority
+: {due_date} | {due_overdue}, {due_today}, {due_week}, {due_none}, {due_scheduled}
+Filters add up: project Work *and* due this week shows only what fits both. {clear_filters} takes them all away.
+## Order
+Tap the sort button:
+: {sort_smart} | Pinned first, then by day, then by priority. Finished ones last
+: {sort_due} | By day
+: {sort_priority} | Urgent first
+: {sort_created} | The last one added on top
+: {sort_updated} | The last one changed on top
+: {sort_title} | A to Z
+: {sort_status} | In the order of the board
+{reverse_order} turns any of them around.
+## Groups
+The group button puts headings in the list: by {group_status}, {group_project}, {group_due} or {group_priority}.
+* What did I finish for Work this month?
+1. {status}: {status_done}. {project}: Work.
+2. Sort: {sort_updated}.
+3. Tap the printer at the top to make a PDF of the list for your boss.
+
+The bar above the list shows how many of the tasks in it are done.
+& search, views, export
+
+# search | ic_search | Search like a pro | operators find query filter advanced hashtag due before after
+The search field on {tab_tasks} finds words, and understands short commands.
+@ tasks | Open {tab_tasks}
+## The basics
+- Words are looked up in titles, notes, projects and tags.
+- Several words: every one of them must match.
+- `"in quotes"`: exactly these words together.
+- A minus in front leaves something out: `-work`, `-#home`, `-is:done`.
+The ? next to the field shows a short version of this page.
+## Try these
+Tap one to run it on your tasks.
+? !high due:week | High priority, due in the next 7 days
+? due:overdue -#home | Late, but not at home
+? is:blocked | Waits for another task
+? has:attachments | With a photo or file
+? is:done !high | Important ones that are finished
+? due:none !none | No date and no priority: tidy these up
+## Every command
+: #work, tag:work | With that tag
+: +home, project:home | In that project
+: status:waiting | With that status
+: !urgent !high !medium !low !none | With that priority
+: due:today | Also `tomorrow`, `yesterday`, `overdue`, `week`, `month`, `none`, `any`, or a date like `2027-01-15`
+: before:2027-01-01 | Due before that day
+: after:+7 | Due more than 7 days from now
+: is:open | Also `done`, `cancelled`, `active`, `waiting`, `pinned`, `repeating`, `overdue`, `late`, `blocked`, `timer`
+: has:notes | Also `subtasks`, `attachments`, `reminder`, `due`, `estimate`, `time`, `dependencies`
+Put quotes around names with spaces: `#"to buy"`, `project:"New house"`.
+* Find that letter from the bank
+You remember a photo and the word “bank”: `bank has:attachments`. Finished long ago? Add `is:done`.
+
+! Use a search again and again? Tap {save_view}: the search is saved with it.
+& views, everything, tasks
+
+# views | ic_save | Saved views | save filter preset shortcut favourite
+Set up filters once, and get them back with one tap.
+@ tasks | Open {tab_tasks}
+## Save one
+1. On {tab_tasks}, choose filters, sorting and groups, and write a search if you like.
+2. Tap {save_view} and give it a name.
+3. It is a button at the top of the page from now on.
+## Change one
+Hold its button:
+: {rename} | Another name
+: {view_update} | Keep the filters you have now under this name
+: {view_first} | First in the row
+: {delete} | Your tasks stay
+* Three views worth having
+1. “Errands”: tag #errand, sorted by due date.
+2. “Work this week”: project Work, due in the next 7 days, grouped by due date.
+3. “Forgotten”: search `due:none`, sorted by {sort_created}, reversed. The oldest come first.
+
+& search, tasks, organise
+
+# board | ic_board | The board | kanban columns drag cards
+Your tasks as cards, in a column for each status. Move a card to move the work along.
+@ board | Open {tab_board}
+## Use it
+1. Swipe sideways to see all columns.
+2. *Hold a card* and drag it to another column. Near the edge, the board scrolls along.
+3. Or tap ⋮ on the card and choose the status.
+4. Tap *+* at the top of a column to add a task straight into it.
+5. Tap a card to open it.
+## One project at a time
+The buttons at the top show one project. Tasks you add then belong to it.
+## Your columns
+The pencil at the top opens {statuses}: rename, colour, order, or add columns. {status_cancelled} is hidden unless you turn on {settings}, {board_cancelled}.
+* Never more than three things at once
+Look at the {status_in_progress} column. More than three cards? Finish one before you drag in the next.
+
+& statuses, matrix, organise
+
+# matrix | ic_target | The priority matrix | eisenhower important urgent quadrant
+Sorts your open tasks into four boxes, by how important they are and how soon they are due.
+@ matrix | Open the matrix
+## The four boxes
+: {matrix_do} | High or urgent, and due by tomorrow. Do these now
+: {matrix_plan} | High or urgent, but not due yet. Give them a day
+: {matrix_soon} | Lower priority, due by tomorrow. Get them out of the way
+: {matrix_later} | Neither. They can wait
+## Open it
+1. On {tab_board}, tap {priority_matrix}, the first button at the top.
+2. Tap it again to go back to the columns.
+The boxes fill themselves: a task moves when its priority or date changes.
+* Is it empty at the top left?
+Good. Then take one from {matrix_plan} and do it before it becomes urgent. That box is where most of the important things wait.
+
+& board, plan, organise
+
+# calendar | ic_calendar | The calendar: month | days overview dates
+See the month, tap a day, and add to it.
+@ month | Open {month}
+## Use it
+1. Choose {month} at the top. Dots mark the days with tasks; on a wide screen you see their titles.
+2. Tap a day to see its tasks below.
+3. Tap {add} there, or +, to add a task to that day.
+4. The arrows go to other months, and the sun button comes back to today.
+- *Hold* a task in the day’s list to select it and, for example, give it another date.
+## The four views
+: {month} | The overview
+: {week} | Move tasks between days
+: {day} | Plan the hours
+: {timeline} | Long tasks and what waits on what
+The app remembers which one you used last.
+* When is there room?
+You are asked for a long meeting. Look at the month: Thursday has no dots. Tap it, tap {add}, write “Meeting with Ravi 2pm”.
+
+& week, day, timeline, phonecal
+
+# week | ic_calendar | Plan the week | drag days weekly planner
+The seven days next to or under each other. Drag tasks to where they fit.
+@ week | Open {week}
+## Use it
+1. On {tab_calendar}, choose {week}.
+2. *Hold a task* and drag it to another day. It keeps its time.
+3. Tap *+* on a day to add a task there.
+4. Overdue tasks are at the top, tasks without a date in {no_date}. Drag them into the week.
+5. Drag a task to {no_date} to take its date away.
+6. The arrows go to other weeks.
+* Friday is too full
+Six tasks on Friday, one on Wednesday. Hold two of Friday’s and drop them on Wednesday. Each time, {undo} is there for a few seconds.
+
+& day, plan, calendar
+
+# day | ic_today | Plan the day by the hour | time blocking schedule hours planner agenda
+Put your tasks into the hours of the day, so you know when you’ll do them.
+@ day | Open {day}
+## Use it
+1. On {tab_calendar}, choose {day}.
+2. At the top are the tasks with no time yet and, for today, the late ones too.
+3. *Hold one* and drag it down to the hour you want.
+4. Drag a block up or down to change its time. Drag it back to the top to take its time away.
+5. *Tap an empty hour* to add a task there.
+- A block is as long as the task’s {estimate}, or half an hour without one.
+- Today’s page has a line at the time it is now.
+* A Tuesday
+1. Give “Write the report” an {estimate} of 2 h and drag it to 9:00. It fills 9 to 11.
+2. Drag “Call the bank” to 11:00 and “Groceries” to 17:30.
+3. Tap 14:00 and write “Dentist”. The time is already filled in.
+
+! Turn on your phone’s calendar events (the calendar button) and plan around your appointments.
+& week, phonecal, focus
+
+# timeline | ic_sort | The timeline | gantt project bars dependencies start date plan
+A bar for each task, from its start to its due date. Made for things that take days or weeks.
+@ timeline | Open {timeline}
+## Use it
+1. Give your tasks a {due_date}, and a {start_date} if they take longer than a day.
+2. On {tab_calendar}, choose {timeline}.
+3. Choose {zoom_days}, {zoom_weeks} or {zoom_months}.
+4. *Hold a bar* and drag it to another date. Start and end move together.
+5. Tap a bar to open the task.
+## Read it
+- The colour is the colour of the project. Red is late, green is done.
+- An arrow goes from a task to the one that waits for it.
+* A house move in four weeks
+1. “Find a van” (week 1), “Pack” (weeks 2 to 3), “Move” (one day in week 4).
+2. In “Pack”, {waiting_on}: “Find a van”. In “Move”, {waiting_on}: “Pack”.
+3. The van takes a week longer? Drag its bar. The arrows show you what has to move as well.
+
+& waiting, calendar, organise
+
+# phonecal | ic_phone | Your phone’s calendar in the app | google calendar events appointments meetings
+See your appointments next to your tasks. The app only reads them.
+@ calendar | Open {tab_calendar}
+## Turn it on
+1. On {tab_calendar}, tap the calendar button at the top. Or: {settings}, {phone_calendar}.
+2. Android asks for permission: allow it.
+3. Your events show in all calendar views, and in {day} at their hours. Tap one to open it in your calendar app.
+4. Tap the button again to hide them.
+- Events are never changed, saved or put in a backup.
+- To get your *tasks* into another calendar, use {export_ics}.
+* No double booking
+In {day}, the meeting from your work calendar is at 10:00. You drag “Write the offer” to 11:00, after it.
+
+& day, export, privacy
+
+# everything | ic_search | Search everything | global find files notes habits goals
+One field for all of it: tasks (also finished ones), notes, lists, file names, goals and habits.
+@ search | Open {search_all}
+## Use it
+1. On {tab_today}, tap the magnifier.
+2. Write one or two words. Results come while you type, sorted into {tab_tasks}, {tab_notes}, {files} and {goals_and_habits}.
+3. Tap a kind at the top to see only those.
+4. Tap a result to open it.
+* Where did I write down the Wi-Fi code?
+Type `router`. It wasn’t a task at all: it is in a note from March. One tap and you are there.
+
+! On {tab_tasks}, the search field also knows commands such as `due:week`.
+& search, notes, files
+
+== Notes and lists
+
+# lists | ic_checklist | Quick lists and checklists | shopping buy xerox pen amazon todo samsung notes tick
+For small things that need no date: buy a pen, take a xerox, milk. Write, tick, done.
+@ notes | Open {tab_notes}
+## The quickest way
+1. Open {tab_notes}. The {quick_list} is at the top.
+2. Write in its field and press *Done* on the keyboard. Write the next one right away.
+3. Tap the box in front of something to tick it. It moves to the bottom.
+4. {clear} removes everything that is ticked.
+Pasting several lines adds one item for each.
+## Tap an item for more
+: The text | Change it
+: {remind_me} | A reminder for just this item
+: {make_task} | Opens quick add with it, to give it a day or a priority
+: {to_top} | First in the list
+: {to_other_list} | For example from {quick_list} to “Shopping”
+: Open … | If the item has a link in it
+: {delete} | With {undo}
+## More lists
+1. Tap + and choose {checklist}.
+2. Name it: “Shopping”, “Pharmacy”, “Films to see”.
+3. Tap ⋮ on a list for {rename}, {pin_top}, {color}, {folder}, {remind_me}, {share}, {untick_all}, {to_note} and {delete}.
+* Buy a pen, take a xerox
+1. Write “Buy a pen from Amazon”, Done. “Xerox of the ID card”, Done.
+2. Paste the link to the pen behind its name. Tapping the item then offers to open it.
+3. The xerox must be done by Friday? Tap it, {make_task}, add `friday 11am`, {add}. It is now a real task, with a day.
+
+* A packing list you use again
+Make a list “Weekend bag”. Tick things as you pack. Next time: ⋮, {untick_all}, and it is fresh again.
+
+& prices, notes, widgets, savenote
+
+# prices | ic_money | Shopping lists with prices | budget total cost money sum quantity
+Add up what is on a list, and see what is left to buy.
+@ notes | Open {tab_notes}
+## Use it
+1. On {tab_notes}, tap ⋮ on a list and choose {prices_on}.
+2. Write the price behind the name: `Milk 60`.
+3. Several of one thing: `3 x Pen 10` is three pens at 10 each.
+4. The bottom of the list shows the total, and how much of it is not ticked yet.
+5. Tap an item to change its {quantity} or {price_each}.
+{prices_off} in the same menu hides them; they are not lost.
+* 500 for the market
+1. `Rice 220`, `2 x Oil 95`, `Onions 40`. Total: 450. It fits.
+2. In the shop you tick rice and oil. Left: 40.
+
+! Your currency sign: {settings}, {currency}.
+& lists, export, fields
+
+# notes | ic_note | Notes, folders and colours | text write memo organise pin samsung
+For longer texts: ideas, instructions, addresses. They save themselves.
+@ notes | Open {tab_notes}
+## Write one
+1. *Hold +* on {tab_notes}, or tap it and choose {note}.
+2. Give it a title, or don’t, and write.
+3. Go back whenever you like. It is saved.
+Links in a note can be tapped.
+## Keep order
+Tap ⋮ on a note:
+: {pin_top} | Stays first
+: {color} | To see at a glance what it is
+: {folder} | Choose one or make a new one. Folders are buttons at the top of the page
+: {remind_me} | In an hour, tomorrow morning, or at a time you choose
+: {to_checklist} | Each line becomes an item to tick. {to_note} turns it back
+: {share} | As text, to any app
+: {delete} | To the {trash}, where you can get it back
+A search field appears once you have six notes.
+* Moving over from another notes app
+1. In the other app, open a note and tap Share.
+2. Choose {save_to_notes}.
+3. A list becomes a checklist, a longer text becomes a note.
+
+* Recipe today, shopping list tomorrow
+You wrote the ingredients in a note, one on each line. ⋮, {to_checklist}: now you can tick them in the shop.
+
+& lists, drawing, savenote, everything
+
+# drawing | ic_draw | Draw, and add photos to notes | sketch handwriting pen picture photo
+Write by hand, sketch a plan, or keep a photo with your note.
+@ notes | Open {tab_notes}
+## Draw
+1. On {tab_notes}, tap + and choose {drawing}. In a note, tap {draw}.
+2. Draw with a finger or a pen. Choose {thin}, {normal} or {thick}, and a colour.
+3. The {eraser} rubs out. {undo} and {redo} are at the top.
+4. Tap the tick to keep it. It is a picture in the note.
+## Photos and files
+1. Open the note and tap {add_attachment}. For a checklist: ⋮, {photos_and_drawings}.
+2. Take a photo, or choose photos or files.
+* Where the sofa goes
+Draw the room with a finger: door, window, sofa. Add a photo of the wall below it. Next to them, write the measurements.
+
+& notes, files
+
+# savenote | ic_share | Save to Notes from other apps | share clip link web copy
+Found something in a browser or chat? Send it to your notes without switching apps.
+@ notes | Open {tab_notes}
+## Two ways
+1. *Share*: in the other app tap Share, then {save_to_notes}.
+2. *Selected text*: hold a word, select the text, and choose {save_to_notes} in the menu with Copy and Paste. It may be behind the ⋮.
+## Where it goes
+- A line or two, such as a product and its link: on the checklist at the top.
+- A list with bullets: a checklist of its own.
+- Anything longer: a new note.
+* A pen on Amazon
+In the Amazon app, tap Share on the pen and choose {save_to_notes}. It is on your {quick_list}, with the link. On payday, tap it, open the link, buy, tick.
+
+! {add_to_tasks} is next to it. Use that one when it needs a day.
+& lists, fromapps
+
+== Habits, goals and time
+
+# habits | ic_flame | Habits and streaks | daily routine water exercise medicine streak
+Small things to do again and again. Tick them each day and watch the streak grow.
+@ habits | Open {habits}
+## Start one
+1. On {tab_today}, tap the squares at the top and choose {habits}.
+2. Tap one of the {ideas}, or + for your own.
+3. Give it a name and choose the days: every day, or only some.
+4. *How often a day?* Use + and −: 8 for eight glasses of water.
+5. Tap {reminder} for a time to be reminded each day it is due.
+6. Choose an icon and a colour, and save.
+## Every day
+- Tap its circle, here or on {tab_today}. With a count, each tap adds one, until it is full.
+- One tap too many? When it is full, the next tap starts it at zero.
+- *Forgot to tick yesterday?* Tap yesterday in the row of seven days.
+## See how it goes
+Tap the habit: {streak_now}, {best_streak}, the {last_30_days}, and a map of the past months. You can {edit} or {delete} it there.
+- Days that aren’t chosen don’t break the streak.
+- Today doesn’t break it either, until it is over.
+* Eight glasses of water
+1. Tap the idea “Drink water”. It is set to 8 a day.
+2. After each glass, tap the circle: 1, 2, 3 …
+3. At 8 the circle is full, and the streak is one day longer.
+
+* Gym, but not on Sunday
+New habit “Gym”, days Monday, Wednesday, Friday. {reminder}: 18:00. The other days ask nothing of you.
+
+! Taking a break? {edit}, {archived}: it is put away, and its history stays.
+& today, goals, reminders
+
+# goals | ic_target | Goals | target big plan progress project objective
+Something bigger, and the tasks that lead there. See how far you are.
+@ goals | Open {goals}
+## Make one
+1. On {tab_today}, tap the squares and choose {goals}, then +.
+2. Name it, choose an icon and colour, and a {target_date} if there is one.
+3. Write why you want it, or how you’ll know it is reached. You see it every time you open the goal.
+## Fill it
+1. Open the goal.
+2. Tap {link_tasks} to choose tasks you already have, or {add_task} for a new one.
+3. In a task, {goal} does the same.
+The ring shows how many of its tasks are finished.
+## Finish it
+Tap {mark_reached} when you are there, even if a task is left. {not_reached} takes it back.
+- Hold a task in the goal to take it out. The task stays.
+- Deleting a goal keeps its tasks.
+* Run 10 km by June
+1. Goal “Run 10 km”, date the 1st of June, why: “With Priya, in the city run”.
+2. {add_task}: “Buy shoes”, “Run 3 km”, “Run 5 km”, “Run 8 km”, each with a date.
+3. Also make a habit “Run”, three days a week. The habit keeps you going, the goal shows how far you are.
+
+& habits, organise, timeline
+
+# time | ic_history | Track your time | timer hours stopwatch worked log estimate
+See how long things really take, and how good your guesses are.
+@ tasks | Open {tab_tasks}
+## With the timer
+1. Open a saved task and go to {time_tracking}.
+2. Tap {start}. A notification shows the time running. You can leave the app.
+3. Tap {stop} there, or on {tab_today}. The time is added to the task.
+Starting the timer moves the task from {status_todo} to {status_in_progress}.
+## By hand
+{add_time} adds minutes you forgot to track, {remove_time} takes some away.
+## Compare
+1. Set an {estimate} in the task, such as 1 h 30 min.
+2. While you work, {time_tracking} shows the time against it.
+3. {tab_stats} shows the time for each project, and how close your estimates are.
+* Billing by the hour
+1. Project “Client A”. Track each task with the timer.
+2. At the end of the month: {export_print}, {spreadsheet}. The time tracked is a column.
+
+& focus, stats, export
+
+# focus | ic_timer | The focus timer | pomodoro concentrate break work session
+25 minutes of work, 5 minutes of rest, and again. Good for things you put off.
+@ focus | Open the {focus_timer}
+## Use it
+1. Open the task you want to work on, and tap {focus} under {time_tracking}.
+2. Tap {start_focus}. The ring runs for 25 minutes.
+3. When it rings, take a {short_break}. After 4 rounds comes a {long_break}.
+4. When the break is over, tap {start} for the next round.
+The time you work is added to the task.
+## The buttons
+: {pause} | Stops the clock until {resume}
+: {break_now} | Ends the round early; the time so far counts
+: {skip_break} | Goes straight on
+: {stop} | Ends it
+It runs on with the screen off or the app closed, and the notification has the same buttons.
+## Other lengths
+At the bottom of the page, {focus_lengths}: the work, the short and the long break, and after how many rounds the long one comes.
+* The tax return you’ve been avoiding
+Tell yourself: one round. Open the task, {focus}, {start_focus}, phone face down. After 25 minutes you may stop. Most days you won’t.
+
+& time, day, stats
+
+# stats | ic_pie | Statistics | charts completion rate progress productivity heatmap
+How much you finish, when, and where things get stuck.
+@ stats | Open {tab_stats}
+## Choose the time
+At the top: {period_7}, {period_30}, {period_90} or {period_all}.
+## What you see
+: {completion_rate} | How many of the tasks are finished
+: {stat_on_time} | How many of those were done by their date
+: {completed_per_day} | A bar for each day
+: {created_vs_completed} | Is the pile growing or shrinking?
+: {by_status}, {by_project}, {by_priority}, {by_tag} | How each of them is doing
+: {streaks_speed} | {current_streak}, {best_streak}, and how long a task takes you
+: {when_you_finish} | Your best weekday and hour
+: {activity} | A map of your days: the darker, the more you finished
+: {time_tracked} | By project, and how good your estimates are
+*Tap a project, priority or tag* to see its tasks.
+* What to do with it
+{when_you_finish} says you finish most on Tuesday mornings. Put the hard task there. {by_project} says “Home” is at 20%: open it and delete what you’ll never do.
+
+& review, time, habits
+
+# review | ic_trend | The weekly review | week summary look back slipped
+Ten minutes at the end of the week: what got done, what slipped, what is next.
+@ review | Open {weekly_review}
+## Use it
+1. {tab_today} offers it on the last day of the week and the first of the next. Any time: the squares, {weekly_review}.
+2. See how many tasks you finished, more or fewer than the week before, and your {best_day}.
+3. Look at {slipped}: due that week and still open. Swipe each left to give it a new day, or tap {move_to_today}.
+4. Read what is due in the week after.
+5. The arrows at the top show earlier weeks, and the printer makes a PDF.
+* Friday, ten minutes before going home
+12 finished, 3 slipped. One is no longer needed: delete it. One goes to Monday. The last has slipped three times: split it into subtasks and give it an hour on Tuesday.
+
+& plan, stats, export
+
+== Let the app help
+
+# suggest | ic_sparkle | Suggestions from past tasks | learn history automatic as before
+Write something like a task you had before, and the app offers what that one had.
+@ quickadd | Open quick add
+## Use it
+1. Write a task in quick add, for example “Pay the electricity bill”.
+2. If you had tasks like it, a line such as *✨ As before: Monday · High · #home* appears.
+3. Tap it: day, time, priority, project, tags and estimate are filled in. Or ignore it.
+It learns only from your own tasks, on your phone.
+* The third electricity bill
+You paid it on the 5th in March and April, in project Finance. In May you write “Electricity bill”: the app offers the 5th of the month and Finance. One tap.
+
+! Don’t want it? {settings}, {suggest_title}.
+& quick, rules
+
+# rules | ic_magic | Automatic rules | automation if then when trigger workflow
+“When a task has the tag #urgent, set its priority to high.” Say it once, and it happens by itself.
+@ rules | Open {rules}
+## Make one
+1. {settings}, {rules}, then +.
+2. Under {rule_when} tap and choose:
+: {has_a_tag} | For example #urgent
+: {is_in_project} | For example Work
+: {has_priority} | That one, or a higher one
+: {title_has} | Words, for example “pay”
+: {gets_status} | For example {status_waiting}
+3. Under {rule_then} tap and choose what to do: {set_priority}, {add_a_tag}, {put_in_project}, {set_due}, {pin_it}, {remind_me}, {alarm_style} or {set_status}.
+4. Save. The switch next to a rule turns it off for a while.
+## How it behaves
+- A rule runs when a task *starts* to match: when you add it, or change it so that it fits.
+- What it did can be changed by hand, and stays changed.
+- It never lowers a priority, and never replaces a date or reminder you set.
+* Five rules people like
+1. Title has “pay” → put it in Finance.
+2. Has the tag #urgent → set the priority to {priority_high}.
+3. Is in the project Work → add the tag #office.
+4. Gets the status {status_waiting} → due in 3 days, so you ask again.
+5. Has the priority {priority_urgent} → {pin_it}.
+
+& organise, suggest, fields
+
+# fromapps | ic_share | Add tasks from other apps | share selected text quick settings tile shortcut browser email
+A message, a web page, a photo: make it a task without leaving where you are.
+@ tile | {add_tile}
+## Four ways
+1. *Share*: in any app tap Share and choose {add_to_tasks}. A web page’s name becomes the task, and its link goes in the notes. Photos and files are attached.
+2. *Selected text*: select a sentence and choose {add_to_tasks} in the menu with Copy and Paste.
+3. *Quick Settings*: pull down from the top of the screen and tap {add_task}. {settings}, {add_tile} puts it there.
+4. *The app’s icon*: hold it on the home screen for {add_task}, {tab_notes}, {tab_board} and {tab_stats}.
+You are back in the other app once the task is added.
+* An e-mail that needs an answer
+Select “Please send the figures by Friday”, choose {add_to_tasks}. Quick add opens with it, and Friday is already picked up. Tap {add} and read on.
+
+* A ticket for the concert
+In the gallery, open the photo of the ticket, Share, {add_to_tasks}, write “Concert saturday 7pm”. The ticket is in the task when you stand at the door.
+
+& quick, savenote, widgets
+
+== Print, share and export
+
+# export | ic_print | PDF, printing and spreadsheets | csv excel sheets print paper share report calendar ics
+Your tasks, notes, habits and goals on paper, as a PDF, or as a table for Excel or Sheets.
+@ export | Open {export_print}
+@ export_csv | Make a spreadsheet
+## Where to start
+- The printer on {tab_tasks}: exactly the list you see, with its filters.
+- The printer in a note, in the {weekly_review}, or with tasks selected.
+- The squares on {tab_today}, {export_print}: everything.
+## Then
+1. Under {export_what} choose what: {all_tasks}, {weekly_review}, {notes_and_lists}, {habits} or {goals}.
+2. Under {export_as} choose {pdf} or {spreadsheet}.
+3. For tasks: {finished_too}, and {with_details}.
+4. For a PDF you see a picture of the first page.
+5. Tap {save} to keep the file, {share} to send it, or {print}.
+## The spreadsheet (CSV)
+One row for each task, with a column for the project, status, dates, priority, tags, time, goal and each of your own fields. Habits have a row for each day. It opens in Excel, Google Sheets and LibreOffice.
+## Into a calendar app
+{settings}, {backup_restore}, {export_ics}: your open tasks with a date, as a file that Google Calendar, Outlook and others can import. Import a newer file later, and the events are updated instead of doubled.
+* A list for the fridge
+1. {tab_tasks}, project Home, due in the next 7 days.
+2. Printer, {pdf}, {print}. On paper, each task has a box to tick.
+
+* Expenses for the year
+1. Own field “Cost”, and project Finance.
+2. {status}: {filter_everything}, project Finance, printer, {spreadsheet}, {save}.
+3. In Excel, add up the Cost column.
+
+! This is for reading and sharing. To keep your data safe, use a backup: only a backup can be restored.
+& backup, review, fields
+
+== Make it yours
+
+# look | ic_palette | Themes, fonts and text size | dark mode colour appearance background large text
+59 backgrounds, 52 accent colours, 11 fonts and 5 text sizes, with a preview while you choose.
+@ look | Open {appearance}
+## Change it
+1. {settings}, {theme_and_colors}.
+2. Choose a {background}: {theme_group_light}, {theme_group_dark}, papers, high contrast. {theme_system} follows your phone and turns dark when it does.
+3. Choose an {accent_color} for buttons and ticks. Each background brings one that suits it.
+4. Choose a {font} and a {text_size}. The preview at the top shows how it looks.
+{reset_appearance} goes back to how it was at first.
+- {compact_lists}, in {settings}: smaller rows, more tasks on the screen.
+* Easier to read
+{text_size}: {size_large}, {font}: Poppins, {background}: {theme_high_contrast}. This adds to the text size of your phone.
+
+* Easy on the battery and the eyes at night
+{background}: {theme_black}. On an OLED screen, black pixels are off.
+
+& settings, widgets
+
+# widgets | ic_home | Widgets and shortcuts | home screen launcher tile quick settings icon
+Tasks and lists on the home screen, and a button to add from anywhere.
+@ widget | {add_widget}
+@ tile | {add_tile}
+## The {tab_today} widget
+1. {settings}, {add_widget}. Or hold an empty place on the home screen, tap Widgets and choose {app_name}.
+2. It shows today’s and overdue tasks, and how much is done.
+3. Tick a task off right there, tap it to open it, or tap + to add one.
+## The {widget_notes} widget
+1. Hold an empty place on the home screen, tap Widgets, {app_name}, {widget_notes}.
+2. Choose which checklist it shows: the one on top, or one of your lists.
+3. Tick things off, and tap + to add.
+Hold a widget to make it larger or smaller.
+## The Quick Settings button
+{add_tile}: it is under the notifications then, over any app. If Android doesn’t add it, open Quick Settings, tap the pencil and drag {add_task} up.
+* In the supermarket
+Put the {widget_notes} widget with your list “Shopping” on the home screen. Unlock, tick, tick, tick. The app never opens.
+
+& fromapps, lists, lock
+
+# settings | ic_settings | Every setting explained | options preferences configure
+What each switch does, and when you might want it.
+@ settings | Open {settings}
+## {organise}
+{statuses}, {projects}, {habits}, {goals}, {templates}, {tags}, {rules}, {fields} and the {trash}. Each has its own page in this guide.
+## {behaviour}
+: {start_screen} | The page you see first
+: {week_starts} | {monday} or {sunday}, in calendars and charts
+: {phone_calendar} | Your appointments next to your tasks
+: {default_priority} | What new tasks get. {priority_none} is best for most
+: {currency} | For prices in lists and {field_money} fields
+: {empty_trash_after} | When deleted things go for good
+: {confirm_delete} | One question more before deleting
+: {swipe_tasks} | Turn it off if you swipe by accident
+: {suggest_title} | Offers what similar tasks had
+: {haptics} | A short tick in your hand
+: {board_cancelled} | Shows that column on the board
+## {notifications}
+: {notifications_permission} | Must be on for reminders
+: {exact_alarms} | On, so that they come on the minute
+: {full_screen_alarms} | For tasks that ring like an alarm
+: {default_reminder_time} | When tasks without a time remind you
+: {daily_digest} | What is due, once each morning
+## {privacy_section}
+: {app_lock} | A PIN when the app opens
+: {lock_after} | How long you can be away without it
+: {secure_screen} | Nothing to see in the app switcher, no screenshots
+## {data}
+: {backup_restore} | Copies of everything, by hand or automatic
+: {add_samples} | Eight tasks to play with
+: {delete_everything} | Really everything. Make a backup first
+& look, lock, backup, reminders
+
+== Safe and private
+
+# lock | ic_lock | Lock the app | pin password fingerprint face security private hide
+A PIN, your fingerprint or your face before anyone sees your tasks.
+@ settings | Open {settings}
+## Turn it on
+1. {settings}, {privacy_section}, {app_lock}.
+2. Choose a PIN of 4 to 8 digits, and enter it again.
+3. Turn on {biometric_unlock}. It is quicker, and it is *the way back in if you forget the PIN*.
+4. {lock_after}: at once, or after some minutes away.
+5. {secure_screen}: the app is blank in the app switcher, and screenshots are blocked.
+After 5 wrong tries you have to wait 30 seconds.
+* The phone lies on the desk at work
+{lock_after}: {lock_1_min}. {secure_screen}: on. {biometric_unlock}: on. You barely notice it, others see nothing.
+
+! The home-screen widgets still show your tasks. Remove them if that matters to you.
+& backup, privacy, widgets
+
+# backup | ic_save | Back up your tasks | save copy export safe automatic password sd card
+Your data is only on this phone. A backup is what saves it when the phone is lost or broken.
+@ backup | Open {backup_restore}
+## Once, by hand
+1. {settings}, {backup_restore}, {backup_now}.
+2. Choose where to keep the file: a folder, an SD card, or a cloud folder that your file app offers.
+It holds everything: tasks, notes, habits, goals, settings and all attached files.
+## Automatically (do this one)
+1. Tap {backup_folder} and choose a folder.
+2. {backup_frequency}: {daily} is a good choice.
+3. {backup_keep}: the last 3, or more. Older ones are deleted; files you put there yourself are never touched.
+4. {backup_on_leave}: a new backup each time something changed.
+## With a password
+1. Tap {backup_password} and choose one, at least 6 characters.
+2. From now on nobody can read your backup files without it.
+*There is no way to get this password back.* Write it down somewhere safe.
+## The other kinds
+: {backup_json} | Plain text that people and programs can read. Without the attached files
+: {export_csv}, {export_pdf}, {export_ics} | For reading elsewhere. These can’t be restored
+* Set once, safe for years
+{backup_folder}: a folder that your cloud app copies, or an SD card. {backup_frequency}: {daily}. {backup_keep}: 5. {backup_password}: on. If the phone falls into a lake, you lose one day at most.
+
+& restore, export, trash
+
+# restore | ic_upload | Restore, and move to a new phone | import transfer recover new device
+Put a backup back, on this phone or another one.
+@ restore | Open {restore_backup}
+## Move to a new phone
+1. On the old phone: {backup_now}. Send the file to the new phone: by cable, SD card, Bluetooth or your cloud app.
+2. On the new phone, install the app and open it.
+3. Tap {restore_a_backup} on the welcome page.
+4. Choose the folder with the backups. The newest is offered at once. Or choose {restore_other_file}.
+5. Has it a password? Enter it.
+6. Allow notifications when Android asks, so that your reminders work.
+## Go back to an earlier state
+1. {settings}, {backup_restore}, {restore_backup}.
+2. Choose a backup from the list. Each shows its day and time.
+*A restore replaces everything on this phone* with what is in the backup. If you added things since then, make a new backup first.
+A file that is damaged, or isn’t one of this app’s backups, is refused, and nothing changes.
+* I deleted the wrong project last week
+First look in the {trash}: it is often still there. If not, make a backup of today, then restore the one from last week.
+
+& backup, trash, lock
+
+# trash | ic_delete | Undo and the trash | deleted recover restore mistake back
+Almost everything can be taken back.
+@ trash | Open {trash}
+## Right away
+After you finish, move, change or delete something, {undo} shows at the bottom for a few seconds. It works for many tasks at once, too.
+## Later
+1. {settings}, {trash}: deleted tasks and notes wait here.
+2. Tap {restore} on one, or {restore_all}.
+3. {delete_forever}, or {empty_trash} at the top, deletes for good.
+The trash empties itself after 30 days. {settings}, {empty_trash_after}: 7, 30 or 90 days, or {never}.
+* Three seconds too late
+You deleted “Tax papers” and the {undo} bar is gone. {settings}, {trash}, {restore}: back with its notes, steps and photos.
+
+! {delete_everything} in {settings} does not use the trash. Only a backup helps after that.
+& backup, restore, rows
+
+# privacy | ic_info | Your data and permissions | internet account tracking offline permission
+No account, no ads, no tracking, no internet. The app can’t even go online.
+@ settings | Open {settings}
+## Where your data is
+On your phone, in the app’s own storage. Other apps can’t read it. It leaves the phone only as a file that you make: a backup, a PDF, a spreadsheet, or something you share.
+## What Android may ask you
+: Notifications | For reminders and running timers
+: Alarms and reminders | To remind you on the minute
+: Full-screen notifications | Only for tasks that ring like an alarm
+: Calendar | Only if you want to see your appointments. They are read, never changed
+You can say no to each of them. The rest of the app still works.
+Photos and files need no permission: you choose them in Android’s own picker, and the app gets only those.
+## If you remove the app
+Android deletes its data with it. Make a backup first.
+& backup, lock, phonecal
+
+# trouble | ic_help | When something doesn’t work | problem help fix reminder not coming late error faq bug crash
+Quick answers to what goes wrong most often.
+@ settings | Open {settings}
+## Reminders don’t come
+1. {settings}, {notifications}: {notifications_permission} must be {notifications_on}, and {exact_alarms} allowed.
+2. Open the task: does it have a {reminder}? A due date alone doesn’t remind you.
+3. Is the phone on “Do not disturb”? Then it stays silent.
+4. Some phones stop apps to save the battery. In Android’s settings: Apps, {app_name}, Battery, and choose “Unrestricted”.
+5. If you used “Force stop” on the app, open it once. Android holds back its reminders until then.
+## Reminders come late
+Allow {exact_alarms} in {settings}.
+## The alarm rings but doesn’t fill the screen
+Allow {full_screen_alarms} in {settings}. While you use the phone, Android shows it as a notification on purpose.
+## I can’t find a task
+- Is a filter on? On {tab_tasks}, tap {clear_filters}, and set the status to {filter_everything}.
+- Try {search_all} on {tab_today}: it also looks through finished tasks and notes.
+- Look in the {trash}.
+## Quick add read my text wrong
+Tap the button that is wrong and choose, or tap {details} and write the title there.
+## I forgot my PIN
+Tap the fingerprint button on the lock screen, if you had turned on {biometric_unlock}. Without it there is no way around the PIN: remove the app, install it again, and restore a backup. A backup made with the lock on brings the lock along; the readable backup (JSON) doesn’t.
+## I forgot the backup password
+Nobody can open that file, not even the maker of the app. If you still have the app with your tasks, set a new password and make a new backup.
+## The widget is empty or old
+Open the app once. If that doesn’t help, remove the widget and add it again.
+## The app closed by itself
+The next time, it offers to show a report. {settings}, {problem_reports} lists them. They hold no tasks, and nothing is sent anywhere: you decide whether to share one.
+& reminders, privacy, backup

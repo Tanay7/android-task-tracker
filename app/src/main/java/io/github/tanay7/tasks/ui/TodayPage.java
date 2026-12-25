@@ -331,6 +331,10 @@ final class TodayPage extends Page {
         LinearLayout.LayoutParams rp = Kit.lp(Kit.WRAP, Kit.WRAP);
         rp.gravity = Gravity.CENTER_HORIZONTAL;
         box.addView(restore, rp);
+        TextView guide = Kit.button(c, c.getString(R.string.how_to_use), 2, v -> a.startActivity(GuideActivity.open(c, null)));
+        LinearLayout.LayoutParams gp = Kit.lp(Kit.WRAP, Kit.WRAP);
+        gp.gravity = Gravity.CENTER_HORIZONTAL;
+        box.addView(guide, gp);
         card.addView(box);
         grid.addView(card);
     }

@@ -24,8 +24,8 @@ SRC="$ROOT/app/src/main"
 APP_ID=io.github.tanay7.tasks
 MIN_SDK=36
 TARGET_SDK=37
-VERSION_CODE=8
-VERSION_NAME=2.0.0
+VERSION_CODE=9
+VERSION_NAME=2.1.0
 
 KEYSTORE="${KEYSTORE:-$HOME/.task-tracker/release.jks}"
 KEY_ALIAS="${KEY_ALIAS:-tasks}"

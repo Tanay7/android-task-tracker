@@ -45,6 +45,7 @@ public class FocusActivity extends BaseActivity {
         super.onCreate(state);
         chosen = getIntent().getLongExtra(EXTRA_TASK, 0);
         LinearLayout col = screen(getString(R.string.focus_timer));
+        help("focus");
         taskTitle = Kit.lines(Kit.bold(this, "", 20, R.color.text), 2);
         taskTitle.setGravity(Gravity.CENTER);
         taskTitle.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 16));

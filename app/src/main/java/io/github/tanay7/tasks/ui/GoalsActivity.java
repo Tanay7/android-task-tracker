@@ -36,6 +36,7 @@ public class GoalsActivity extends TaskScreen {
             return;
         }
         list = screen(getString(id == 0 ? R.string.goals : R.string.goal));
+        help("goals");
         if (id == 0) {
             action(R.drawable.ic_add, R.string.new_goal, this::add);
         } else {

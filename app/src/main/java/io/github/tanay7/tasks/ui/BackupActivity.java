@@ -48,6 +48,7 @@ public class BackupActivity extends BaseActivity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         list = screen(getString(R.string.backup_restore));
+        help("backup");
         build();
     }
 

@@ -31,6 +31,7 @@ public class ManageActivity extends BaseActivity implements Repo.Listener {
         int title = mode == PROJECTS ? R.string.projects : mode == TAGS ? R.string.tags : mode == TRASH ? R.string.trash
                 : mode == RULES ? R.string.rules : mode == FIELDS ? R.string.fields : R.string.statuses;
         list = screen(getString(title));
+        help(mode == PROJECTS || mode == TAGS ? "organise" : mode == TRASH ? "trash" : mode == RULES ? "rules" : mode == FIELDS ? "fields" : "statuses");
         if (mode == TRASH) {
             action(R.drawable.ic_delete, R.string.empty_trash, this::emptyTrash);
         } else {

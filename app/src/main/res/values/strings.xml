@@ -852,6 +852,21 @@
     <string name="tip_rules">Let the app do the sorting: under Settings, Automatic rules, a tag like #urgent can set the priority by itself.</string>
     <string name="tip_search">The magnifier at the top of this page searches everything at once: tasks, notes and the names of files.</string>
     <string name="tip_backup">Everything stays on this phone. Turn on automatic backups in Settings, so a lost phone isn’t a lost list.</string>
+    <!-- the guide: its text is in raw/guide.txt -->
+    <string name="how_to_use">How to use</string>
+    <string name="how_to_use_sub">Every feature step by step, with examples to try</string>
+    <string name="guide_search">Search: reminder, backup, shopping…</string>
+    <string name="guide_about">%1$d topics, each with steps and examples. Tap “Try it” next to an example to see it work.</string>
+    <string name="guide_all">All topics</string>
+    <string name="guide_example">Example</string>
+    <string name="guide_examples">More examples</string>
+    <string name="guide_try">Try it</string>
+    <string name="guide_more">Read next</string>
+    <string name="guide_next">Next: %1$s</string>
+    <string name="guide_show_me">Show me how</string>
+    <string name="guide_from">From the guide: %1$s</string>
+    <string name="guide_back">Back to it</string>
+
     <string name="quick_access">Quick access</string>
     <string name="add_tile">Add the Quick Settings button</string>
     <string name="add_tile_sub">“Add task” under the notifications, over any app</string>

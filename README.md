@@ -14,6 +14,7 @@ or export them yourself.
 
 ![Today, Tasks, Notes, Board, Calendar and Stats on a phone](docs/phone.png)
 
+- [How to use it](#how-to-use-it)
 - [Features](#features)
 - [Notes and checklists](#notes-and-checklists)
 - [Habits and goals](#habits-and-goals)
@@ -30,6 +31,25 @@ or export them yourself.
 - [Building](#building)
 - [Tests](#tests)
 - [Project layout](#project-layout)
+
+## How to use it
+
+![The guide: its topics, quick add, worked examples and the search commands](docs/guide.png)
+
+The app explains itself. **Settings → How to use** (also behind the squares on **Today**, and on the first page of an
+empty app) is a guide with 53 topics. Each one has numbered steps, worked examples and tips:
+- **Try it**: an example for quick add or for the search opens with one tap, on your own tasks. Nothing is added until
+  you say so.
+- **Real examples, start to finish**: monthly bills, a shopping list with a budget, an exam, a project at work, a
+  medicine, waiting for an answer, and a messy Monday.
+- **Every word quick add knows** and **every search command**, in full.
+- **Search** finds the topic and jumps to the line. Each topic has a button that opens what it is about, and leads on to
+  related topics.
+- The **?** on habits, goals, rules, backup, printing and other screens opens the topic about that screen.
+- **When something doesn't work**: reminders that don't come, a forgotten PIN, and other quick answers.
+
+The text is in `app/src/main/res/raw/guide.txt`. The names of buttons in it come from the app's own strings, and the tests
+run its examples, so it says what the app really does.
 
 ## Features
 
@@ -526,7 +546,7 @@ scripts/test.sh RepoTest                                # one class
 SCREENSHOTS=build/screenshots scripts/test.sh ScreensTest   # also saves screenshots
 ```
 
-In Android Studio, run `./gradlew test` instead. There are 315 tests. The script runs them in parallel, one part per
+In Android Studio, run `./gradlew test` instead. There are 336 tests. The script runs them in parallel, one part per
 processor core (`JOBS=1` runs them one after the other).
 
 **Plain JUnit tests**
@@ -545,6 +565,8 @@ processor core (`JOBS=1` runs them one after the other).
 - `SlotsTest`, `CalendarViewsTest`: blocks next to each other in the day, dragging tasks to an hour or another day, the
   timeline's arrows, and the phone's calendar with a made-up calendar.
 - `SmartTest`, `SmartScreensTest`: suggestions, rules, own fields, the weekly review and the search over everything.
+- `GuideTest`: every topic of *How to use* is complete, its examples and word lists do what it says, and its buttons lead
+  to the right place.
 - `ExportTest`: the printed pages, drawn on pictures (nothing outside the margins, long texts over several pages), and
   saving and sharing. The PDF file itself is made by Android, which the tests can't run.
 - `AlarmScreenTest`: the alarm-style reminder.
@@ -630,6 +652,7 @@ app/src/main/java/io/github/tanay7/tasks/
   ui/      MainActivity + Today/Tasks/Notes/Board/Calendar/Stats pages, TaskActivity (editor),
            NoteActivity (plain notes), DrawActivity, HabitsActivity, GoalsActivity, ReviewActivity,
            SearchActivity, ExportActivity with Report, Paper and Pdf, AlarmActivity,
+           GuideActivity and Guide ("How to use"; its text is res/raw/guide.txt),
            WeekPlan, DayPlan and TimelinePlan (calendar views), SaveNoteActivity ("Save to Notes" in other apps), Links,
            Settings, Appearance, Manage (statuses, projects, tags, rules, fields, trash), BackupActivity,
            RestoreActivity, FocusActivity, LockActivity, Problems, QuickAdd,
