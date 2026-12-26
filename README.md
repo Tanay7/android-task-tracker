@@ -20,7 +20,7 @@ or export them yourself.
 |---|---|
 | [How to use it, in full](docs/guide.md) | the app's own guide: 55 topics with steps and examples |
 | [When something doesn't work](docs/guide.md#trouble) | reminders that don't come, a forgotten PIN, and more |
-| [Changelog](CHANGELOG.md) | what changed in each version (the latest is 2.2.0) |
+| [Changelog](CHANGELOG.md) | what changed in each version (the latest is 2.2.1) |
 | [Data and backup files](docs/data-and-backups.md) | what is in a backup, and how to open one without the app |
 | [Working on the app](docs/development.md) | how the code is put together, common changes, and releases |
 
@@ -486,19 +486,23 @@ What is inside these files, and how to open them on a computer, is in [Data and 
   for it), when the app starts, and after a restart of the phone.
 - **Back up every time you leave the app**: a backup in the background whenever something changed since the last one.
   Opening the file picker from the app doesn't count as leaving it.
+- Automatic backups run as a system job, so Android lets one with many photos finish after you left the app.
 - **Backups to keep**: each backup is a new file, named with its date and time. The folder keeps the latest 3 (or
   1, 2, 5, 10, 20 or 30) and deletes older automatic backups. Files you saved there yourself are never deleted.
 - **A new installation never pushes your backups out.** While the app has no tasks, it won't write a backup into a
   folder that already has backups, which could otherwise push your real backups out of the folder.
 - If a backup fails, the screen says why. A scheduled backup that fails also shows a notification, then tries again
   6 hours later. A failure can happen if the folder was deleted, the SD card was removed, the folder's permission was
-  taken back, or the storage is full. A half-written file is always deleted, so it can never pass for a backup.
+  taken back, or the storage is full. A half-written file is deleted, at the latest when the app starts again. A restore
+  would refuse it anyway.
 
 ### Password-protected backups
 Set a **backup password** (at least 6 characters). From then on, backups made by hand and automatic backups are
 encrypted with AES-256-GCM. The key comes from the password via PBKDF2-HMAC-SHA256, with 600,000 rounds and a random
 salt for each file. A wrong password, or a file that was changed or damaged, is detected rather than restored as
 garbage. The password can't be recovered, so keep it somewhere safe.
+
+Password-protected backups made by version 2.2.1 or newer need 2.2.1 or newer to restore. Older ones still restore.
 
 ### Restore
 **Restore backup**:
@@ -509,8 +513,9 @@ garbage. The password can't be recovered, so keep it somewhere safe.
   before version 1.2 (`.db`, without attachments) still restore.
 
 A restore replaces every task, status, project, tag and setting with the backup's. Before anything is replaced, the
-file is checked: it must be a Task Tracker backup, undamaged, and not made by a newer version of the app. If the
-check fails, nothing changes. Afterwards, the app:
+whole file is unpacked and checked: it must be a Task Tracker backup, complete, undamaged, and not made by a newer version
+of the app. It can be cancelled until then. If the check fails or the storage is too full, nothing changes. Afterwards, the
+app:
 - reschedules reminders, the morning summary, timers, the widget and automatic backups to match the backup
 - cancels the reminders of the tasks that were replaced
 - asks for notification permission if the restored tasks need it
@@ -527,7 +532,8 @@ from becomes the backup folder.
 | Attached file | 25 MB each; photos are made smaller, to 2048 pixels |
 | Files shared to a new task at once | 20 |
 | Text of a note | 300,000 characters |
-| **Backup file to restore** | **200 MB**; larger ones are made, but not restored (see [Size limits](docs/data-and-backups.md#size-limits)) |
+| Full backup | any size; to restore it, the phone needs about as much free storage (see [Size limits](docs/data-and-backups.md#size-limits)) |
+| Readable backup (JSON) | 64 MB of text |
 | Automatic backups kept | the latest 1 to 30 |
 | Backup password | at least 6 characters; it can't be recovered |
 | PIN of the app lock | 4 to 8 digits |
@@ -632,7 +638,7 @@ scripts/test.sh RepoTest                                # one class
 SCREENSHOTS=build/screenshots scripts/test.sh ScreensTest   # also saves screenshots
 ```
 
-In Android Studio, run `./gradlew test` instead. There are 370 tests. The script runs them in parallel, one part per
+In Android Studio, run `./gradlew test` instead. There are 383 tests. The script runs them in parallel, one part per
 processor core (`JOBS=1` runs them one after the other).
 
 **Plain JUnit tests**
@@ -641,7 +647,8 @@ processor core (`JOBS=1` runs them one after the other).
 - `SearchTest`: words and phrases, tags, projects, statuses, priority, dates, `is:` and `has:`, and text that only
   looks like an operator.
 - `CryptoTest`: password-protected backups. It covers the round trip, Unicode passwords, a salt and IV for each file,
-  and that wrong passwords, every changed byte, files cut short and absurd round counts are all refused.
+  content of any size, files from before version 2.2.1, and that wrong passwords, every changed byte, files cut short,
+  pieces moved or left out and absurd round counts are all refused.
 
 **Robolectric tests**
 - `RepoTest`: the database, undo, repeating tasks, timers and reminders.
@@ -671,20 +678,22 @@ processor core (`JOBS=1` runs them one after the other).
   - the schedule, and the wait after a failure
   - encrypted automatic backups
   - a new installation never pushing backups out
-  - half-written files deleted
+  - half-written files deleted, also after the app was stopped
   - backup folders from another phone forgotten
   - opening the file picker not counting as leaving the app
-  - the backup made on leaving the app
+  - the backup made on leaving the app, and that it runs as a job
 - `RestoreTest`: the Restore screen with its real dialogs. It covers:
   - a new phone offered the latest backup, with everything back
   - a password-protected backup (wrong password, then the right one)
   - a readable backup
-  - a file that isn't a backup
+  - a file that isn't a backup, or is damaged
+  - cancelling while a backup is read, and turning the phone
   - reminders of replaced tasks cancelled
 - `AttachmentsTest`: attached files. It covers:
   - big photos made smaller, other files kept as they are, files over 25 MB refused
   - attachments copied with a duplicated task, and deleted with a task deleted for good or with everything
-  - full `.zip` backups (with and without a password) bringing back every file
+  - full `.zip` backups (with and without a password) bringing back every file, also when they are over 200 MB
+  - incomplete and changed backups, a wrong password and a full phone: nothing changes, and nothing is left behind
   - a backup from before attachments still restoring
   - a backup that tries to write outside the attachments folder, or has no database, refused
   - files no attachment uses cleaned up
@@ -752,8 +761,8 @@ app/src/main/java/io/github/tanay7/tasks/
            Batch, Pickers, charts (Ring, Bar, Donut, Heatmap),
            Kit/Ui helpers, themes (Appearance, Typo)
   system/  TasksApp, Reminders (alarms, notifications, timers), AlarmReceiver (the app's own alarms and buttons),
-           SystemReceiver (restart and clock changes), AutoBackup, Focus (the focus timer), Lock (PIN and when
-           to lock), ProblemReports (crashes and ANRs), AttachmentProvider (files for other apps and the
+           SystemReceiver (restart and clock changes), AutoBackup and BackupJob, Focus (the focus timer), Lock
+           (PIN and when to lock), ProblemReports (crashes and ANRs), AttachmentProvider (files for other apps and the
            camera), TaskWidget, NotesWidget, NoteAlarms, PhoneCalendar, WidgetAction, AddTile and
            ThoughtTile (the Quick Settings buttons)
 app/src/test/  unit and Robolectric tests (TestFolder: a backup folder in memory)

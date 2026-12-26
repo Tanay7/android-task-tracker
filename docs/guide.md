@@ -2020,7 +2020,7 @@ Your data is only on this phone. A backup is what saves it when the phone is los
 1. **Settings**, **Backup & restore**, **Back up now**.
 2. Choose where to keep the file: a folder, an SD card, or a cloud folder that your file app offers.
 
-It holds everything: tasks, notes, thoughts, drawings, habits, goals, settings and all attached files.
+It holds everything: tasks, notes, thoughts, drawings, habits, goals, settings and all attached files. It can be as large as it needs to be.
 
 #### Automatically (do this one)
 
@@ -2071,7 +2071,9 @@ Put a backup back, on this phone or another one.
 
 **A restore replaces everything on this phone** with what is in the backup. If you added things since then, make a new backup first.
 
-A file that is damaged, or isn’t one of this app’s backups, is refused, and nothing changes.
+A file that is damaged or incomplete, or isn’t one of this app’s backups, is refused, and nothing changes.
+
+A backup with many photos takes a moment to read. Until that is done you can still cancel. The phone needs about as much free storage as the backup is large.
 
 > **Example: I deleted the wrong project last week**
 >

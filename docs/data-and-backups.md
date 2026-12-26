@@ -51,37 +51,58 @@ one.
 
 ## Password-protected files
 
-A `.enc` file is the backup, sealed with AES-256-GCM. A wrong password or a changed file is noticed, and nothing comes out.
+A `.enc` file is the backup, sealed with AES-256-GCM. A wrong password or a changed file is noticed. The file is sealed in
+pieces, so that a large one needs little memory:
 
 | Bytes | What |
 |---|---|
-| 7 | `TTENC1` and a line feed |
+| 7 | `TTENC2` and a line feed |
 | 4 | rounds of the key derivation, most significant byte first (600,000) |
 | 16 | salt |
-| 12 | IV |
-| the rest | the encrypted file, then the 16-byte GCM tag |
+| 7 | the start of every IV |
+| the rest | pieces: 65,536 encrypted bytes (fewer in the last one) and their 16-byte GCM tag |
 
-The key is PBKDF2-HMAC-SHA256 of the password (UTF-8) with that salt and those rounds, 32 bytes long. The first 39 bytes
-are authenticated too (as associated data).
+- The key is PBKDF2-HMAC-SHA256 of the password (UTF-8) with that salt and those rounds, 32 bytes long.
+- The 12-byte IV of a piece is the 7 bytes from the start of the file, the number of the piece (4 bytes, from 0), and one
+  byte that is 1 for the last piece and 0 for the others. So a piece that is missing or moved is noticed too.
+- The first 34 bytes are authenticated with every piece (as associated data).
+
+Versions up to 2.2.0 made files that start with `TTENC1`. They have a 12-byte IV instead of the 7 bytes, and the rest is one
+piece. The app still restores them.
 
 You don't need the app to open one, only the password. With Python and `pip install cryptography`, save this as
-`decrypt.py`:
+`decrypt.py`. It reads both kinds:
 
 ```python
 import getpass, hashlib, sys
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-data = open(sys.argv[1], "rb").read()
-if data[:7] != b"TTENC1\n":
+file = open(sys.argv[1], "rb")
+kind = file.read(7)
+if kind not in (b"TTENC1\n", b"TTENC2\n"):
     sys.exit("Not a password-protected backup")
+old = kind == b"TTENC1\n"
+head = kind + file.read(32 if old else 27)
 password = getpass.getpass("Backup password: ").encode()
-key = hashlib.pbkdf2_hmac("sha256", password, data[11:27], int.from_bytes(data[7:11], "big"), 32)
-plain = AESGCM(key).decrypt(data[27:39], data[39:], data[:39])
-open(sys.argv[1].removesuffix(".enc"), "wb").write(plain)
+key = AESGCM(hashlib.pbkdf2_hmac("sha256", password, head[11:27], int.from_bytes(head[7:11], "big"), 32))
+
+with open(sys.argv[1].removesuffix(".enc"), "wb") as out:
+    if old:
+        out.write(key.decrypt(head[27:], file.read(), head))
+    else:
+        number, piece = 0, file.read(65552)
+        while True:
+            after = file.read(65552)
+            iv = head[27:] + number.to_bytes(4, "big") + (b"\0" if after else b"\1")
+            out.write(key.decrypt(iv, piece, head))
+            if not after:
+                break
+            number, piece = number + 1, after
 ```
 
-`python3 decrypt.py tasks-backup-2026-12-03.zip.enc` writes `tasks-backup-2026-12-03.zip` next to it. That file is no
-longer protected: delete it when you're done.
+`python3 decrypt.py tasks-backup-2026-12-03.zip.enc` writes `tasks-backup-2026-12-03.zip` next to it. If it stops with
+`InvalidTag`, the password is wrong or the file is damaged. The new file is no longer protected: delete it when you're
+done.
 
 ## The readable backup (JSON)
 
@@ -180,17 +201,15 @@ app needs to go on with it.
 
 | What | Limit |
 |---|---|
-| A backup file to restore | 200 MB |
-| The database in a full backup, or a JSON file | 64 MB (tens of thousands of tasks) |
+| A full backup, with or without a password | none; to restore it, the phone needs about as much free storage as it is large |
+| A readable backup (JSON) | 64 MB (tens of thousands of tasks); it isn't made when there is more |
 | One attached file | 25 MB |
 
-**A backup can be made larger than 200 MB, but the app won't restore it.** Photos take about 0.5 MB each, so that is some
-400 photos, or 8 files of the largest size. The file is also read into memory in one piece, so a phone with little memory
-may give up earlier. **Restore backup** shows the size of each backup in your folder: look there now and then if you
-attach many files.
+Photos take about 0.5 MB each, so a backup with 400 photos has some 200 MB. While a backup is made or restored it is never
+in memory as a whole. A restore first unpacks all of it next to the app's data and checks it. Only then is anything
+replaced. If the storage gets low before that (less than 50 MB would be left), it stops and nothing changes.
 
-If one is already too large, nothing in it is lost:
-1. Unzip it on a computer (first [decrypt it](#password-protected-files) if it has a password). All attached files are in
-   the folder `attachments`.
-2. Restore `tasks.db` from it with **Restore backup**, like any other backup file. Every task, note, thought and setting
-   comes back. Attached files are missing, and drawings are listed but can't be opened.
+**Versions up to 2.2.0** made backups of any size too, but didn't restore files over 200 MB, and could run out of memory
+with a password. Those files are fine: update the app and restore them. The exception is a password-protected file made by
+those versions, which has to fit in memory as a whole. If the phone can't do it, use `decrypt.py` from
+[above](#password-protected-files) on a computer, and restore the `.zip` it writes.

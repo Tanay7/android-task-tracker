@@ -32,6 +32,7 @@ public final class Backup {
     public static final int FORMAT_VERSION = 1;
     /** A readable backup is read in one go: this much at most. */
     static final int MAX = 64 * 1024 * 1024;
+    private static final String TOO_MUCH = "too much text for a readable backup; a full backup has no such limit";
 
     private static final String[] TABLES = {"statuses", "projects", "tags", "tasks", "task_tags", "task_deps", "subtasks", "events", "attachments", "notes", "note_items",
             "goals", "habits", "habit_log", "custom_fields", "rules"};
@@ -75,11 +76,13 @@ public final class Backup {
             }
             byte[] text = root.toString(1).getBytes(StandardCharsets.UTF_8);
             // never one that couldn't be restored
-            if (text.length > MAX) throw new IOException("too much text for a readable backup; make a full one");
+            if (text.length > MAX) throw new IOException(TOO_MUCH);
             out.write(text);
             out.flush();
         } catch (JSONException e) {
             throw new IOException(e);
+        } catch (OutOfMemoryError e) {
+            throw new IOException(TOO_MUCH, e);
         }
     }
 
@@ -120,6 +123,8 @@ public final class Backup {
             root = new JSONObject(readAll(in));
         } catch (JSONException e) {
             throw new NotABackup("not JSON");
+        } catch (OutOfMemoryError e) {
+            throw new IOException("this readable backup needs more memory than the phone gives an app", e);
         }
         if (!FORMAT.equals(root.optString("format"))) throw new NotABackup("format");
         if (root.optInt("version", 0) > FORMAT_VERSION || root.optInt("db_version", 0) > Db.VERSION) throw new NewerBackup();

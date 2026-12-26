@@ -1,8 +1,17 @@
 # Changelog
 
 What changed in each version, newest first. A new version installs over an older one and keeps all data. A backup
-restores in the same version or a newer one, never in an older one if the database has changed since (see the *database*
-lines).
+restores in the same version or a newer one. It doesn't in an older one if the database has changed since (see the
+*database* lines), or if it has a password and the older one is before 2.2.1.
+
+## 2.2.1 (26 December 2026)
+
+- **Large backups can be restored.** Files over 200 MB were made but then refused. Now only the free storage counts.
+- **Password-protected backups with many photos** no longer need much memory, which could make them fail.
+- Automatic backups with many photos can finish after you leave the app. Before, Android could freeze them half-way.
+- A restore checks the whole file before it replaces anything, shows how far it is, and can be cancelled until then.
+  Incomplete files are noticed, and too little free storage is said.
+- Backups from all earlier versions still restore. *New password-protected backups need this version or a newer one.*
 
 ## 2.2.0 (26 December 2026)
 
