@@ -6,21 +6,23 @@ import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.DocumentsContract;
+import android.provider.OpenableColumns;
 import android.text.format.DateUtils;
 import android.text.format.Formatter;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
+import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InterruptedIOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -29,7 +31,6 @@ import java.util.concurrent.Executors;
 
 import io.github.tanay7.tasks.R;
 import io.github.tanay7.tasks.data.Backup;
-import io.github.tanay7.tasks.data.Crypto;
 import io.github.tanay7.tasks.data.DbBackup;
 import io.github.tanay7.tasks.data.Model;
 import io.github.tanay7.tasks.system.AutoBackup;
@@ -60,6 +61,8 @@ public class RestoreActivity extends BaseActivity {
     private String error;
     private boolean offerLatest;
     private AlertDialog working;
+    /** The backup being read, or null. */
+    private Job job;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -72,12 +75,20 @@ public class RestoreActivity extends BaseActivity {
         }
         load();
         showRestoreNotes();
+        Object kept = getLastNonConfigurationInstance();
+        if (kept instanceof Job) wait((Job) kept);
+    }
+
+    @Override
+    public Object onRetainNonConfigurationInstance() {
+        return job;
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (working != null) working.dismiss();
+        if (job != null && !isChangingConfigurations()) job.stopped = true;
+        done();
         io.shutdownNow();
     }
 
@@ -169,7 +180,7 @@ public class RestoreActivity extends BaseActivity {
                     String folder = prefs.backupFolder();
                     if (folder == null) return;
                     Uri tree = Uri.parse(folder);
-                    read(DocumentsContract.buildDocumentUriUsingTree(tree, f.id), folder);
+                    read(DocumentsContract.buildDocumentUriUsingTree(tree, f.id), folder, null);
                 })
                 .setNegativeButton(android.R.string.cancel, null));
     }
@@ -195,31 +206,125 @@ public class RestoreActivity extends BaseActivity {
             load();
         } else if (request == REQ_FILE) {
             Ui.confirm(this, getString(R.string.restore_this_q), getString(R.string.restore_warning),
-                    getString(R.string.restore), () -> read(uri, null));
+                    getString(R.string.restore), () -> read(uri, null, null));
         }
     }
 
     // ---------------------------------------------------------------- restoring
 
-    /** Reads a backup file; asks for its password when it has one; then restores it. */
-    private void read(final Uri uri, final String folder) {
-        working(R.string.restore_reading);
-        io.execute(() -> {
-            try {
-                final byte[] bytes = readAll(uri);
-                main.post(() -> {
-                    if (isDestroyed()) return;
-                    done();
-                    if (Crypto.isEncrypted(bytes)) askPassword(bytes, folder);
-                    else restoreBytes(bytes, null, folder);
-                });
-            } catch (Exception e) {
-                failed(e);
-            }
-        });
+    /**
+     * Reads a backup file, asking for its password when it has one, then restores it.
+     * {@code folder}: the folder it came from, which stays the backup folder unless the restored
+     * settings name one this installation can use.
+     */
+    void read(Uri uri, String folder, String password) {
+        Job j = new Job(getApplicationContext(), uri, folder, password);
+        wait(j);
+        new Thread(j, "restore").start();
     }
 
-    private void askPassword(final byte[] bytes, final String folder) {
+    /** Shows that it is being read. Until that is done nothing is replaced, so it can still be cancelled. */
+    private void wait(Job j) {
+        done();
+        job = j;
+        j.screen = this;
+        working = show(new AlertDialog.Builder(this).setMessage(j.message()).setCancelable(false)
+                .setNegativeButton(android.R.string.cancel, (d, w) -> {
+                    j.stopped = true;
+                    job = null;
+                }));
+    }
+
+    /** Reads and checks a backup in the background. It goes on while the screen turns. */
+    private static final class Job implements Runnable {
+        private final Context app;
+        private final Uri uri;
+        private final String folder, password;
+        private final Handler main = new Handler(Looper.getMainLooper());
+        /** Who waits for it (on the main thread). */
+        RestoreActivity screen;
+        volatile boolean stopped;
+        /** How much is read, or -1 when that isn't known. */
+        private volatile int percent = -1;
+
+        Job(Context app, Uri uri, String folder, String password) {
+            this.app = app;
+            this.uri = uri;
+            this.folder = folder;
+            this.password = password;
+        }
+
+        String message() {
+            return percent < 0 ? app.getString(R.string.restore_reading) : app.getString(R.string.restore_reading_percent, percent);
+        }
+
+        @Override
+        public void run() {
+            DbBackup.Unpacked u = null;
+            Exception error = null;
+            try (InputStream in = app.getContentResolver().openInputStream(uri)) {
+                if (in == null) throw new IOException(app.getString(R.string.cannot_open_file));
+                long size = size();
+                DbBackup.needSpace(app, size);
+                u = DbBackup.unpack(app, new FilterInputStream(in) {
+                    private long done;
+
+                    @Override
+                    public int read(byte[] b, int off, int len) throws IOException {
+                        if (stopped) throw new InterruptedIOException();
+                        int n = super.read(b, off, len);
+                        done += Math.max(0, n);
+                        if (size > 0) show((int) Math.min(100, done * 100 / size));
+                        return n;
+                    }
+                }, password);
+            } catch (Exception e) {
+                error = e;
+            }
+            final DbBackup.Unpacked backup = u;
+            final Exception problem = error;
+            main.post(() -> finish(backup, problem));
+        }
+
+        /** The size of the file, or 0 when the app it is in doesn't say. */
+        private long size() {
+            try (Cursor c = app.getContentResolver().query(uri, new String[]{OpenableColumns.SIZE}, null, null, null)) {
+                return c != null && c.moveToFirst() ? Math.max(0, c.getLong(0)) : 0;
+            } catch (RuntimeException e) {
+                return 0;
+            }
+        }
+
+        private void show(int now) {
+            if (now == percent) return;
+            percent = now;
+            main.post(() -> {
+                if (!stopped && screen.job == this && screen.working != null) screen.working.setMessage(message());
+            });
+        }
+
+        private void finish(DbBackup.Unpacked backup, Exception problem) {
+            RestoreActivity a = screen;
+            if (!stopped) {
+                a.job = null;
+                if (problem instanceof DbBackup.Locked) {
+                    a.done();
+                    a.askPassword(uri, folder);
+                } else {
+                    try {
+                        if (problem != null) throw problem;
+                        a.replace(backup, folder);
+                    } catch (Exception e) {
+                        a.done();
+                        Ui.toast(a, a.message(e));
+                    }
+                }
+            }
+            if (backup != null) backup.delete();
+        }
+    }
+
+    private void askPassword(final Uri uri, final String folder) {
         LinearLayout form = Kit.column(this);
         int p = Ui.dp(this, 22);
         form.setPadding(p, Ui.dp(this, 4), p, 0);
@@ -227,45 +332,11 @@ public class RestoreActivity extends BaseActivity {
         final EditText field = BackupActivity.passwordField(this, R.string.backup_password);
         form.addView(field);
         show(new AlertDialog.Builder(this).setTitle(R.string.restore_backup).setView(form)
-                .setPositiveButton(R.string.restore, (d, w) -> restoreBytes(bytes, field.getText().toString(), folder))
+                .setPositiveButton(R.string.restore, (d, w) -> read(uri, folder, field.getText().toString()))
                 .setNegativeButton(android.R.string.cancel, null));
     }
 
-    /**
-     * Restores a database or JSON backup, decrypting it first when a password is given.
-     * {@code folder}: the folder it came from, which stays the backup folder unless the restored
-     * settings name one this installation can use.
-     */
-    void restoreBytes(final byte[] data, final String password, final String folder) {
-        working(R.string.restore_working);
-        io.execute(() -> {
-            byte[] bytes = data;
-            if (password != null) {
-                try {
-                    bytes = Crypto.decrypt(data, password);
-                } catch (java.security.GeneralSecurityException e) {
-                    main.post(() -> {
-                        done();
-                        Ui.toast(this, getString(R.string.wrong_backup_password));
-                    });
-                    return;
-                }
-            }
-            final byte[] plain = bytes;
-            // the database is replaced where the screens use it: on the main thread
-            main.post(() -> {
-                if (isDestroyed()) return;
-                try {
-                    replace(plain, folder);
-                } catch (Exception e) {
-                    done();
-                    Ui.toast(this, message(e));
-                }
-            });
-        });
-    }
-
-    private void replace(byte[] data, String folder) throws IOException {
+    private void replace(DbBackup.Unpacked backup, String folder) throws IOException {
         Context c = getApplicationContext();
         String passwordBefore = prefs.backupPassword();
         // the reminders of the tasks that are about to go
@@ -273,15 +344,7 @@ public class RestoreActivity extends BaseActivity {
         for (Model.Task t : repo.tasks()) before.add(t.id);
         for (Model.Task t : repo.trash()) before.add(t.id);
 
-        int tasks;
-        boolean database = DbBackup.looksLikeDatabase(data) || DbBackup.looksLikeZip(data);
-        if (DbBackup.looksLikeZip(data)) {
-            tasks = DbBackup.restoreZip(c, repo, prefs, data).tasks;
-        } else if (database) {
-            tasks = DbBackup.restore(c, repo, prefs, data).tasks;
-        } else {
-            tasks = Backup.restore(repo, prefs, new ByteArrayInputStream(data));
-        }
+        int tasks = DbBackup.restore(c, repo, prefs, backup).tasks;
 
         for (Long id : before) Reminders.cancel(c, id);
         NotificationManager nm = getSystemService(NotificationManager.class);
@@ -300,7 +363,7 @@ public class RestoreActivity extends BaseActivity {
         } else if (forgot) {
             notes.add(getString(R.string.restore_choose_backup_folder));
         }
-        if (database && !Objects.equals(passwordBefore, prefs.backupPassword())) {
+        if (backup.full() && !Objects.equals(passwordBefore, prefs.backupPassword())) {
             notes.add(getString(prefs.backupPassword() != null ? R.string.restore_password_from_backup
                     : R.string.restore_no_password));
         }
@@ -314,23 +377,12 @@ public class RestoreActivity extends BaseActivity {
     }
 
     private String message(Exception e) {
+        if (e instanceof java.security.GeneralSecurityException) return getString(R.string.wrong_backup_password);
+        if (e instanceof DbBackup.NoSpace) return getString(R.string.restore_no_space);
         if (e instanceof Backup.NewerBackup) return getString(R.string.restore_newer);
+        if (e instanceof Backup.Damaged) return getString(R.string.restore_damaged);
         if (e instanceof Backup.NotABackup) return getString(R.string.not_a_backup);
-        if (e instanceof TooLarge) return getString(R.string.file_too_large);
         return getString(R.string.import_failed, e.getMessage() != null ? e.getMessage() : e.toString());
-    }
-
-    private void failed(Exception e) {
-        main.post(() -> {
-            if (isDestroyed()) return;
-            done();
-            Ui.toast(this, message(e));
-        });
-    }
-
-    private void working(int text) {
-        done();
-        working = show(new AlertDialog.Builder(this).setMessage(text).setCancelable(false));
     }
 
     private void done() {
@@ -359,24 +411,6 @@ public class RestoreActivity extends BaseActivity {
         for (Model.Task t : repo.tasks()) any |= t.remindAt > 0 || t.remindOffset >= 0;
         if (any && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIFY);
-        }
-    }
-
-    /** A file far too big to be a backup (a video picked by mistake). */
-    static final class TooLarge extends IOException {
-    }
-
-    private byte[] readAll(Uri uri) throws IOException {
-        try (InputStream in = getContentResolver().openInputStream(uri)) {
-            if (in == null) throw new IOException(getString(R.string.cannot_open_file));
-            ByteArrayOutputStream buf = new ByteArrayOutputStream();
-            byte[] chunk = new byte[16384];
-            int n;
-            while ((n = in.read(chunk)) > 0) {
-                buf.write(chunk, 0, n);
-                if (buf.size() > DbBackup.MAX_SIZE) throw new TooLarge();
-            }
-            return buf.toByteArray();
         }
     }
 }

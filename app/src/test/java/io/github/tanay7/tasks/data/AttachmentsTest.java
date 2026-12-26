@@ -200,7 +200,7 @@ public class AttachmentsTest {
         prefs.weekStartsSunday(false);
         assertEquals(0, repo.tasks().size());
 
-        DbBackup.Info info = DbBackup.restoreZip(c, repo, prefs, zip);
+        DbBackup.Info info = Backups.restore(c, repo, prefs, zip);
         assertEquals(1, info.tasks);
         Model.Task back = repo.tasks().get(0);
         assertEquals("Receipts", back.title);
@@ -221,17 +221,17 @@ public class AttachmentsTest {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         DbBackup.writeFull(c, repo, prefs, out);
         assertTrue(Crypto.isEncrypted(out.toByteArray()));
-        byte[] zip = Crypto.decrypt(out.toByteArray(), "open sesame");
+        byte[] zip = Backups.decrypt(out.toByteArray(), "open sesame");
         assertTrue(DbBackup.looksLikeZip(zip));
         repo.deleteEverything();
-        DbBackup.restoreZip(c, repo, prefs, zip);
+        Backups.restore(c, repo, prefs, zip);
         assertEquals(1, repo.attachments(repo.tasks().get(0).id).size());
     }
 
     @Test
     public void aBackupFromBeforeAttachmentsStillRestores() throws Exception {
         add("Old task");
-        byte[] db = DbBackup.export(c, repo, prefs);
+        byte[] db = Backups.db(c, repo, prefs);
         // make it look like version 1: no attachments table yet
         File f = new File(c.getCacheDir(), "v1.db");
         Files.write(f.toPath(), db);
@@ -242,7 +242,7 @@ public class AttachmentsTest {
         byte[] v1 = Files.readAllBytes(f.toPath());
 
         repo.deleteEverything();
-        DbBackup.restore(c, repo, prefs, v1);
+        Backups.restore(c, repo, prefs, v1);
         Model.Task t = repo.tasks().get(0);
         assertEquals("Old task", t.title);
         assertEquals(0, t.attachments);
@@ -253,7 +253,7 @@ public class AttachmentsTest {
     @Test
     public void aBackupCannotWriteOutsideTheAttachments() throws Exception {
         add("Task");
-        byte[] db = DbBackup.export(c, repo, prefs);
+        byte[] db = Backups.db(c, repo, prefs);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         try (ZipOutputStream z = new ZipOutputStream(out)) {
             z.putNextEntry(new ZipEntry("tasks.db"));
@@ -263,7 +263,7 @@ public class AttachmentsTest {
             z.putNextEntry(new ZipEntry("../evil.txt"));
             z.write("x".getBytes(StandardCharsets.UTF_8));
         }
-        DbBackup.restoreZip(c, repo, prefs, out.toByteArray());
+        Backups.restore(c, repo, prefs, out.toByteArray());
         assertEquals(1, repo.tasks().size());
         assertFalse(new File(c.getFilesDir().getParentFile(), "shared_prefs/evil.xml").exists());
         assertFalse(new File(c.getFilesDir(), "evil.txt").exists());
@@ -279,7 +279,7 @@ public class AttachmentsTest {
             z.write(new byte[]{1, 2, 3});
         }
         try {
-            DbBackup.restoreZip(c, repo, prefs, out.toByteArray());
+            Backups.restore(c, repo, prefs, out.toByteArray());
             fail();
         } catch (Backup.NotABackup expected) {
             // nothing changed
@@ -299,5 +299,169 @@ public class AttachmentsTest {
         assertEquals(1, Attachments.cleanup(c, repo, 60_000));
         assertFalse(Attachments.file(c, stray.file).exists());
         assertTrue(Attachments.file(c, kept.file).isFile());
+    }
+
+    /** A file of that size attached to the task, which can't be made smaller by a zip. */
+    private File attachRandom(long task, int size, int seed) throws Exception {
+        java.util.Random r = new java.util.Random(seed);
+        File f = new File(c.getCacheDir(), "random.bin");
+        byte[] b = new byte[1 << 20];
+        try (FileOutputStream out = new FileOutputStream(f)) {
+            for (int left = size; left > 0; left -= b.length) {
+                r.nextBytes(b);
+                out.write(b, 0, Math.min(left, b.length));
+            }
+        }
+        return Attachments.file(c, attach(task, f, "file" + seed + ".bin", "application/octet-stream").file);
+    }
+
+    private static String sum(File f) throws Exception {
+        java.security.MessageDigest d = java.security.MessageDigest.getInstance("SHA-256");
+        try (java.io.InputStream in = new java.io.FileInputStream(f)) {
+            byte[] b = new byte[1 << 16];
+            int n;
+            while ((n = in.read(b)) > 0) d.update(b, 0, n);
+        }
+        return new java.math.BigInteger(1, d.digest()).toString(16);
+    }
+
+    private int unpacked() {
+        String[] left = DbBackup.folder(c).list();
+        return left == null ? 0 : left.length;
+    }
+
+    @Test
+    public void aBackupOfMoreThan200Mb_comesBack_withAndWithoutAPassword() throws Exception {
+        long id = add("Many files");
+        java.util.Map<String, String> sums = new java.util.TreeMap<>();
+        for (int i = 0; i < 9; i++) {
+            File f = attachRandom(id, 24 << 20, i);
+            sums.put(f.getName(), sum(f));
+        }
+        for (String password : new String[]{null, "open sesame"}) {
+            prefs.backupPassword(password);
+            File backup = new File(c.getCacheDir(), "big");
+            try (FileOutputStream out = new FileOutputStream(backup)) {
+                DbBackup.writeFull(c, repo, prefs, out);
+            }
+            assertTrue("more than 200 MB", backup.length() > 200L << 20);
+            repo.deleteEverything();
+            assertEquals(0, Attachments.dir(c).list().length);
+            try (java.io.InputStream in = new java.io.FileInputStream(backup)) {
+                assertEquals(1, Backups.restore(c, repo, prefs, in, password).tasks);
+            }
+            assertTrue(backup.delete());
+            java.util.Map<String, String> back = new java.util.TreeMap<>();
+            for (File f : Attachments.dir(c).listFiles()) back.put(f.getName(), sum(f));
+            assertEquals(sums, back);
+            assertEquals(9, repo.attachments(repo.tasks().get(0).id).size());
+        }
+        assertEquals("nothing left behind", 0, unpacked());
+    }
+
+    @Test
+    public void aProtectedBackupFromVersion2_2_comesBack() throws Exception {
+        long id = add("Old one");
+        attach(id, text("s", "plans"), "plans.txt", "text/plain");
+        byte[] file = Backups.encryptOld(Backups.full(c, repo, prefs), "open sesame");
+        repo.deleteEverything();
+        Backups.restore(c, repo, prefs, new java.io.ByteArrayInputStream(file), "open sesame");
+        assertEquals(1, repo.attachments(repo.tasks().get(0).id).size());
+    }
+
+    /** Refused with nothing changed and nothing left behind. */
+    private void refused(String what, byte[] file, String password, Class<? extends Exception> why) throws Exception {
+        List<Model.Task> tasks = repo.tasks();
+        String[] files = Attachments.dir(c).list();
+        try {
+            Backups.restore(c, repo, prefs, new java.io.ByteArrayInputStream(file), password);
+            fail(what);
+        } catch (Exception e) {
+            assertTrue(what + ": " + e, why.isInstance(e));
+        }
+        assertEquals(tasks.size(), repo.tasks().size());
+        assertEquals(tasks.get(0).title, repo.tasks().get(0).title);
+        assertEquals(new java.util.TreeSet<>(java.util.Arrays.asList(files)),
+                new java.util.TreeSet<>(java.util.Arrays.asList(Attachments.dir(c).list())));
+        assertEquals(what, 0, unpacked());
+    }
+
+    @Test
+    public void anIncompleteBackup_isRefused_andNothingChanges() throws Exception {
+        long id = add("In the backup");
+        attach(id, text("a", "first"), "first.txt", "text/plain");
+        attachRandom(id, 300_000, 1);
+        byte[] zip = Backups.full(c, repo, prefs);
+        prefs.backupPassword("open sesame");
+        byte[] locked = Backups.full(c, repo, prefs);
+        prefs.backupPassword(null);
+        repo.deleteEverything();
+        attach(add("On the phone"), text("b", "mine"), "mine.txt", "text/plain");
+
+        // cut off in the list at the end (every file is there), between two files, and in the middle of one
+        int list = lastIndexOf(zip, new byte[]{'P', 'K', 5, 6}), second = secondFile(zip);
+        for (int size : new int[]{list, list - 40, second, second + 10, zip.length / 2, 100}) {
+            refused("a zip of " + size + " bytes", java.util.Arrays.copyOf(zip, size), null, Backup.Damaged.class);
+        }
+        byte[] changed = zip.clone();
+        changed[zip.length / 2] ^= 1;
+        refused("a changed file", changed, null, Backup.Damaged.class);
+        refused("a protected backup cut short", java.util.Arrays.copyOf(locked, locked.length - 1000), "open sesame", Backup.Damaged.class);
+        refused("the wrong password", locked, "open sesame!", java.security.GeneralSecurityException.class);
+        refused("no password", locked, null, DbBackup.Locked.class);
+
+        Backups.restore(c, repo, prefs, new java.io.ByteArrayInputStream(locked), "open sesame");
+        assertEquals("In the backup", repo.tasks().get(0).title);
+    }
+
+    private static int lastIndexOf(byte[] in, byte[] what) {
+        for (int i = in.length - what.length; i >= 0; i--) {
+            if (java.util.Arrays.equals(java.util.Arrays.copyOfRange(in, i, i + what.length), what)) return i;
+        }
+        throw new AssertionError();
+    }
+
+    /** Where the second file in a zip starts. */
+    private static int secondFile(byte[] zip) {
+        for (int i = 4; i < zip.length; i++) if (zip[i] == 'P' && zip[i + 1] == 'K' && zip[i + 2] == 3 && zip[i + 3] == 4) return i;
+        throw new AssertionError();
+    }
+
+    @Test
+    public void aFullPhone_isNoticed_beforeAnythingChanges() throws Exception {
+        long id = add("Task");
+        attach(id, text("a", "text"), "a.txt", "text/plain");
+        byte[] zip = Backups.full(c, repo, prefs);
+        long before = DbBackup.reserve;
+        DbBackup.reserve = Long.MAX_VALUE / 2;
+        try {
+            refused("no space", zip, null, DbBackup.NoSpace.class);
+        } finally {
+            DbBackup.reserve = before;
+        }
+        DbBackup.needSpace(c, 1);
+        try {
+            DbBackup.needSpace(c, Long.MAX_VALUE / 2);
+            fail();
+        } catch (DbBackup.NoSpace expected) {
+            // too large for the phone
+        }
+    }
+
+    @Test
+    public void whatAStoppedRestoreLeft_isDeletedAtTheNextStart() throws Exception {
+        add("Task");
+        File left = new File(DbBackup.folder(c), "before-1/attachments");
+        assertTrue(left.mkdirs());
+        Files.write(new File(left, "x.jpg").toPath(), new byte[10]);
+        File copy = new File(c.getCacheDir(), "backup-before-1.db");
+        Files.write(copy.toPath(), new byte[10]);
+        DbBackup.Unpacked inUse = DbBackup.unpack(c, new java.io.ByteArrayInputStream(Backups.full(c, repo, prefs)), null);
+        DbBackup.tidy(c);
+        assertFalse(copy.exists());
+        assertEquals("only the one in use stays", 1, unpacked());
+        assertEquals(1, DbBackup.restore(c, repo, prefs, inUse).tasks);
+        inUse.delete();
+        assertEquals(0, unpacked());
     }
 }

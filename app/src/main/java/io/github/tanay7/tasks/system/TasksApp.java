@@ -68,13 +68,16 @@ public class TasksApp extends Application {
             if (AutoBackup.isDue(prefs, System.currentTimeMillis())) {
                 new Thread(() -> AutoBackup.runIfDue(this), "backup-due").start();
             }
-            // files left by an editor closed while a file was being attached, or a photo never taken
+            // files left by an editor closed while a file was being attached, a photo never taken, or an app
+            // stopped in the middle of a backup or a restore
             new Thread(() -> {
                 try {
                     io.github.tanay7.tasks.data.Attachments.cleanup(this, repo, DAY);
                     AttachmentProvider.cleanupCaptures(this, DAY);
                     AttachmentProvider.cleanupExports(this, DAY);
                     ProblemReports.collectExits(this);
+                    io.github.tanay7.tasks.data.DbBackup.tidy(this);
+                    AutoBackup.discardUnfinished(this);
                 } catch (RuntimeException ignored) {
                     // tried again at the next start
                 }

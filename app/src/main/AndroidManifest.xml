@@ -193,6 +193,10 @@
             android:grantUriPermissions="true" />
 
         <!-- The app's own alarms and notification buttons: no other app can send them. -->
+        <service
+            android:name=".system.BackupJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
         <receiver
             android:name=".system.AlarmReceiver"
             android:exported="false" />

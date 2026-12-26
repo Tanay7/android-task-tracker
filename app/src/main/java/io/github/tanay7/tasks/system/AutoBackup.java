@@ -80,10 +80,9 @@ public final class AutoBackup {
      * the app" is on, a folder is chosen and the app wasn't only opening a file picker.
      */
     public static void onLeave(Context c) {
-        final Context app = c.getApplicationContext();
-        Prefs prefs = new Prefs(app);
+        Prefs prefs = new Prefs(c);
         if (awayOnPurpose || !prefs.backupOnLeave() || prefs.backupFolder() == null) return;
-        new Thread(() -> runIfChanged(app), "backup-on-leave").start();
+        BackupJob.start(c, BackupJob.LEFT);
     }
 
     /** Backs up when the tasks or the settings changed since the last backup; returns true when a file was written. */
@@ -116,6 +115,7 @@ public final class AutoBackup {
             if (folder == null) throw new IllegalStateException(c.getString(R.string.backup_no_folder));
             Uri tree = Uri.parse(folder);
             ContentResolver cr = c.getContentResolver();
+            discardUnfinished(c);
             Repo repo = Repo.get(c);
             // a new installation, before its backup is restored, must not push the backups out of the folder
             if (repo.isEmpty() && !backups(cr, tree).isEmpty()) {
@@ -123,8 +123,13 @@ public final class AutoBackup {
             }
             String name = PREFIX + stamp(LocalDateTime.now()) + ".zip" + (prefs.backupPassword() != null ? ".enc" : "");
             Uri parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree));
-            write(cr, DocumentsContract.createDocument(cr, parent, "application/octet-stream", name),
-                    out -> DbBackup.writeFull(c, repo, prefs, out));
+            Uri doc = DocumentsContract.createDocument(cr, parent, "application/octet-stream", name);
+            if (doc != null) prefs.backupUnfinished(doc.toString());
+            try {
+                write(cr, doc, out -> DbBackup.writeFull(c, repo, prefs, out));
+            } finally {
+                prefs.backupUnfinished(null);
+            }
             prefs.lastBackup(System.currentTimeMillis());
             prefs.backupError(null);
             prefs.backupFingerprint(fingerprint(c, prefs));
@@ -148,12 +153,28 @@ public final class AutoBackup {
             if (out == null) throw new IllegalStateException("Cannot write the backup file");
             content.writeTo(out);
         } catch (Exception e) {
-            try {
-                DocumentsContract.deleteDocument(cr, doc);
-            } catch (Exception ignored) {
-                // best effort: the error is reported anyway
-            }
+            discard(cr, doc);
             throw e;
+        }
+    }
+
+    /** Deletes a half-written backup. */
+    public static void discard(ContentResolver cr, Uri doc) {
+        try {
+            DocumentsContract.deleteDocument(cr, doc);
+        } catch (Exception ignored) {
+            // best effort: the error is reported anyway, and a restore refuses the file
+        }
+    }
+
+    /** Deletes the backup that was being written when Android stopped the app. Safe on any thread. */
+    public static void discardUnfinished(Context c) {
+        synchronized (RUN) {
+            Prefs prefs = new Prefs(c);
+            String doc = prefs.backupUnfinished();
+            if (doc == null) return;
+            discard(c.getContentResolver(), Uri.parse(doc));
+            prefs.backupUnfinished(null);
         }
     }
 

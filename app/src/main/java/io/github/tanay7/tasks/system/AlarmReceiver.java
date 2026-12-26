@@ -100,18 +100,9 @@ public class AlarmReceiver extends BroadcastReceiver {
             case Focus.ACTION:
                 Focus.onAction(c, intent.getIntExtra(Focus.EXTRA_OP, Focus.OP_END));
                 break;
-            case AutoBackup.ACTION_BACKUP: {
-                final PendingResult result = goAsync();
-                final Context app = c.getApplicationContext();
-                new Thread(() -> {
-                    try {
-                        scheduledBackup(app);
-                    } finally {
-                        result.finish();
-                    }
-                }, "scheduled-backup").start();
+            case AutoBackup.ACTION_BACKUP:
+                BackupJob.start(c, BackupJob.DUE);
                 break;
-            }
             default:
                 break;
         }

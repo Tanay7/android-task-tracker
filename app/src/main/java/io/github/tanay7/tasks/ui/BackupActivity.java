@@ -293,6 +293,9 @@ public class BackupActivity extends BaseActivity {
                     int n = Ics.write(repo, out, System.currentTimeMillis(), java.time.ZoneId.systemDefault());
                     return getResources().getQuantityString(R.plurals.ics_saved, n, n);
                 }
+            } catch (Exception e) {
+                AutoBackup.discard(app.getContentResolver(), uri);
+                throw e;
             }
         });
     }

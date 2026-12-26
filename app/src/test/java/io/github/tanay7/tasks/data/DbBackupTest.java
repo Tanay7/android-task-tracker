@@ -81,7 +81,7 @@ public class DbBackupTest {
         prefs.backupDays(7);
         prefs.backupKeep(5);
         prefs.backupPassword("hunter22");
-        byte[] backup = DbBackup.export(c, repo, prefs);
+        byte[] backup = Backups.db(c, repo, prefs);
         assertTrue(DbBackup.looksLikeDatabase(backup));
 
         // everything changes afterwards
@@ -92,7 +92,7 @@ public class DbBackupTest {
 
         final int[] told = {0};
         repo.addListener(() -> told[0]++);
-        DbBackup.Info info = DbBackup.restore(c, repo, prefs, backup);
+        DbBackup.Info info = Backups.restore(c, repo, prefs, backup);
         assertEquals(before.size(), info.tasks);
         assertEquals(before, titles(repo.tasks()));
         assertEquals(trash, repo.trash().size());
@@ -122,7 +122,7 @@ public class DbBackupTest {
         repo.addSamples();
         File db = repo.databaseFile(), wal = new File(db.getPath() + "-wal");
         long size = db.length(), walSize = wal.length();
-        byte[] backup = DbBackup.export(c, repo, prefs);
+        byte[] backup = Backups.db(c, repo, prefs);
         assertEquals("nothing is written to the app's own database", size, db.length());
         assertEquals(walSize, wal.length());
         File f = new File(c.getCacheDir(), "check.db");
@@ -153,7 +153,7 @@ public class DbBackupTest {
         byte[] plain = Files.readAllBytes(copy.toPath());
         repo.deleteEverything();
         prefs.theme(Prefs.THEME_SEPIA);
-        DbBackup.Info info = DbBackup.restore(c, repo, prefs, plain);
+        DbBackup.Info info = Backups.restore(c, repo, prefs, plain);
         assertNull("no settings in it", info.settings);
         assertEquals(n, repo.tasks().size());
         assertEquals(Prefs.THEME_SEPIA, prefs.theme());
@@ -176,11 +176,11 @@ public class DbBackupTest {
         }
         bad.add(Files.readAllBytes(other.toPath()));
         // a backup cut short
-        byte[] good = DbBackup.export(c, repo, prefs);
+        byte[] good = Backups.db(c, repo, prefs);
         bad.add(java.util.Arrays.copyOf(good, good.length / 2));
         for (byte[] b : bad) {
             try {
-                DbBackup.restore(c, repo, prefs, b);
+                Backups.restore(c, repo, prefs, b);
                 fail("restored a file that isn't a backup");
             } catch (java.io.IOException expected) {
                 // refused
@@ -195,12 +195,12 @@ public class DbBackupTest {
     public void aBackupFromANewerVersion_isRefused() throws Exception {
         repo.addSamples();
         File f = new File(c.getCacheDir(), "newer.db");
-        Files.write(f.toPath(), DbBackup.export(c, repo, prefs));
+        Files.write(f.toPath(), Backups.db(c, repo, prefs));
         try (SQLiteDatabase d = SQLiteDatabase.openDatabase(f.getPath(), null, SQLiteDatabase.OPEN_READWRITE)) {
             d.setVersion(Db.VERSION + 1);
         }
         try {
-            DbBackup.restore(c, repo, prefs, Files.readAllBytes(f.toPath()));
+            Backups.restore(c, repo, prefs, Files.readAllBytes(f.toPath()));
             fail();
         } catch (Backup.NewerBackup expected) {
             // "update the app first"
@@ -212,20 +212,20 @@ public class DbBackupTest {
         repo.addSamples();
         prefs.backupPassword("open sesame");
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        DbBackup.write(c, repo, prefs, out);
+        DbBackup.writeFull(c, repo, prefs, out);
         byte[] sealed = out.toByteArray();
         assertTrue(Crypto.isEncrypted(sealed));
         assertFalse(DbBackup.looksLikeDatabase(sealed));
-        byte[] plain = Crypto.decrypt(sealed, "open sesame");
+        byte[] plain = Backups.decrypt(sealed, "open sesame");
         int n = repo.tasks().size();
         repo.deleteEverything();
-        DbBackup.restore(c, repo, prefs, plain);
+        Backups.restore(c, repo, prefs, plain);
         assertEquals(n, repo.tasks().size());
 
         prefs.backupPassword(null);
         out.reset();
-        DbBackup.write(c, repo, prefs, out);
-        assertTrue("without a password: a plain database file", DbBackup.looksLikeDatabase(out.toByteArray()));
+        DbBackup.writeFull(c, repo, prefs, out);
+        assertTrue("without a password: a plain zip", DbBackup.looksLikeZip(out.toByteArray()));
     }
 
     @Test

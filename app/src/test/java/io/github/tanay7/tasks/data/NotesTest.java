@@ -174,7 +174,7 @@ public class NotesTest {
         Prefs prefs = new Prefs(c);
         ByteArrayOutputStream json = new ByteArrayOutputStream();
         Backup.write(repo, prefs, json);
-        byte[] db = DbBackup.export(c, repo, prefs);
+        byte[] db = Backups.db(c, repo, prefs);
 
         repo.deleteEverything();
         assertTrue(notes.all().isEmpty());
@@ -184,7 +184,7 @@ public class NotesTest {
         assertEquals("Line 1\nLine 2", notes.all().get(0).body);
 
         repo.deleteEverything();
-        DbBackup.restore(c, repo, prefs, db);
+        Backups.restore(c, repo, prefs, db);
         assertEquals("milk | bread", shown(id));
         assertEquals(2, notes.all().size());
     }
@@ -196,7 +196,7 @@ public class NotesTest {
         t.title = "Old task";
         t.statusId = repo.todoStatus();
         repo.save(t, null);
-        byte[] db = DbBackup.export(c, repo, new Prefs(c));
+        byte[] db = Backups.db(c, repo, new Prefs(c));
         File f = new File(c.getCacheDir(), "v3.db");
         Files.write(f.toPath(), db);
         SQLiteDatabase old = SQLiteDatabase.openDatabase(f.getPath(), null, SQLiteDatabase.OPEN_READWRITE);
@@ -204,7 +204,7 @@ public class NotesTest {
         old.execSQL("DROP TABLE note_items");
         old.setVersion(3);
         old.close();
-        DbBackup.restore(c, repo, new Prefs(c), Files.readAllBytes(f.toPath()));
+        Backups.restore(c, repo, new Prefs(c), Files.readAllBytes(f.toPath()));
         assertEquals("Old task", repo.tasks().get(0).title);
         assertTrue(notes.all().isEmpty());
         assertEquals("pen", shown(notes.add(0, Notes.parse("pen"))));
@@ -312,7 +312,7 @@ public class NotesTest {
         }
         old.setVersion(4);
         old.close();
-        DbBackup.restore(c, repo, new Prefs(c), Files.readAllBytes(f.toPath()));
+        Backups.restore(c, repo, new Prefs(c), Files.readAllBytes(f.toPath()));
         assertEquals("Old task", repo.tasks().get(0).title);
         assertTrue(repo.tasks().get(0).reminders.isEmpty());
         assertEquals("milk", shown(3));

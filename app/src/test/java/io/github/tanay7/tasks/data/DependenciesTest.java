@@ -118,7 +118,7 @@ public class DependenciesTest {
     public void aBackupFromBeforeDependenciesStillRestores() throws Exception {
         add("Old task");
         Prefs prefs = new Prefs(c);
-        byte[] db = DbBackup.export(c, repo, prefs);
+        byte[] db = Backups.db(c, repo, prefs);
         File f = new File(c.getCacheDir(), "v2.db");
         Files.write(f.toPath(), db);
         SQLiteDatabase old = SQLiteDatabase.openDatabase(f.getPath(), null, SQLiteDatabase.OPEN_READWRITE);
@@ -126,7 +126,7 @@ public class DependenciesTest {
         old.setVersion(2);
         old.close();
         repo.deleteEverything();
-        DbBackup.restore(c, repo, prefs, Files.readAllBytes(f.toPath()));
+        Backups.restore(c, repo, prefs, Files.readAllBytes(f.toPath()));
         long old1 = repo.tasks().get(0).id;
         long next = add("Next", old1);
         assertTrue(repo.task(next).blocked);

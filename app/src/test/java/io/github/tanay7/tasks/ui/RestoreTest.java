@@ -9,11 +9,13 @@ import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
@@ -30,8 +32,8 @@ import org.robolectric.shadows.ShadowDialog;
 import org.robolectric.shadows.ShadowToast;
 
 import io.github.tanay7.tasks.R;
+import io.github.tanay7.tasks.data.Backups;
 import io.github.tanay7.tasks.data.Backup;
-import io.github.tanay7.tasks.data.Crypto;
 import io.github.tanay7.tasks.data.DbBackup;
 import io.github.tanay7.tasks.data.Model;
 import io.github.tanay7.tasks.data.Prefs;
@@ -97,7 +99,7 @@ public class RestoreTest {
         repo.addSamples();
         prefs.theme(Prefs.THEME_WALNUT);
         tasks[0] = repo.tasks().size();
-        byte[] data = DbBackup.export(c, repo, prefs);
+        byte[] data = Backups.db(c, repo, prefs);
         repo.deleteEverything();
         prefs.raw().edit().clear().commit();
         return data;
@@ -111,6 +113,13 @@ public class RestoreTest {
                 Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
         prefs.backupFolder(folder.tree().toString());
         return folder;
+    }
+
+    /** A file that was picked. */
+    private Uri file(byte[] data) {
+        Uri uri = Uri.parse("content://picked/" + System.nanoTime());
+        shadowOf(c.getContentResolver()).registerInputStreamSupplier(uri, () -> new ByteArrayInputStream(data));
+        return uri;
     }
 
     @Test
@@ -137,7 +146,7 @@ public class RestoreTest {
     public void aPasswordProtectedBackup_asksForItsPassword() throws Exception {
         int[] n = new int[1];
         byte[] data = backupThenStartOver(n);
-        folderWith("test.locked", "tasks-backup-2026-12-03_080000.db.enc", Crypto.encrypt(data, "right password"));
+        folderWith("test.locked", "tasks-backup-2026-12-03_080000.db.enc", Backups.encryptOld(data, "right password"));
 
         Robolectric.buildActivity(RestoreActivity.class,
                 new Intent(c, RestoreActivity.class).putExtra(RestoreActivity.EXTRA_OFFER, true)).setup();
@@ -176,7 +185,7 @@ public class RestoreTest {
         prefs.compact(false);
 
         RestoreActivity a = Robolectric.buildActivity(RestoreActivity.class).setup().get();
-        a.restoreBytes(out.toByteArray(), null, null);
+        a.read(file(out.toByteArray()), null, null);
         waitFor("the restore", () -> dialogTitled(R.string.restore_done) != null);
         assertEquals(n, repo.tasks().size());
         assertTrue(prefs.compact());
@@ -187,7 +196,7 @@ public class RestoreTest {
         repo.addSamples();
         int n = repo.tasks().size();
         RestoreActivity a = Robolectric.buildActivity(RestoreActivity.class).setup().get();
-        a.restoreBytes("hello, not a backup".getBytes(StandardCharsets.UTF_8), null, null);
+        a.read(file("hello, not a backup".getBytes(StandardCharsets.UTF_8)), null, null);
         waitFor("the message", () -> c.getString(R.string.not_a_backup).equals(ShadowToast.getTextOfLatestToast()));
         assertEquals(n, repo.tasks().size());
     }
@@ -196,12 +205,82 @@ public class RestoreTest {
     public void remindersOfTheReplacedTasks_areCancelled_andTheBackupsScheduled() throws Exception {
         repo.addSamples();
         Model.Task t = repo.tasks().get(0);
-        byte[] backup = DbBackup.export(c, repo, prefs);
+        byte[] backup = Backups.db(c, repo, prefs);
         t.remindAt = System.currentTimeMillis() + 3_600_000L;
         repo.save(t, Collections.emptyList());
         RestoreActivity a = Robolectric.buildActivity(RestoreActivity.class).setup().get();
-        a.restoreBytes(backup, null, null);
+        a.read(file(backup), null, null);
         waitFor("the restore", () -> dialogTitled(R.string.restore_done) != null);
         assertEquals("the backup's version, without the reminder", 0, repo.task(t.id).remindAt);
+    }
+
+    /** A backup that is read slowly: {@code go} lets it go on. */
+    private Uri slow(byte[] data, java.util.concurrent.CountDownLatch go) {
+        Uri uri = Uri.parse("content://picked/slow" + System.nanoTime());
+        shadowOf(c.getContentResolver()).registerInputStreamSupplier(uri, () -> new ByteArrayInputStream(data) {
+            @Override
+            public synchronized int read(byte[] b, int off, int len) {
+                try {
+                    go.await();
+                } catch (InterruptedException e) {
+                    throw new RuntimeException(e);
+                }
+                return super.read(b, off, len);
+            }
+        });
+        return uri;
+    }
+
+    private int unpacked() {
+        String[] left = new java.io.File(c.getNoBackupFilesDir(), "restore").list();
+        return left == null ? 0 : left.length;
+    }
+
+    @Test
+    public void whileItIsRead_itCanBeCancelled() throws Exception {
+        repo.addSamples();
+        byte[] backup = Backups.db(c, repo, prefs);
+        repo.deleteEverything();
+        RestoreActivity a = Robolectric.buildActivity(RestoreActivity.class).setup().get();
+        java.util.concurrent.CountDownLatch go = new java.util.concurrent.CountDownLatch(1);
+        a.read(slow(backup, go), null, null);
+        waitFor("reading", () -> unpacked() == 1);
+        ((AlertDialog) ShadowDialog.getLatestDialog()).getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+        go.countDown();
+        waitFor("the end", () -> unpacked() == 0);
+        idle();
+        assertTrue("nothing changed", repo.tasks().isEmpty());
+        assertEquals(null, dialogTitled(R.string.restore_done));
+    }
+
+    @Test
+    public void turningThePhone_doesntStopIt() throws Exception {
+        repo.addSamples();
+        int n = repo.tasks().size();
+        byte[] backup = Backups.db(c, repo, prefs);
+        repo.deleteEverything();
+        org.robolectric.android.controller.ActivityController<RestoreActivity> ctl = Robolectric.buildActivity(RestoreActivity.class).setup();
+        java.util.concurrent.CountDownLatch go = new java.util.concurrent.CountDownLatch(1);
+        ctl.get().read(slow(backup, go), null, null);
+        waitFor("reading", () -> unpacked() == 1);
+        RestoreActivity before = ctl.get();
+        ctl.recreate();
+        assertTrue(before != ctl.get());
+        assertTrue("still shown", ShadowDialog.getLatestDialog().isShowing());
+        go.countDown();
+        waitFor("the restore", () -> dialogTitled(R.string.restore_done) != null);
+        assertEquals(n, repo.tasks().size());
+        assertEquals(0, unpacked());
+    }
+
+    @Test
+    public void aDamagedBackup_saysSo() throws Exception {
+        repo.addSamples();
+        int n = repo.tasks().size();
+        byte[] backup = Backups.full(c, repo, prefs);
+        RestoreActivity a = Robolectric.buildActivity(RestoreActivity.class).setup().get();
+        a.read(file(java.util.Arrays.copyOf(backup, backup.length - 30)), null, null);
+        waitFor("the message", () -> c.getString(R.string.restore_damaged).equals(ShadowToast.getTextOfLatestToast()));
+        assertEquals(n, repo.tasks().size());
     }
 }

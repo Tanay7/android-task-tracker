@@ -616,7 +616,6 @@
     <string name="export_section">Export</string>
     <string name="backup_privacy">Backups are files on this phone, or in the folder you choose. The app has no internet access and never uploads them.</string>
     <string name="cannot_open_file">The file can’t be opened</string>
-    <string name="file_too_large">The file is too large to be a backup</string>
     <string name="channel_backup">Backups</string>
     <string name="channel_backup_desc">When an automatic backup fails</string>
     <string name="backup_failed_title">Automatic backup failed</string>
@@ -638,7 +637,9 @@
     <string name="backup_is_protected">This backup is password-protected. Enter its password.</string>
     <string name="wrong_backup_password">Wrong password, or the file is damaged</string>
     <string name="restore_reading">Reading the backup…</string>
-    <string name="restore_working">Restoring…</string>
+    <string name="restore_reading_percent">Reading the backup… %1$d%%</string>
+    <string name="restore_damaged">This backup is damaged or incomplete. Nothing was changed.</string>
+    <string name="restore_no_space">Not enough free storage to unpack this backup. Nothing was changed. Free some space and try again.</string>
     <string name="restore_done">Backup restored</string>
     <string name="restore_newer">This backup was made by a newer version of Task Tracker. Update the app, then restore it.</string>
     <string name="restore_password_from_backup">Backups are now password-protected with the backup password saved in the backup.</string>

@@ -28,6 +28,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
 
+import io.github.tanay7.tasks.data.Backups;
 import io.github.tanay7.tasks.data.Crypto;
 import io.github.tanay7.tasks.data.DbBackup;
 import io.github.tanay7.tasks.data.Model;
@@ -198,7 +199,7 @@ public class AutoBackupTest {
         for (String name : folder.files.keySet()) if (name.endsWith(".zip.enc")) enc = name;
         assertNotNull(enc);
         assertTrue(Crypto.isEncrypted(folder.files.get(enc)));
-        assertTrue(DbBackup.looksLikeZip(Crypto.decrypt(folder.files.get(enc), "pass1234")));
+        assertTrue(DbBackup.looksLikeZip(Backups.decrypt(folder.files.get(enc), "pass1234")));
         int automatic = 0;
         for (AutoBackup.Found f : AutoBackup.backups(c.getContentResolver(), folder.tree())) if (f.automatic) automatic++;
         assertEquals("still the latest 2", 2, automatic);
@@ -285,8 +286,46 @@ public class AutoBackupTest {
         Thread.sleep(300);
         assertTrue("off by default", folder.files.isEmpty());
         prefs.backupOnLeave(true);
+        assertTrue(jobs().isEmpty());
         ctl.restart().resume().pause().stop();
-        for (int i = 0; i < 100 && folder.files.isEmpty(); i++) Thread.sleep(50);
+        // as a job, so that Android lets a large backup finish
+        assertEquals(1, jobs().size());
+        assertEquals(BackupJob.class.getName(), jobs().get(0).getService().getClassName());
+        BackupJob.run(c, jobs().get(0).getId());
         assertEquals(String.valueOf(prefs.backupError()), 1, folder.files.size());
+        BackupJob.run(c, jobs().get(0).getId());
+        assertEquals("nothing changed since", 1, folder.files.size());
+    }
+
+    private java.util.List<android.app.job.JobInfo> jobs() {
+        return c.getSystemService(android.app.job.JobScheduler.class).getAllPendingJobs();
+    }
+
+    @Test
+    public void aScheduledBackup_isAJobToo() {
+        TestFolder folder = TestFolder.create("test.job");
+        prefs.backupFolder(folder.tree().toString());
+        prefs.backupDays(1);
+        repo.addSamples();
+        new AlarmReceiver().onReceive(c, new android.content.Intent(c, AlarmReceiver.class).setAction(AutoBackup.ACTION_BACKUP));
+        assertEquals(1, jobs().size());
+        BackupJob.run(c, jobs().get(0).getId());
+        assertEquals(String.valueOf(prefs.backupError()), 1, folder.files.size());
+        assertNull(prefs.backupUnfinished());
+    }
+
+    @Test
+    public void aBackupCutOffWhenTheAppWasStopped_isDeleted() throws Exception {
+        TestFolder folder = TestFolder.create("test.unfinished");
+        prefs.backupFolder(folder.tree().toString());
+        repo.addSamples();
+        folder.put("tasks-backup-2026-11-01_090000.zip", new byte[]{1}, 0);
+        folder.put("tasks-backup-2026-11-02_090000.zip", new byte[]{1}, 0);
+        prefs.backupUnfinished(folder.doc("tasks-backup-2026-11-02_090000.zip").toString());
+        AutoBackup.discardUnfinished(c);
+        assertEquals(Collections.singletonList("tasks-backup-2026-11-02_090000.zip"), folder.deleted);
+        assertNull(prefs.backupUnfinished());
+        AutoBackup.discardUnfinished(c);
+        assertEquals(1, folder.deleted.size());
     }
 }

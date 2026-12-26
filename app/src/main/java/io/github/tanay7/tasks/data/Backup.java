@@ -30,6 +30,8 @@ public final class Backup {
 
     public static final String FORMAT = "task-tracker-backup";
     public static final int FORMAT_VERSION = 1;
+    /** A readable backup is read in one go: this much at most. */
+    static final int MAX = 64 * 1024 * 1024;
 
     private static final String[] TABLES = {"statuses", "projects", "tags", "tasks", "task_tags", "task_deps", "subtasks", "events", "attachments", "notes", "note_items",
             "goals", "habits", "habit_log", "custom_fields", "rules"};
@@ -71,7 +73,10 @@ public final class Backup {
                 }
                 root.put(table, rows);
             }
-            out.write(root.toString(1).getBytes(StandardCharsets.UTF_8));
+            byte[] text = root.toString(1).getBytes(StandardCharsets.UTF_8);
+            // never one that couldn't be restored
+            if (text.length > MAX) throw new IOException("too much text for a readable backup; make a full one");
+            out.write(text);
             out.flush();
         } catch (JSONException e) {
             throw new IOException(e);
@@ -82,6 +87,13 @@ public final class Backup {
     public static class NotABackup extends IOException {
         public NotABackup(String m) {
             super(m);
+        }
+    }
+
+    /** Thrown for a backup that was changed, or isn't complete. */
+    public static final class Damaged extends NotABackup {
+        public Damaged() {
+            super("damaged");
         }
     }
 
@@ -175,7 +187,7 @@ public final class Backup {
         int n;
         while ((n = in.read(buf)) > 0) {
             b.write(buf, 0, n);
-            if (b.size() > 64 * 1024 * 1024) throw new NotABackup("too big");
+            if (b.size() > MAX) throw new NotABackup("too big");
         }
         return b.toString("UTF-8");
     }

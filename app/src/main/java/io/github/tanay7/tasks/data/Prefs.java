@@ -181,6 +181,10 @@ public final class Prefs {
     public long backupAttempt() { return sp.getLong("backup_attempt", 0); }
     public void backupAttempt(long v) { put("backup_attempt", v); }
     /** Why the last automatic backup failed, or null. */
+    /** The automatic backup being written: still set when the app was stopped before it was complete. */
+    public String backupUnfinished() { return sp.getString("backup_unfinished", null); }
+    public void backupUnfinished(String v) { put("backup_unfinished", v); }
+
     public String backupError() { return sp.getString("backup_error", null); }
     public void backupError(String v) { put("backup_error", v); }
     /** Swiping a task: done, or another day. */
