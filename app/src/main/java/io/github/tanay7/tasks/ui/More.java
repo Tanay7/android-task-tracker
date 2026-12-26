@@ -19,6 +19,8 @@ final class More {
         int blue = a.getColor(R.color.primary);
         opts.add(new Pickers.Option(a.getString(R.string.thoughts), a.getString(R.string.thoughts_sub), blue, R.drawable.ic_thought));
         runs.add(() -> Thoughts.show(a));
+        opts.add(new Pickers.Option(a.getString(R.string.drawings), a.getString(R.string.drawings_sub), blue, R.drawable.ic_draw));
+        runs.add(() -> Drawings.show(a));
         opts.add(new Pickers.Option(a.getString(R.string.habits), a.getString(R.string.habits_sub), blue, R.drawable.ic_flame));
         runs.add(() -> habits(a));
         opts.add(new Pickers.Option(a.getString(R.string.goals), a.getString(R.string.goals_sub), blue, R.drawable.ic_target));

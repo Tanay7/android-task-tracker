@@ -2,7 +2,7 @@
 
 A feature-rich, fully offline task tracker for **Android 16 and Android 17**. It has custom statuses on a board,
 completion rates and statistics, reminders, repeating tasks, subtasks, attached photos and files, and time tracking.
-A **Notes** page holds checklists, notes, photos and drawings. **Habits** and **goals** have their own screens, and the
+A **Notes** page holds checklists and notes, the **thoughts** of the day, and **drawings**. **Habits** and **goals** have their own screens, and the
 calendar has a week view, a day planner and a timeline. You can swipe tasks, add them from any app, and plan your day
 one task at a time. For power users it adds automatic rules, your own fields, search operators, saved views, task
 dependencies, a priority matrix, templates, a focus timer, a weekly review, PDF, print and spreadsheet export, and an app
@@ -17,6 +17,7 @@ or export them yourself.
 - [How to use it](#how-to-use-it)
 - [Features](#features)
 - [Notes and checklists](#notes-and-checklists)
+- [Thoughts and drawings](#thoughts-and-drawings)
 - [Habits and goals](#habits-and-goals)
 - [Calendar views](#calendar-views)
 - [Smart features](#smart-features)
@@ -37,7 +38,7 @@ or export them yourself.
 ![The guide: its topics, quick add, worked examples and the search commands](docs/guide.png)
 
 The app explains itself. **Settings → How to use** (also behind the squares on **Today**, and on the first page of an
-empty app) is a guide with 53 topics. Each one has numbered steps, worked examples and tips:
+empty app) is a guide with 55 topics. Each one has numbered steps, worked examples and tips:
 - **Try it**: an example for quick add or for the search opens with one tap, on your own tasks. Nothing is added until
   you say so.
 - **Real examples, start to finish**: monthly bills, a shopping list with a budget, an exam, a project at work, a
@@ -162,7 +163,7 @@ Statistics cover the last 7, 30 or 90 days, or all time:
   widget.
 - **Add from any app**: Share, the menu on selected text, and a Quick Settings button (see
   [Add from any app](#add-from-any-app)).
-- **App shortcuts**: Add task, Notes, Board and Stats.
+- **App shortcuts**: Add task, Thought, Notes, Board and Stats.
 - **Backup & restore**: see below.
 - **Notes widget**: a checklist or note on the home screen, with items to tick off there.
 - **Print, PDF and CSV** (see [Print, PDF and spreadsheets](#print-pdf-and-spreadsheets)).
@@ -188,7 +189,7 @@ The **Notes** page is for small things that need no date or status: *buy a pen f
 - **Prices** for a shopping list: a price and quantity for each item, with the total and what's left. The currency can be
   chosen in Settings.
 - **Reminders** on a note, or on one item of a list.
-- **Photos, drawings and files** in a note. Draw with a finger or a pen, in several colours and widths, with undo.
+- **Photos, drawings and files** in a note.
 - **Colours and folders** keep many notes apart.
 - **Pin** what you need most on top, and **share** a list or note as text. A search field appears from 6 notes on.
 - **Save to Notes** is in other apps' *Share*, and in the menu on selected text. A line or two (a product and its link)
@@ -198,6 +199,33 @@ The **Notes** page is for small things that need no date or status: *buy a pen f
 Deleting, clearing and moving can be undone from the snackbar. Deleted notes go to the **trash**, next to deleted tasks,
 and can be brought back from there. What you've typed but not added yet is kept when you leave the app. Notes are part of
 every backup.
+
+## Thoughts and drawings
+
+![Thoughts by day, the field on Today, all drawings, and one being drawn](docs/thoughts.png)
+
+The switch at the top of the **Notes** page leads to both. So do the squares on **Today**.
+
+**Thoughts** are for whatever crosses your mind during the day. Write a line, tap *Save*, and it's kept with its time.
+- **Where you are**: on **Today** (this can be turned off), on the Notes page, or over any other app with the Quick
+  Settings button *Write a thought* or the app icon's *Thought* shortcut. An unfinished one is still there when you come back.
+- **Found again**: by day, by a star, by words with # (each gets a button), and by search. *Looking back* shows one from
+  this day a week, a month or years ago.
+- **What becomes of it**: a task (the first line; the others are its notes), items on a checklist, or a note. It can also
+  remind you, or be shared. Making a task or an item copies it; the thought stays.
+- The **weekly review** lists the week's thoughts, and all of them can be exported as a PDF or CSV.
+
+**Drawings** are sheets of paper to draw or write on, with a finger or a stylus. They save themselves, and you can go on
+with one later: it's kept as lines, not only as a picture, so even old lines can be undone.
+- **Tools**: pen, highlighter, eraser, straight lines, rectangles and ellipses, three widths, and any colour.
+- **Paper**: plain, lined, squared or dotted. It can be changed under a finished drawing, and the eraser leaves it alone.
+- **Two fingers** make the sheet up to 8 times bigger and move it.
+- **Stylus**: pressing harder draws wider, and the pen's button or other end erases. Once a pen is used, only the pen
+  draws, so your hand can rest on the screen. The button with the hand lets fingers draw again.
+- **In order**: names, a pin for the top, copies, sharing as a picture, and the trash. On a tablet held sideways, new
+  sheets are wide.
+
+Both are in every backup, except that the readable JSON file has no attached files, so no drawings.
 
 ## Habits and goals
 
@@ -280,7 +308,8 @@ Quick add opens over the app you're in, and you're back there once the task is a
 - **Share → Add to tasks** makes a task from a link, a text, photos or files. A web page's title becomes the task and
   its link goes to the notes. Files are attached (up to 20 at once, 25 MB each).
 - **Select text → Add to tasks**, in the menu with Copy and Paste.
-- **A Quick Settings button**, *Add task*. **Settings → Quick access** adds it, and the home-screen widget.
+- **A Quick Settings button**, *Add task* (and one for thoughts, *Write a thought*). **Settings → Quick access** adds them,
+  and the home-screen widget.
 - The widget's **+** and the app icon's *Add task* shortcut.
 
 With the app lock on, it asks for the PIN first.
@@ -507,7 +536,7 @@ foldables (folded and unfolded), tablets, in landscape, in split screen, and in 
 Attachments need no permission: see [Attachments](#attachments).
 
 The notification buttons and alarms go to a receiver that other apps can't reach. The only parts open to other apps are
-the main screen, quick add and *Save to Notes* (for Share and selected text), and the parts Android itself uses: the Quick Settings button,
+the main screen, quick add and *Save to Notes* (for Share and selected text), and the parts Android itself uses: the two Quick Settings buttons,
 the two widgets, and the receiver for a restart, an app update or a clock change. Quick add takes only files another app
 shares with it, never a file path or one of the app's own files.
 
@@ -546,7 +575,7 @@ scripts/test.sh RepoTest                                # one class
 SCREENSHOTS=build/screenshots scripts/test.sh ScreensTest   # also saves screenshots
 ```
 
-In Android Studio, run `./gradlew test` instead. There are 336 tests. The script runs them in parallel, one part per
+In Android Studio, run `./gradlew test` instead. There are 367 tests. The script runs them in parallel, one part per
 processor core (`JOBS=1` runs them one after the other).
 
 **Plain JUnit tests**
@@ -611,6 +640,10 @@ processor core (`JOBS=1` runs them one after the other).
   share, both kinds of backup, and updating a database from before notes.
 - `NotesPageTest`: typing one item after the other, what's typed surviving a rotation and a restart, an item becoming a
   task, links, search, the note editor and *Save to Notes*.
+- `ThoughtsTest`: writing thoughts down in every place, the draft that waits, stars, #words, search, looking back, and what
+  one can become.
+- `DrawingsTest`: drawing with simulated fingers, a pen with pressure and a resting hand, zooming, every tool, saving
+  itself and going on later, and the drawings on the Notes page.
 - `LongListsTest`: 3,000 tasks. Only the rows near the screen are built, and nothing is redrawn without a change.
 - `RemindersTest`: only the next 100 reminders hold an alarm, and the others follow; several for one task, and repeating
   until done.
@@ -647,10 +680,10 @@ app/src/main/java/io/github/tanay7/tasks/
            TaskQuery (filter/sort/group), Prefs (settings, and those a backup carries),
            Backup (JSON), Csv (spreadsheets), DbBackup (full .zip and database backups), Crypto (AES-256-GCM, PBKDF2),
            Attachments (copying, shrinking photos, thumbnails, cleanup), Search (search operators),
-           Notes (checklists and notes), Habits, Goals, Fields (own fields), Rules, Suggest, Review,
+           Notes (checklists, notes, thoughts, drawings), Sketch (a drawing's lines), Habits, Goals, Fields (own fields), Rules, Suggest, Review,
            Slots (the day planner's columns), Templates, Views (saved views), Ics (calendar export)
   ui/      MainActivity + Today/Tasks/Notes/Board/Calendar/Stats pages, TaskActivity (editor),
-           NoteActivity (plain notes), DrawActivity, HabitsActivity, GoalsActivity, ReviewActivity,
+           Thoughts and Drawings (parts of the Notes page), NoteActivity (plain notes), DrawActivity, HabitsActivity, GoalsActivity, ReviewActivity,
            SearchActivity, ExportActivity with Report, Paper and Pdf, AlarmActivity,
            GuideActivity and Guide ("How to use"; its text is res/raw/guide.txt),
            WeekPlan, DayPlan and TimelinePlan (calendar views), SaveNoteActivity ("Save to Notes" in other apps), Links,
@@ -662,7 +695,8 @@ app/src/main/java/io/github/tanay7/tasks/
   system/  TasksApp, Reminders (alarms, notifications, timers), AlarmReceiver (the app's own alarms and buttons),
            SystemReceiver (restart and clock changes), AutoBackup, Focus (the focus timer), Lock (PIN and when
            to lock), ProblemReports (crashes and ANRs), AttachmentProvider (files for other apps and the
-           camera), TaskWidget, NotesWidget, NoteAlarms, PhoneCalendar, WidgetAction, AddTile (the Quick Settings button)
+           camera), TaskWidget, NotesWidget, NoteAlarms, PhoneCalendar, WidgetAction, AddTile and
+           ThoughtTile (the Quick Settings buttons)
 app/src/test/  unit and Robolectric tests (TestFolder: a backup folder in memory)
 scripts/       build-apks.sh, test.sh
 docs/          screenshots

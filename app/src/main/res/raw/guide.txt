@@ -42,20 +42,20 @@ Six pages at the bottom (at the side on a tablet), one round button to add thing
 ## The six pages
 : {tab_today} | What needs you today: overdue, due today, habits, the next 7 days
 : {tab_tasks} | Every task, with search, filters, sorting and saved views
-: {tab_notes} | Quick lists, shopping lists and notes, and {thoughts} at the top
+: {tab_notes} | Quick lists, shopping lists and notes, with {thoughts} and {drawings} at the top
 : {tab_board} | Your tasks as cards in columns, one for each status
 : {tab_calendar} | Month, week, day by the hour, and a timeline
 : {tab_stats} | How much you finish, streaks and charts
 ## The buttons at the top
 : Gear | {settings}, on every page
 : Magnifier | {search_all}, on {tab_today}
-: Squares | {more_tools}, on {tab_today}: thoughts, habits, goals, weekly review, printing, the focus timer and this guide
+: Squares | {more_tools}, on {tab_today}: thoughts, drawings, habits, goals, weekly review, printing, the focus timer and this guide
 : Printer | {export_print}, on {tab_tasks}: what is shown now
 : Pencil | {manage_statuses}, on {tab_board}
 : Calendar | Your phone’s calendar events, on {tab_calendar}
 : Sun | {go_to_today}, on {tab_calendar}
 ## The round + button
-- *Tap it* to add. On {tab_notes} it makes a new list, note or drawing; everywhere else it adds a task.
+- *Tap it* to add. On {tab_notes} it makes a new list, note, thought or drawing; everywhere else it adds a task.
 - *Hold it* for the long way: the full task editor, or on {tab_notes} a new plain note.
 - It knows where you are. On the {tab_calendar}, the new task gets the chosen day; on the {tab_board} with one project chosen, it gets that project.
 ## Habits everywhere in the app
@@ -741,11 +741,11 @@ In {day}, the meeting from your work calendar is at 10:00. You drag “Write the
 & day, export, privacy
 
 # everything | ic_search | Search everything | global find files notes habits goals
-One field for all of it: tasks (also finished ones), notes, lists, file names, goals and habits.
+One field for all of it: tasks (also finished ones), notes, lists, thoughts, names of drawings and files, goals and habits.
 @ search | Open {search_all}
 ## Use it
 1. On {tab_today}, tap the magnifier.
-2. Write one or two words. Results come while you type, sorted into {tab_tasks}, {tab_notes}, {files} and {goals_and_habits}.
+2. Write one or two words. Results come while you type, sorted into {tab_tasks}, {tab_notes}, {thoughts}, {drawings}, {files} and {goals_and_habits}.
 3. Tap a kind at the top to see only those.
 4. Tap a result to open it.
 * Where did I write down the Wi-Fi code?
@@ -876,21 +876,71 @@ Write `#shop paint the shutters green` when it comes to you. Before the next mee
 ! Rather not have them on {tab_today}? {settings}, {thoughts_on_today}.
 & notes, quick, review
 
-# drawing | ic_draw | Draw, and add photos to notes | sketch handwriting pen picture photo
-Write by hand, sketch a plan, or keep a photo with your note.
-@ notes | Open {tab_notes}
-## Draw
-1. On {tab_notes}, tap + and choose {drawing}. In a note, tap {draw}.
-2. Draw with a finger or a pen. Choose {thin}, {normal} or {thick}, and a colour.
-3. The {eraser} rubs out. {undo} and {redo} are at the top.
-4. Tap the tick to keep it. It is a picture in the note.
-## Photos and files
-1. Open the note and tap {add_attachment}. For a checklist: ⋮, {photos_and_drawings}.
-2. Take a photo, or choose photos or files.
+# drawing | ic_draw | Drawings: with a finger or a stylus | sketch handwriting pen stylus s-pen picture paint highlighter palm zoom
+Sketch a plan, write by hand, or let a child draw a cat. All drawings are together in one place, and save themselves.
+@ drawings | Open {drawings}
+@ newdrawing | {new_drawing}
+## Start
+1. On {tab_notes}, tap {drawings} at the top, then +.
+2. Draw. That’s all there is to it.
+3. Go back when you are done. The drawing is saved, and shows as a picture under {drawings}.
+4. Tap a picture to *go on drawing*. Every line can still be undone, even weeks later.
+On a tablet held sideways, a new sheet is wide instead of high.
+## The tools
+: {pen} | For lines and handwriting
+: {highlighter} | Wide and see-through: what is under it can still be read
+: {eraser} | Rubs out lines, but not the lines of the paper
+: {shapes} | A {straight_line}, a {rectangle}, a {ellipse}: put the finger down at one corner and pull. Tap the button again to choose which
+: Three dots | {thin}, {normal} and {thick}, for all tools
+: Colours | Six to tap, and + for more
+At the top are {undo}, {redo}, ⋮ and the tick. Behind ⋮:
+: {paper} | {paper_plain}, {paper_lined}, {paper_squared} or {paper_dotted}. Change it whenever you like, also under a finished drawing
+: {whole_sheet} | Back from a close-up
+: {start_over} | An empty sheet. {undo} brings the old one back
+: {rename} | So that {search_all} finds it
+: {share} | As a picture, to any app
+## Bigger, for small details
+Put *two fingers* on the sheet and spread them: up to 8 times as big. Move both to go to another place. Then draw with one finger as before.
+## With a stylus
+The first time you use a pen, the app notices it:
+- *Only the pen draws*, so you can rest your hand on the screen. One finger moves the sheet, two make it bigger.
+- *Press harder* and the line gets wider, as with ink.
+- The *button on the pen*, or its other end, erases.
+Want your fingers to draw as well? Tap the hand next to the three dots: {fingers_draw}.
+## Keep them in order
+Tap ⋮ under a picture, or hold the picture:
+: {pin_top} | Stays first
+: {copy_drawing} | Try something without spoiling the first one
+: {delete} | To the {trash}, where you can get it back
 * Where the sofa goes
-Draw the room with a finger: door, window, sofa. Add a photo of the wall below it. Next to them, write the measurements.
+1. +, then ⋮, {paper}, {paper_squared}. One square is ten centimetres.
+2. {shapes}, {rectangle}: pull out the walls. Tap {shapes} again, {straight_line}, for the door.
+3. ⋮ under the picture, {copy_drawing}. Put the sofa left in one, right in the other, and compare.
 
-& notes, files
+* Notes in class, by hand
+1. {paper}: {paper_lined}. Spread two fingers until the lines are as high as your handwriting.
+2. Write with the pen, your hand resting on the glass. Move on with a finger.
+3. Afterwards, {highlighter} in yellow over what comes up in the exam.
+4. ⋮, {rename}: “Biology, cells”.
+
+* The way to the party
+Draw the two streets and an arrow, then ⋮, {share}, and send it in a chat.
+
+! A drawing can also go right into a note or a task: there tap {add_attachment}, then {draw}. That one is a picture like a photo, and can’t be changed later.
+! {backup_now} keeps your drawings. Only {backup_json} leaves them out.
+& photos, notes, thoughts
+
+# photos | ic_image | Photos and files in a note | picture camera image attachment document pdf scan
+Keep a photo, a sketch or a document with the words that belong to it.
+@ notes | Open {tab_notes}
+1. Open the note and tap {add_attachment}. For a checklist: ⋮, {photos_and_drawings}.
+2. {take_photo}, {choose_photos}, {choose_files}, or {draw}.
+3. Tap a picture to see it large, share it or remove it.
+They are copied into the app: you can delete the original.
+* The wall that needs a shelf
+Take a photo of the wall. Next to it, write the measurements. Then {draw} the shelf you have in mind. In the shop, it is all in one note.
+
+& notes, drawing, files
 
 # savenote | ic_share | Save to Notes from other apps | share clip link web copy
 Found something in a browser or chat? Send it to your notes without switching apps.
@@ -1109,7 +1159,7 @@ Your tasks, notes, habits and goals on paper, as a PDF, or as a table for Excel 
 - The printer in a note, in the {weekly_review}, or with tasks selected.
 - The squares on {tab_today}, {export_print}: everything.
 ## Then
-1. Under {export_what} choose what: {all_tasks}, {weekly_review}, {notes_and_lists}, {habits} or {goals}.
+1. Under {export_what} choose what: {all_tasks}, {weekly_review}, {notes_and_lists}, {habits}, {goals} or {thoughts}.
 2. Under {export_as} choose {pdf} or {spreadsheet}.
 3. For tasks: {finished_too}, and {with_details}.
 4. For a PDF you see a picture of the first page.
@@ -1165,6 +1215,7 @@ Tasks and lists on the home screen, and a button to add from anywhere.
 Hold a widget to make it larger or smaller.
 ## The Quick Settings button
 {add_tile}: it is under the notifications then, over any app. If Android doesn’t add it, open Quick Settings, tap the pencil and drag {add_task} up.
+{add_thought_tile} does the same for {thoughts}: {new_thought}, over any app.
 * In the supermarket
 Put the {widget_notes} widget with your list “Shopping” on the home screen. Unlock, tick, tick, tick. The app never opens.
 
@@ -1228,7 +1279,7 @@ Your data is only on this phone. A backup is what saves it when the phone is los
 ## Once, by hand
 1. {settings}, {backup_restore}, {backup_now}.
 2. Choose where to keep the file: a folder, an SD card, or a cloud folder that your file app offers.
-It holds everything: tasks, notes, habits, goals, settings and all attached files.
+It holds everything: tasks, notes, thoughts, drawings, habits, goals, settings and all attached files.
 ## Automatically (do this one)
 1. Tap {backup_folder} and choose a folder.
 2. {backup_frequency}: {daily} is a good choice.
@@ -1239,7 +1290,7 @@ It holds everything: tasks, notes, habits, goals, settings and all attached file
 2. From now on nobody can read your backup files without it.
 *There is no way to get this password back.* Write it down somewhere safe.
 ## The other kinds
-: {backup_json} | Plain text that people and programs can read. Without the attached files
+: {backup_json} | Plain text that people and programs can read. Without the attached files and drawings
 : {export_csv}, {export_pdf}, {export_ics} | For reading elsewhere. These can’t be restored
 * Set once, safe for years
 {backup_folder}: a folder that your cloud app copies, or an SD card. {backup_frequency}: {daily}. {backup_keep}: 5. {backup_password}: on. If the phone falls into a lake, you lose one day at most.

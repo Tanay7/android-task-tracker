@@ -401,6 +401,10 @@ final class AttachmentBox {
     }
 
     private void share(Model.Attachment a) {
+        share(c, a);
+    }
+
+    static void share(BaseActivity c, Model.Attachment a) {
         Uri uri = AttachmentProvider.uri(a);
         Intent send = new Intent(Intent.ACTION_SEND).setType(a.mime.isEmpty() ? "application/octet-stream" : a.mime)
                 .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);

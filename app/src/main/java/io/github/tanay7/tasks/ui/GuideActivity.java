@@ -376,10 +376,11 @@ public class GuideActivity extends BaseActivity {
         switch (what) {
             case "today": return page(c, Prefs.TAB_TODAY, what, topic);
             case "tasks": return page(c, Prefs.TAB_TASKS, what, topic);
-            case "notes": case "thoughts": return page(c, Prefs.TAB_NOTES, what, topic);
+            case "notes": case "thoughts": case "drawings": return page(c, Prefs.TAB_NOTES, what, topic);
             case "board": case "matrix": return page(c, Prefs.TAB_BOARD, what, topic);
             case "calendar": case "month": case "week": case "day": case "timeline": return page(c, Prefs.TAB_CALENDAR, what, topic);
             case "stats": return page(c, Prefs.TAB_STATS, what, topic);
+            case "newdrawing": return DrawActivity.open(c, 0);
             case "newtask": return new Intent(c, TaskActivity.class);
             case "habits": return new Intent(c, HabitsActivity.class);
             case "goals": return new Intent(c, GoalsActivity.class);

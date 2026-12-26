@@ -26,7 +26,7 @@ import io.github.tanay7.tasks.data.Notes;
 public class NoteActivity extends BaseActivity {
 
     public static final String EXTRA_ID = "note";
-    static final String EXTRA_DRAW = "draw", EXTRA_FOLDER = "folder";
+    static final String EXTRA_FOLDER = "folder";
 
     private long id;
     /** This screen made the note: it goes again when nothing is written or added. */
@@ -35,7 +35,7 @@ public class NoteActivity extends BaseActivity {
     private String folder = "";
     private EditText title, body;
     private FlowLayout links, about;
-    private AttachmentBox files;
+    AttachmentBox files;
     private final List<Model.Attachment> atts = new ArrayList<>();
     private String savedTitle = "", savedBody = "";
     private boolean gone;
@@ -118,8 +118,6 @@ public class NoteActivity extends BaseActivity {
             EditText on = state.getBoolean("in_title") || list ? title : body;
             on.requestFocus();
             on.setSelection(Math.min(on.length(), state.getInt("cursor")));
-        } else if (getIntent().getBooleanExtra(EXTRA_DRAW, false)) {
-            files.draw();
         } else if (id == 0) {
             body.requestFocus();
             getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);

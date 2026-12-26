@@ -48,7 +48,7 @@ public class MonkeyTest {
 
     @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
     public static Collection<Object[]> screens() {
-        String[] names = {"Main:0", "Main:1", "Main:2", "Main:3", "Main:4", "Main:5", "Thoughts", "Calendar:1", "Calendar:2", "Calendar:3", "Note:new", "Note:existing", "Note:list", "Draw", "Habits", "Goals", "Goal:existing", "Review", "Search", "Guide:all", "Guide:quick", "Guide:search", "Guide:examples", "Export:0", "Export:1", "Export:3", "Edit:new", "Edit:existing", "Settings",
+        String[] names = {"Main:0", "Main:1", "Main:2", "Main:3", "Main:4", "Main:5", "Thoughts", "Drawings", "Calendar:1", "Calendar:2", "Calendar:3", "Note:new", "Note:existing", "Note:list", "Draw", "Draw:note", "Habits", "Goals", "Goal:existing", "Review", "Search", "Guide:all", "Guide:quick", "Guide:search", "Guide:examples", "Export:0", "Export:1", "Export:3", "Edit:new", "Edit:existing", "Settings",
                 "Appearance", "Manage:0", "Manage:1", "Manage:2", "Manage:3", "Manage:4", "Manage:5", "Backup", "Restore", "Lock:set",
                 "Focus:task", "Focus:running"};
         List<String> all = new ArrayList<>(Arrays.asList(names));
@@ -136,6 +136,14 @@ public class MonkeyTest {
         return repo.notes().create(io.github.tanay7.tasks.data.Notes.KIND_TEXT, "Again", "https://example.com/a");
     }
 
+    private long drawing() {
+        try {
+            return repo.notes().draw(0, DrawingsTest.house(false));
+        } catch (java.io.IOException e) {
+            throw new AssertionError(e);
+        }
+    }
+
     private Intent intent() {
         String[] p = screen.split(":");
         switch (p[0]) {
@@ -148,7 +156,10 @@ public class MonkeyTest {
             case "Edit": return new Intent(c, TaskActivity.class).putExtra(TaskActivity.EXTRA_ID, p[1].equals("new") ? 0 : taskId);
             case "Note": return new Intent(c, NoteActivity.class).putExtra(NoteActivity.EXTRA_ID, p[1].equals("new") ? 0L
                     : p[1].equals("list") ? repo.notes().add(0, io.github.tanay7.tasks.data.Notes.parse("pen")) : noteId());
-            case "Draw": return new Intent(c, DrawActivity.class);
+            case "Draw": return p.length == 1 ? new Intent(c, DrawActivity.class) : DrawActivity.open(c, drawing());
+            case "Drawings":
+                if (!empty && repo.notes().drawings().isEmpty()) drawing();
+                return NotesPage.open(c, "drawings");
             case "Habits": return new Intent(c, HabitsActivity.class);
             case "Export": return p[1].equals("0") ? ExportActivity.tasks(c, "Shown", repo.tasks())
                     : ExportActivity.open(c, Integer.parseInt(p[1]), empty ? 0 : repo.notes().all().get(0).id, false);

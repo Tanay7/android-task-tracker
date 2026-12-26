@@ -426,7 +426,6 @@ final class Thoughts {
 
     /** The Notes page with its thoughts. */
     static void show(android.content.Context c) {
-        c.startActivity(new Intent(c, MainActivity.class).putExtra(MainActivity.EXTRA_TAB, io.github.tanay7.tasks.data.Prefs.TAB_NOTES)
-                .putExtra(MainActivity.EXTRA_GO, "thoughts").addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+        c.startActivity(NotesPage.open(c, "thoughts"));
     }
 }

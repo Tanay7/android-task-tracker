@@ -91,6 +91,9 @@ public final class Prefs {
     /** A thought that was typed and not saved yet. */
     public String thoughtDraft() { return sp.getString("thought_draft", ""); }
     public void thoughtDraft(String v) { if (!v.equals(thoughtDraft())) put("thought_draft", v); }
+    /** The drawing screen as it was left: colour, thickness, paper, and whether only a pen draws (-1: not known). */
+    public String drawing() { return sp.getString("drawing", ""); }
+    public void drawing(String v) { if (!v.equals(drawing())) put("drawing", v); }
     /** The Today page has a place to write down a thought. */
     public boolean thoughtsToday() { return b("today_thoughts", true); }
     public void thoughtsToday(boolean v) { put("today_thoughts", v); }

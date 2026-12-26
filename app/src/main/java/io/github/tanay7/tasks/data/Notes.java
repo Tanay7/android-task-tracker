@@ -20,6 +20,9 @@ public final class Notes {
 
     /** A thought is a note of its own kind: no title, and the time it came up. */
     public static final int KIND_LIST = 0, KIND_TEXT = 1, KIND_THOUGHT = 2;
+    /** A drawing: its picture and, to go on with it, its lines ({@link Sketch}) are the files. */
+    public static final int KIND_DRAWING = 3;
+    private static final String SKETCH = "application/x-task-tracker-drawing";
     /** The longest text of a note (the database reads a row in one piece of at most 2 MB). */
     public static final int MAX_TEXT = 300_000;
     /** The longest line that a list takes from another app; anything longer reads better as a note. */
@@ -29,7 +32,7 @@ public final class Notes {
             Pattern.DOTALL);
 
     private final Repo repo;
-    private List<Model.Note> cache, thoughts, trash;
+    private List<Model.Note> cache, thoughts, drawings, trash;
     private int cached = -1;
 
     Notes(Repo repo) {
@@ -50,10 +53,17 @@ public final class Notes {
         return thoughts;
     }
 
+    /** Every drawing: pinned ones first, then the newest. */
+    public List<Model.Note> drawings() {
+        read();
+        return drawings;
+    }
+
     /** All of them that aren't in the trash, for the reminders. */
     public List<Model.Note> every() {
         List<Model.Note> out = new ArrayList<>(all());
         out.addAll(thoughts());
+        out.addAll(drawings());
         return out;
     }
 
@@ -65,7 +75,7 @@ public final class Notes {
 
     private void read() {
         if (cache != null && cached == repo.version()) return;
-        List<Model.Note> out = new ArrayList<>(), minds = new ArrayList<>(), gone = new ArrayList<>();
+        List<Model.Note> out = new ArrayList<>(), minds = new ArrayList<>(), art = new ArrayList<>(), gone = new ArrayList<>();
         java.util.Map<Long, Model.Note> byId = new java.util.HashMap<>();
         try (Cursor c = repo.db().rawQuery("SELECT id, title, body, kind, pinned, created, updated, color, folder, deleted,"
                 + " remind_at, prices FROM notes ORDER BY pinned DESC, id DESC", null)) {
@@ -83,7 +93,7 @@ public final class Notes {
                 n.deleted = c.getLong(9);
                 n.remindAt = c.getLong(10);
                 n.prices = c.getInt(11) != 0;
-                (n.deleted != 0 ? gone : n.kind == KIND_THOUGHT ? minds : out).add(n);
+                (n.deleted != 0 ? gone : n.kind == KIND_THOUGHT ? minds : n.kind == KIND_DRAWING ? art : out).add(n);
                 byId.put(n.id, n);
             }
         }
@@ -113,6 +123,7 @@ public final class Notes {
         minds.sort((x, y) -> x.created != y.created ? Long.compare(y.created, x.created) : Long.compare(y.id, x.id));
         cache = Collections.unmodifiableList(out);
         thoughts = Collections.unmodifiableList(minds);
+        drawings = Collections.unmodifiableList(art);
         trash = Collections.unmodifiableList(gone);
         cached = repo.version();
     }
@@ -132,6 +143,7 @@ public final class Notes {
     public Model.Note get(long id) {
         for (Model.Note n : all()) if (n.id == id) return n;
         for (Model.Note n : thoughts()) if (n.id == id) return n;
+        for (Model.Note n : drawings()) if (n.id == id) return n;
         return null;
     }
 
@@ -168,6 +180,73 @@ public final class Notes {
         // the star has no meaning there: pinned would put it on top
         v.put("pinned", 0);
         note(id, v);
+    }
+
+    /** Keeps a drawing: a new one for {@code id} 0, else in the place of what that one was. Returns its id. */
+    public long draw(long id, Sketch s) throws java.io.IOException {
+        java.io.ByteArrayOutputStream png = new java.io.ByteArrayOutputStream();
+        android.graphics.Bitmap b = s.picture();
+        b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, png);
+        b.recycle();
+        Model.Note old = id == 0 ? null : get(id);
+        List<Model.Attachment> files = new ArrayList<>();
+        SQLiteDatabase db = repo.db();
+        boolean kept = false;
+        db.beginTransaction();
+        try {
+            files.add(Attachments.write(repo.context(), "drawing.png", "image/png", png.toByteArray()));
+            files.add(Attachments.write(repo.context(), "drawing.json", SKETCH, s.json().getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+            if (old == null) id = insert(KIND_DRAWING, "", "", false);
+            else touch(id);
+            db.delete("attachments", "note_id=?", Repo.args(id));
+            for (Model.Attachment a : files) file(id, a);
+            db.setTransactionSuccessful();
+            kept = true;
+        } finally {
+            db.endTransaction();
+            // on a full disk the drawing stays as it was
+            for (Model.Attachment a : kept ? old == null ? new ArrayList<Model.Attachment>() : old.files : files) {
+                Attachments.delete(repo.context(), a.file);
+            }
+        }
+        repo.notesChanged();
+        return id;
+    }
+
+    private void file(long note, Model.Attachment a) {
+        ContentValues v = new ContentValues();
+        v.put("task_id", 0);
+        v.put("note_id", note);
+        v.put("name", a.name);
+        v.put("mime", a.mime);
+        v.put("file", a.file);
+        v.put("size", a.size);
+        v.put("added", a.added);
+        repo.db().insertOrThrow("attachments", null, v);
+    }
+
+    /** The lines of a drawing, or null when they are missing or can't be read. */
+    public Sketch sketch(Model.Note n) {
+        for (Model.Attachment a : n.files) {
+            java.io.File f = SKETCH.equals(a.mime) ? Attachments.file(repo.context(), a.file) : null;
+            if (f == null || !f.isFile()) continue;
+            try {
+                return Sketch.read(new String(java.nio.file.Files.readAllBytes(f.toPath()), java.nio.charset.StandardCharsets.UTF_8));
+            } catch (java.io.IOException e) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    /** The same drawing once more, on its own. Returns the new one's id, or 0 when its lines are missing. */
+    public long copyDrawing(long id) throws java.io.IOException {
+        Model.Note n = get(id);
+        Sketch s = n == null ? null : sketch(n);
+        if (s == null) return 0;
+        long copy = draw(0, s);
+        if (!n.title.isEmpty()) rename(copy, n.title);
+        return copy;
     }
 
     private static final Pattern TAG = Pattern.compile("(?<![\\p{L}\\p{N}_&/#])#([\\p{L}_][\\p{L}\\p{N}_-]*)");

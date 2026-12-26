@@ -236,6 +236,12 @@ public final class Model {
         /** What a checklist holds: what is left, then what is ticked. */
         public final java.util.List<NoteItem> items = new java.util.ArrayList<>();
 
+        /** The first picture: of a drawing, the drawing. */
+        public Attachment picture() {
+            for (Attachment a : files) if (a.isImage()) return a;
+            return null;
+        }
+
         public int done() {
             int n = 0;
             for (NoteItem i : items) if (i.done()) n++;

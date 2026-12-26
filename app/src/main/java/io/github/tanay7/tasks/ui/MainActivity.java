@@ -142,8 +142,8 @@ public class MainActivity extends BaseActivity implements TaskRow.Host, Repo.Lis
                 prefs.boardMatrix(what.equals("matrix"));
                 refreshNow();
                 break;
-            case "notes": case "thoughts":
-                prefs.notesPart(what.equals("thoughts") ? NotesPage.THOUGHTS : NotesPage.LISTS);
+            case "notes": case "thoughts": case "drawings":
+                prefs.notesPart(what.equals("thoughts") ? NotesPage.THOUGHTS : what.equals("drawings") ? NotesPage.DRAWINGS : NotesPage.LISTS);
                 refreshNow();
                 break;
             default:

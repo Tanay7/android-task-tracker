@@ -323,9 +323,9 @@ public class AttachmentEditorTest {
     /** A drawing on a note: drawn, turned, undone, saved, shown on the Notes page, deleted for good with the note. */
     @Test
     public void aDrawingOnANote() throws Exception {
-        ActivityController<NoteActivity> n = Robolectric.buildActivity(NoteActivity.class, new Intent(c, NoteActivity.class)
-                .putExtra(NoteActivity.EXTRA_DRAW, true)).setup();
+        ActivityController<NoteActivity> n = Robolectric.buildActivity(NoteActivity.class, new Intent(c, NoteActivity.class)).setup();
         idle();
+        n.get().files.draw();
         ShadowActivity.IntentForResult asked = shadowOf(n.get()).getNextStartedActivityForResult();
         assertEquals(DrawActivity.class.getName(), asked.intent.getComponent().getClassName());
 

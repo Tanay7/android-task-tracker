@@ -120,9 +120,10 @@ public class SearchActivity extends TaskScreen {
         found.add(tasks(text));
         found.add(notes(words));
         found.add(thoughts(words));
+        found.add(drawings(words));
         found.add(files(words));
         found.add(others(words));
-        int[] names = {R.string.tab_tasks, R.string.tab_notes, R.string.thoughts, R.string.files, R.string.goals_and_habits};
+        int[] names = {R.string.tab_tasks, R.string.tab_notes, R.string.thoughts, R.string.drawings, R.string.files, R.string.goals_and_habits};
         int total = 0;
         for (List<View> f : found) total += f.size();
         chip(getString(R.string.all_n, total), 0);
@@ -227,6 +228,16 @@ public class SearchActivity extends TaskScreen {
         return out;
     }
 
+    private List<View> drawings(String[] words) {
+        List<View> out = new ArrayList<>();
+        for (Model.Note n : repo.notes().drawings()) {
+            if (!has(n.title, words)) continue;
+            out.add(row(R.drawable.ic_draw, getColor(R.color.primary), lit(n.title, words, false), Ui.dateTime(this, n.created),
+                    () -> startActivity(DrawActivity.open(this, n.id))));
+        }
+        return out;
+    }
+
     private void openNote(Model.Note n) {
         startActivity(new Intent(this, NoteActivity.class).putExtra(NoteActivity.EXTRA_ID, n.id));
     }
@@ -237,7 +248,8 @@ public class SearchActivity extends TaskScreen {
             if (!has(f.name, words)) continue;
             Model.Task t = f.taskId > 0 ? repo.task(f.taskId) : null;
             Model.Note n = f.noteId > 0 ? repo.notes().get(f.noteId) : null;
-            if (n == null && (t == null || t.deleted != 0)) continue;
+            // a drawing is found by its own name
+            if (n == null ? t == null || t.deleted != 0 : n.kind == Notes.KIND_DRAWING) continue;
             String owner = t != null ? t.title : n.title.isEmpty() ? getString(R.string.note) : n.title;
             out.add(row(f.isImage() ? R.drawable.ic_image : R.drawable.ic_file, getColor(R.color.primary), lit(f.name, words, false),
                     getString(R.string.file_of, owner), () -> {

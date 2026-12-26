@@ -581,7 +581,7 @@
     <string name="backup_now_sub">Every task, setting and attachment in one file (.zip) you keep</string>
     <string name="backup_now_sub_locked">Every task, setting and attachment in one password-protected file (.zip.enc)</string>
     <string name="backup_json">Readable backup (JSON)</string>
-    <string name="backup_json_sub">Every task and setting as plain text, without the attached files. Never password-protected, and leaves out the backup password</string>
+    <string name="backup_json_sub">Every task and setting as plain text, without the attached files and drawings. Never password-protected, and leaves out the backup password</string>
     <string name="restore_backup">Restore backup</string>
     <string name="restore_backup_sub">From your backup folder, or any .zip, .db, .json or .enc backup file</string>
     <string name="restore_a_backup">Restore a backup</string>
@@ -1200,7 +1200,7 @@
     <string name="search_all">Search everything</string>
     <string name="search_all_hint">Tasks, notes, files…</string>
     <string name="search_all_empty">Where was that again?</string>
-    <string name="search_all_sub">Looks in tasks (finished ones too), notes and lists, names of attached files, goals and habits.</string>
+    <string name="search_all_sub">Looks in tasks (finished ones too), notes and lists, thoughts, the names of drawings and attached files, goals and habits.</string>
     <string name="files">Files</string>
     <string name="goals_and_habits">Goals and habits</string>
     <string name="all_n">All %1$d</string>
@@ -1296,5 +1296,37 @@
     <string name="thoughts_on_today">Thoughts on the Today page</string>
     <string name="thoughts_on_today_sub">A place to write, and the last few of today</string>
     <string name="tip_thoughts">Something on your mind? Write it under Thoughts on this page. It is kept with its time, and can become a task later.</string>
+    <string name="tip_draw">Draw or write by hand under Notes, Drawings: with a finger, or with a pen that draws wider when you press.</string>
     <string name="sample_thought">What if we walked to work on Fridays? #idea</string>
+
+    <!-- drawings -->
+    <string name="drawings">Drawings</string>
+    <string name="drawings_sub">Draw or write by hand, with a finger or a pen</string>
+    <string name="new_drawing">New drawing</string>
+    <string name="no_drawings">No drawings yet</string>
+    <string name="no_drawings_sub">Sketch a plan, a map or a face, or write by hand: with your finger or a stylus. Drawings save themselves.</string>
+    <string name="drawing_name_hint">Name of the drawing</string>
+    <string name="drawing_sheet">Sheet to draw on. Two fingers move it and make it bigger</string>
+    <string name="drawing_unreadable">This drawing can’t be opened</string>
+    <string name="copy_drawing">Make a copy</string>
+    <string name="copy_drawing_sub">To try something and keep this one</string>
+    <string name="pen">Pen</string>
+    <string name="highlighter">Highlighter</string>
+    <string name="shapes">Shapes</string>
+    <string name="straight_line">Straight line</string>
+    <string name="rectangle">Rectangle</string>
+    <string name="ellipse">Circle or ellipse</string>
+    <string name="more_colors">More colours</string>
+    <string name="fingers_draw">Fingers draw too</string>
+    <string name="fingers_too">Fingers too</string>
+    <string name="pen_draws">Now only the pen draws. Fingers move the sheet.</string>
+    <string name="paper">Paper</string>
+    <string name="paper_plain">Plain</string>
+    <string name="paper_lined">Lined</string>
+    <string name="paper_squared">Squared</string>
+    <string name="paper_dotted">Dotted</string>
+    <string name="whole_sheet">Show the whole sheet</string>
+    <string name="whole_sheet_sub">Two fingers make it bigger</string>
+    <string name="start_over">Start over</string>
+    <string name="start_over_sub">An empty sheet. Undo brings everything back</string>
 </resources>

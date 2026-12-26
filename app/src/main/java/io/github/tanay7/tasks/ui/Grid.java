@@ -13,11 +13,16 @@ final class Grid extends ViewGroup {
     static final Object WIDE = new Object();
 
     private final int gap;
-    private final int minColumnDp;
+    private final int minColumnDp, most;
     private int[] tops = new int[0];
 
     Grid(Context c, int minColumnDp) {
+        this(c, minColumnDp, 3);
+    }
+
+    Grid(Context c, int minColumnDp, int most) {
         super(c);
+        this.most = most;
         gap = Ui.dp(c, 12);
         this.minColumnDp = minColumnDp;
     }
@@ -32,7 +37,7 @@ final class Grid extends ViewGroup {
 
     int columns(int width) {
         int colPx = Ui.dp(getContext(), minColumnDp);
-        return Math.max(1, Math.min(3, (width + gap) / (colPx + gap)));
+        return Math.max(1, Math.min(most, (width + gap) / (colPx + gap)));
     }
 
     @Override

@@ -22,10 +22,11 @@ final class Tips {
 
     static final int[] TEXTS = {R.string.tip_swipe, R.string.tip_quick_add, R.string.tip_share, R.string.tip_tile,
             R.string.tip_select, R.string.tip_views, R.string.tip_focus, R.string.tip_widget, R.string.tip_backup,
-            R.string.tip_habits, R.string.tip_plan, R.string.tip_rules, R.string.tip_search, R.string.tip_thoughts};
+            R.string.tip_habits, R.string.tip_plan, R.string.tip_rules, R.string.tip_search, R.string.tip_thoughts,
+            R.string.tip_draw};
     /** What the guide says about each. */
     static final String[] TOPICS = {"rows", "quick", "fromapps", "widgets", "rows", "views", "focus", "widgets", "backup",
-            "habits", "day", "rules", "everything", "thoughts"};
+            "habits", "day", "rules", "everything", "thoughts", "drawing"};
 
     private Tips() {}
 

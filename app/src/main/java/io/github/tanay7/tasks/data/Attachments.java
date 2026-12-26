@@ -63,6 +63,18 @@ public final class Attachments {
             f.delete();
     }
 
+    /** A new file of the app's own, such as a drawing. */
+    static Model.Attachment write(Context c, String name, String mime, byte[] data) throws IOException {
+        Model.Attachment a = new Model.Attachment();
+        a.name = name;
+        a.mime = mime;
+        a.file = UUID.randomUUID() + extension(name);
+        Files.write(new File(dir(c), a.file).toPath(), data);
+        a.size = data.length;
+        a.added = System.currentTimeMillis();
+        return a;
+    }
+
     /** A copy of an attached file under a new name (for a duplicated task), or null. */
     static String copy(Context c, String name) {
         File from = file(c, name);

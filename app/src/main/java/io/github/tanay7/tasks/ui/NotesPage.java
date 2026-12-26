@@ -34,7 +34,8 @@ import io.github.tanay7.tasks.data.Model;
 import io.github.tanay7.tasks.data.Notes;
 
 /**
- * Lists and notes, and the {@link Thoughts} of the day; the switch at the top changes between them.
+ * Lists and notes, the {@link Thoughts} of the day and the {@link Drawings}; the switch at the top
+ * changes between them.
  *
  * Checklists and notes for small things that need no date or status ("buy a pen", "take a xerox").
  * Each checklist has its own field to add the next thing. A card stays the same view while its note
@@ -46,11 +47,12 @@ final class NotesPage extends Page {
     static final int SEARCH_FROM = 6;
     private static final int OPEN_SHOWN = 100, DONE_SHOWN = 3, PREVIEW = 600;
 
-    static final int LISTS = 0, THOUGHTS = 1;
+    static final int LISTS = 0, THOUGHTS = 1, DRAWINGS = 2;
 
     private final Notes notes;
     private LinearLayout column, lists;
     private Thoughts thoughts;
+    private Drawings drawings;
     /** The part that is shown; -1 before the first time. */
     private int part = -1;
     private Grid grid;
@@ -76,7 +78,8 @@ final class NotesPage extends Page {
 
     @Override
     int addLabel() {
-        return a.prefs.notesPart() == THOUGHTS ? R.string.new_thought : R.string.new_note_or_list;
+        int p = a.prefs.notesPart();
+        return p == THOUGHTS ? R.string.new_thought : p == DRAWINGS ? R.string.new_drawing : R.string.new_note_or_list;
     }
 
     private void part(int which) {
@@ -86,13 +89,15 @@ final class NotesPage extends Page {
             scroll.scrollTo(0, 0);
         }
         part = which;
-        View parts = Kit.segmented(c, new String[]{c.getString(R.string.lists_and_notes), c.getString(R.string.thoughts)}, which, i -> {
+        View parts = Kit.segmented(c, new String[]{c.getString(R.string.lists_and_notes), c.getString(R.string.thoughts),
+                c.getString(R.string.drawings)}, which, i -> {
             a.prefs.notesPart(i);
             a.refreshNow();
         });
         column.addView(parts, 0, cardLp(c));
         lists.setVisibility(which == LISTS ? View.VISIBLE : View.GONE);
         thoughts.view.setVisibility(which == THOUGHTS ? View.VISIBLE : View.GONE);
+        drawings.view.setVisibility(which == DRAWINGS ? View.VISIBLE : View.GONE);
     }
 
     @Override
@@ -120,9 +125,11 @@ final class NotesPage extends Page {
         grid = new Grid(c, 340);
         column.addView(grid, Kit.lp(Kit.MATCH, Kit.WRAP));
         thoughts = new Thoughts(a);
+        drawings = new Drawings(a);
         this.column = Kit.column(c);
         this.column.addView(lists, Kit.lp(Kit.MATCH, Kit.WRAP));
         this.column.addView(thoughts.view, Kit.lp(Kit.MATCH, Kit.WRAP));
+        this.column.addView(drawings.view, Kit.lp(Kit.MATCH, Kit.WRAP));
         return scrolling(this.column, 1280);
     }
 
@@ -158,9 +165,10 @@ final class NotesPage extends Page {
     @Override
     void refresh() {
         view();
-        part(a.prefs.notesPart() == THOUGHTS ? THOUGHTS : LISTS);
-        if (part == THOUGHTS) {
-            thoughts.refresh();
+        part(a.prefs.notesPart());
+        if (part != LISTS) {
+            if (part == THOUGHTS) thoughts.refresh();
+            else drawings.refresh();
             return;
         }
         List<Model.Note> all = notes.all();
@@ -462,11 +470,19 @@ final class NotesPage extends Page {
     /** Its title, or what it is. */
     static String name(android.content.Context c, Model.Note n) {
         if (!n.title.isEmpty()) return n.title;
-        return c.getString(n.kind == Notes.KIND_LIST ? R.string.checklist : n.kind == Notes.KIND_THOUGHT ? R.string.thought : R.string.note);
+        return c.getString(n.kind == Notes.KIND_LIST ? R.string.checklist : n.kind == Notes.KIND_THOUGHT ? R.string.thought
+                : n.kind == Notes.KIND_DRAWING ? R.string.drawing : R.string.note);
+    }
+
+    /** This page with its "notes", "thoughts" or "drawings". */
+    static Intent open(android.content.Context c, String part) {
+        return new Intent(c, MainActivity.class).putExtra(MainActivity.EXTRA_TAB, io.github.tanay7.tasks.data.Prefs.TAB_NOTES)
+                .putExtra(MainActivity.EXTRA_GO, part).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
     }
 
     static int icon(Model.Note n) {
-        return n.kind == Notes.KIND_LIST ? R.drawable.ic_checklist : n.kind == Notes.KIND_THOUGHT ? R.drawable.ic_thought : R.drawable.ic_note;
+        return n.kind == Notes.KIND_LIST ? R.drawable.ic_checklist : n.kind == Notes.KIND_THOUGHT ? R.drawable.ic_thought
+                : n.kind == Notes.KIND_DRAWING ? R.drawable.ic_draw : R.drawable.ic_note;
     }
 
     // ---------------------------------------------------------------- one line of a checklist
@@ -574,6 +590,10 @@ final class NotesPage extends Page {
 
     @Override
     void add() {
+        if (a.prefs.notesPart() == DRAWINGS) {
+            Drawings.add(a);
+            return;
+        }
         if (a.prefs.notesPart() == THOUGHTS) {
             scrollToTop();
             thoughts.write();
@@ -585,7 +605,12 @@ final class NotesPage extends Page {
         options.add(new Pickers.Option(c.getString(R.string.drawing), c.getString(R.string.drawing_sub), 0, R.drawable.ic_draw));
         Pickers.choose(c, c.getString(R.string.new_note_or_list), options, -1, k -> {
             if (k == 1) edit(0);
-            else if (k == 2) a.startActivity(editor(0).putExtra(NoteActivity.EXTRA_DRAW, true));
+            else if (k == 2) {
+                // it is among the drawings afterwards
+                a.prefs.notesPart(DRAWINGS);
+                a.refreshNow();
+                Drawings.add(a);
+            }
             else Pickers.text(c, c.getString(R.string.new_checklist), "", R.string.checklist_name_hint, false, name -> {
                 search.setText("");
                 focus = notes.create(Notes.KIND_LIST, name, "", folder == null ? "" : folder);
@@ -595,7 +620,7 @@ final class NotesPage extends Page {
 
     @Override
     void addInFull() {
-        if (a.prefs.notesPart() == THOUGHTS) add();
+        if (a.prefs.notesPart() != LISTS) add();
         else edit(0);
     }
 
