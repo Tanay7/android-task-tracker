@@ -14,6 +14,19 @@ or export them yourself.
 
 ![Today, Tasks, Notes, Board, Calendar and Stats on a phone](docs/phone.png)
 
+**More to read**
+
+| | |
+|---|---|
+| [How to use it, in full](docs/guide.md) | the app's own guide: 55 topics with steps and examples |
+| [When something doesn't work](docs/guide.md#trouble) | reminders that don't come, a forgotten PIN, and more |
+| [Changelog](CHANGELOG.md) | what changed in each version (the latest is 2.2.0) |
+| [Data and backup files](docs/data-and-backups.md) | what is in a backup, and how to open one without the app |
+| [Working on the app](docs/development.md) | how the code is put together, common changes, and releases |
+
+**On this page**
+
+- [First steps](#first-steps)
 - [How to use it](#how-to-use-it)
 - [Features](#features)
 - [Notes and checklists](#notes-and-checklists)
@@ -25,6 +38,7 @@ or export them yourself.
 - [Advanced features](#advanced-features)
 - [Attachments](#attachments)
 - [Backup and restore](#backup-and-restore)
+- [Limits](#limits)
 - [Every screen size](#every-screen-size)
 - [Android 16 and 17](#android-16-and-17)
 - [Privacy and permissions](#privacy-and-permissions)
@@ -32,6 +46,21 @@ or export them yourself.
 - [Building](#building)
 - [Tests](#tests)
 - [Project layout](#project-layout)
+
+## First steps
+
+1. [Install](#install) the app and open it. **Add sample tasks** on the empty **Today** page gives you something to try
+   things on.
+2. Tap **+** and write a task the way you'd say it: `Call mum tomorrow 6pm`. The buttons under the text show the day and
+   time it understood. Tap **Add**.
+3. Tap the circle in front of a task to finish it. **Undo** is at the bottom for a few seconds.
+4. Write small things without a day (*buy a pen*) on the **Notes** page instead. **Thoughts** and **Drawings** are there
+   too, in the switch at the top.
+5. Under **Settings → Backup & restore**, choose a folder for automatic backups. The app never goes online, so a backup is
+   the only copy of your data if the phone is lost.
+
+The six pages are at the bottom (at the side on a tablet). Most things can be held for more choices, and the squares on
+**Today** lead to habits, goals, the weekly review and the guide.
 
 ## How to use it
 
@@ -49,8 +78,8 @@ empty app) is a guide with 55 topics. Each one has numbered steps, worked exampl
 - The **?** on habits, goals, rules, backup, printing and other screens opens the topic about that screen.
 - **When something doesn't work**: reminders that don't come, a forgotten PIN, and other quick answers.
 
-The text is in `app/src/main/res/raw/guide.txt`. The names of buttons in it come from the app's own strings, and the tests
-run its examples, so it says what the app really does.
+It can also be [read here](docs/guide.md), without the app. The names of buttons in it come from the app's own strings, and
+the tests run its examples, so it says what the app really does.
 
 ## Features
 
@@ -282,11 +311,11 @@ spreadsheet.
 
 ### Weekly review
 What you finished, compared with the week before, your best day, what slipped (with *Move to today*), habits, goals, time
-tracked and the week ahead. Today offers it when a week ends; earlier weeks are one tap back.
+tracked, the week's thoughts and the week ahead. Today offers it when a week ends; earlier weeks are one tap back.
 
 ### Search everything
-The magnifier on **Today** searches tasks (finished ones too), notes and lists, names of attached files, goals and habits
-at once.
+The magnifier on **Today** searches tasks (finished ones too), notes and lists, thoughts, names of drawings and attached
+files, goals and habits at once.
 
 ## Print, PDF and spreadsheets
 
@@ -294,10 +323,10 @@ at once.
 
 The printer button is on **Tasks** (what's shown now), in a selection, in a note and in the weekly review. **Backup &
 restore** and the squares on **Today** open it for everything.
-- **PDF**: a task list by project with boxes to tick, notes and subtasks; a checklist with its prices; habits, goals or the
-  weekly review. The first page is shown before you **save**, **share** or **print** it.
-- **CSV** for Excel, Sheets or LibreOffice: tasks (with goal and own fields), notes and lists, habits (a row for each day) and
-  goals. It's formula-safe: text starting with `=`, `+`, `-` or `@` is never run as a formula.
+- **PDF**: a task list by project with boxes to tick, notes and subtasks; a checklist with its prices; habits, goals, thoughts or
+  the weekly review. The first page is shown before you **save**, **share** or **print** it.
+- **CSV** for Excel, Sheets or LibreOffice: tasks (with goal and own fields), notes and lists, habits (a row for each day), goals
+  and thoughts. It's formula-safe: text starting with `=`, `+`, `-` or `@` is never run as a formula.
 
 ## Advanced features
 
@@ -442,11 +471,13 @@ folder you choose. The app has no internet access, so it never uploads anything.
 
 | Backup | File | Has | Password |
 |---|---|---|---|
-| **Back up now** | `tasks-backup-2026-12-03.zip` | the whole database (tasks, notes, habits, goals, rules, statuses, projects, tags, activity, trash), every setting and every attached file | yes, when a backup password is set (`.zip.enc`) |
-| **Readable backup** | `tasks-backup-2026-12-03.json` | the same data and settings, as plain text you can read or process; it lists attachments but doesn't hold the files | never; it leaves out the backup password |
+| **Back up now** | `tasks-backup-2026-12-03.zip` | the whole database (tasks, notes, thoughts, drawings, habits, goals, rules, statuses, projects, tags, activity, trash), every setting and every attached file | yes, when a backup password is set (`.zip.enc`) |
+| **Readable backup** | `tasks-backup-2026-12-03.json` | the same data and settings, as plain text you can read or process; it lists attachments but doesn't hold the files, so it has no drawings either | never; it leaves out the backup password |
 | **Automatic backup** | `tasks-backup-2026-12-03_143005.zip` | the same as *Back up now* | yes, when set (`.zip.enc`) |
-| **Export as spreadsheet** or **PDF** | `Tasks-2026-12-03.csv`, `.pdf` | tasks, notes, habits or goals (see [above](#print-pdf-and-spreadsheets)) | no; this is an export, not a backup |
+| **Export as spreadsheet** or **PDF** | `Tasks-2026-12-03.csv`, `.pdf` | tasks, notes, thoughts, habits or goals (see [above](#print-pdf-and-spreadsheets)) | no; this is an export, not a backup |
 | **Export to calendar** | `tasks-2026-12-03.ics` | the open tasks with a due date, as calendar events | no; this is an export, not a backup |
+
+What is inside these files, and how to open them on a computer, is in [Data and backup files](docs/data-and-backups.md).
 
 ### Automatic backups
 - Choose a **backup folder** with the system folder picker. It can be on the phone, on an SD card, or in a folder
@@ -488,6 +519,24 @@ check fails, nothing changes. Afterwards, the app:
 with your backups. The latest backup is offered at once. Android gives each installation its own access to folders,
 so a backup folder saved in a backup is kept only where the app can still use it. Otherwise the folder you restored
 from becomes the backup folder.
+
+## Limits
+
+| What | Limit |
+|---|---|
+| Attached file | 25 MB each; photos are made smaller, to 2048 pixels |
+| Files shared to a new task at once | 20 |
+| Text of a note | 300,000 characters |
+| **Backup file to restore** | **200 MB**; larger ones are made, but not restored (see [Size limits](docs/data-and-backups.md#size-limits)) |
+| Automatic backups kept | the latest 1 to 30 |
+| Backup password | at least 6 characters; it can't be recovered |
+| PIN of the app lock | 4 to 8 digits |
+| Tasks on the widget | 40 |
+| Zoom in a drawing | 8 times |
+
+- The app is in English only, and needs Android 16 or later.
+- There is no sync: the app never goes online. To move to another phone, use a backup.
+- A drawing made inside a note or a task is a picture, and can't be changed later. One under **Notes → Drawings** can.
 
 ## Every screen size
 
@@ -545,11 +594,19 @@ The app doesn't request `INTERNET`, so it can't send anything anywhere. Android'
 
 ## Install
 
-Download `TaskTracker.apk` and open it on a phone with Android 16 or later. You may need to allow installs from your
-browser or file app. To install from a computer, run `adb install TaskTracker.apk`.
+The app needs **Android 16 or later**. It isn't in an app store, and this repository holds only the source code: build the
+APK yourself (see [Building](#building)), or get `TaskTracker.apk` from someone who did and whom you trust.
 
-An update installs only over an app signed with the same key. If you build the app yourself, keep your keystore
-safe. Your backups work with any build, because they don't depend on the signing key.
+1. Copy `TaskTracker.apk` to the phone and tap it.
+2. If Android asks, allow your browser or file app to install apps.
+3. Tap **Install**.
+
+From a computer: `adb install TaskTracker.apk`, or `adb install -r TaskTracker.apk` for an update.
+
+- **Update**: install the new version over the old one. Your data stays. Don't remove the app first: that deletes its data.
+- **"App not installed"**: the new APK is signed with another key (someone else's build), or is older than what you have.
+  Make a full backup, remove the app, install the new one, and restore. Backups work with any build that isn't older.
+- **Remove the app**: make a backup outside the app first, because Android deletes its data with it.
 
 ## Building
 
@@ -575,7 +632,7 @@ scripts/test.sh RepoTest                                # one class
 SCREENSHOTS=build/screenshots scripts/test.sh ScreensTest   # also saves screenshots
 ```
 
-In Android Studio, run `./gradlew test` instead. There are 367 tests. The script runs them in parallel, one part per
+In Android Studio, run `./gradlew test` instead. There are 370 tests. The script runs them in parallel, one part per
 processor core (`JOBS=1` runs them one after the other).
 
 **Plain JUnit tests**
@@ -596,6 +653,8 @@ processor core (`JOBS=1` runs them one after the other).
 - `SmartTest`, `SmartScreensTest`: suggestions, rules, own fields, the weekly review and the search over everything.
 - `GuideTest`: every topic of *How to use* is complete, its examples and word lists do what it says, and its buttons lead
   to the right place.
+- `GuideDocTest`: [docs/guide.md](docs/guide.md) says the same as the guide in the app, and writes it again when asked to.
+- `DocsTest`: the example files in [Data and backup files](docs/data-and-backups.md) are ones the app reads.
 - `ExportTest`: the printed pages, drawn on pictures (nothing outside the margins, long texts over several pages), and
   saving and sharing. The PDF file itself is made by Android, which the tests can't run.
 - `AlarmScreenTest`: the alarm-style reminder.
@@ -699,10 +758,10 @@ app/src/main/java/io/github/tanay7/tasks/
            ThoughtTile (the Quick Settings buttons)
 app/src/test/  unit and Robolectric tests (TestFolder: a backup folder in memory)
 scripts/       build-apks.sh, test.sh
-docs/          screenshots
+docs/          the guide, data and backup files, notes for developers, and pictures
 ```
 
 The app uses plain Java and the Android framework only: no AndroidX and no third-party libraries. The APK is about
-2 MB, most of it fonts.
+2.4 MB, most of it fonts.
 
 The fonts Carlito, Inter, Poppins and Lato are under the SIL Open Font License (see `app/src/main/assets/fonts`).
