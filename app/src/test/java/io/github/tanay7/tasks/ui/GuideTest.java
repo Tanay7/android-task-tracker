@@ -118,7 +118,7 @@ public class GuideTest {
             for (String[] o : t.open) {
                 assertFalse(t.id + " has a button without a name", o[1].isEmpty());
                 assertTrue(t.id + " opens " + o[0], GuideActivity.target(c, o[0], t.id) != null
-                        || Arrays.asList("quickadd", "tile", "widget").contains(o[0]));
+                        || Arrays.asList("quickadd", "tile", "thought_tile", "widget").contains(o[0]));
             }
             int examples = 0;
             for (Guide.Block b : t.blocks) {

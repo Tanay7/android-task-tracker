@@ -1263,4 +1263,38 @@
         <item>Reached</item>
         <item>Notes</item>
     </string-array>
+
+    <!-- thoughts -->
+    <string-array name="csv_thoughts">
+        <item>When</item>
+        <item>Thought</item>
+        <item>Star</item>
+    </string-array>
+    <string name="lists_and_notes">Lists &amp; notes</string>
+    <string name="thought">Thought</string>
+    <string name="thoughts">Thoughts</string>
+    <string name="thoughts_sub">Whatever crosses your mind during the day</string>
+    <string name="thoughts_n">Thoughts (%1$d)</string>
+    <string name="new_thought">Write a thought</string>
+    <string name="thought_hint">What’s on your mind?</string>
+    <string name="thought_saved">Thought saved</string>
+    <string name="thought_deleted">Thought deleted</string>
+    <string name="search_thoughts">Search thoughts</string>
+    <string name="no_thoughts">No thoughts yet</string>
+    <string name="no_thoughts_sub">An idea, a question, something funny: write it above. The time is kept with it. A word like #idea sorts them.</string>
+    <string name="no_thoughts_found">No thoughts found</string>
+    <string name="older_thoughts">Older ones (%1$d)</string>
+    <string name="looking_back">Looking back: %1$s</string>
+    <string name="with_star">With a star</string>
+    <string name="add_star">Add a star</string>
+    <string name="remove_star">Remove the star</string>
+    <string name="put_on_list">Put on a checklist</string>
+    <string name="added_to_list">Added to “%1$s”</string>
+    <string name="now_a_note">It is with your notes now</string>
+    <string name="add_thought_tile">Add the button for thoughts</string>
+    <string name="add_thought_tile_sub">“Write a thought” under the notifications, over any app</string>
+    <string name="thoughts_on_today">Thoughts on the Today page</string>
+    <string name="thoughts_on_today_sub">A place to write, and the last few of today</string>
+    <string name="tip_thoughts">Something on your mind? Write it under Thoughts on this page. It is kept with its time, and can become a task later.</string>
+    <string name="sample_thought">What if we walked to work on Fridays? #idea</string>
 </resources>

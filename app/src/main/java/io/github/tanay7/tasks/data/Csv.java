@@ -73,6 +73,13 @@ public final class Csv {
         csv.write(out);
     }
 
+    /** One row per thought: when, what, and 1 for a star. */
+    public static void thoughts(Collection<Model.Note> thoughts, OutputStream out, String[] header) throws IOException {
+        Csv csv = new Csv(header, new ArrayList<>());
+        for (Model.Note n : thoughts) csv.row(Arrays.asList(time(n.created), n.body, n.pinned ? 1 : 0));
+        csv.write(out);
+    }
+
     /** One row per habit and day it was done on. */
     public static void habits(Collection<Model.Habit> habits, OutputStream out, String[] header) throws IOException {
         Csv csv = new Csv(header, new ArrayList<>());

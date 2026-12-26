@@ -156,6 +156,10 @@ final class TodayPage extends Page {
             grid.addView(card);
         }
 
+        if (a.prefs.thoughtsToday()) {
+            grid.addView(Thoughts.card(a, taskCard(c.getString(R.string.thoughts), c.getString(R.string.see_all), () -> Thoughts.show(a))));
+        }
+
         if (!pinned.isEmpty()) {
             LinearLayout card = taskCard(c.getString(R.string.pinned_and_active), null, null);
             fill(card, R.string.pinned_and_active, pinned, 10, false);

@@ -32,8 +32,9 @@ import io.github.tanay7.tasks.data.Repo;
 public class MainActivity extends BaseActivity implements TaskRow.Host, Repo.Listener {
 
     public static final String EXTRA_TAB = "tab";
-    /** From the guide: what to show on that page, and the topic to lead back to. */
-    static final String EXTRA_GO = "go", EXTRA_GUIDE = "guide";
+    /** What to show on that page; from the guide also the topic to lead back to. */
+    public static final String EXTRA_GO = "go";
+    static final String EXTRA_GUIDE = "guide";
     public static final String ACTION_QUICK_ADD = "io.github.tanay7.tasks.QUICK_ADD";
 
     static final int[] TAB_NAMES = {R.string.tab_today, R.string.tab_tasks, R.string.tab_board, R.string.tab_calendar,
@@ -139,6 +140,10 @@ public class MainActivity extends BaseActivity implements TaskRow.Host, Repo.Lis
             case "timeline": calendar.open(CalendarPage.TIMELINE, today); break;
             case "board": case "matrix":
                 prefs.boardMatrix(what.equals("matrix"));
+                refreshNow();
+                break;
+            case "notes": case "thoughts":
+                prefs.notesPart(what.equals("thoughts") ? NotesPage.THOUGHTS : NotesPage.LISTS);
                 refreshNow();
                 break;
             default:

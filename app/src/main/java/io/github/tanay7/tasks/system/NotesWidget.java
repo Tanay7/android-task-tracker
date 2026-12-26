@@ -72,7 +72,7 @@ public class NotesWidget extends AppWidgetProvider {
             v.setTextViewText(R.id.w_count, total == 0 ? c.getString(R.string.widget_list_empty)
                     : c.getString(R.string.n_of_n, ticked, total));
             v.setProgressBar(R.id.w_progress, 100, total == 0 ? 0 : Math.round(100f * ticked / total), false);
-            v.setOnClickPendingIntent(R.id.w_header, Reminders.openApp(c, Prefs.TAB_NOTES));
+            v.setOnClickPendingIntent(R.id.w_header, NoteAlarms.notes(c, "notes"));
             Intent add = new Intent(c, AddItemActivity.class).putExtra(AddItemActivity.EXTRA_LIST, n == null ? 0 : n.id)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             v.setOnClickPendingIntent(R.id.w_add, PendingIntent.getActivity(c, 6000 + id, add,

@@ -13,12 +13,13 @@ import java.util.regex.Pattern;
 import io.github.tanay7.tasks.R;
 
 /**
- * The Notes page: checklists of small things ("buy a pen") that need no date or status, and plain
- * notes. They are apart from the tasks: no due dates, no statistics.
+ * The Notes page: checklists of small things ("buy a pen") that need no date or status, plain
+ * notes, and the thoughts of the day. They are apart from the tasks: no due dates, no statistics.
  */
 public final class Notes {
 
-    public static final int KIND_LIST = 0, KIND_TEXT = 1;
+    /** A thought is a note of its own kind: no title, and the time it came up. */
+    public static final int KIND_LIST = 0, KIND_TEXT = 1, KIND_THOUGHT = 2;
     /** The longest text of a note (the database reads a row in one piece of at most 2 MB). */
     public static final int MAX_TEXT = 300_000;
     /** The longest line that a list takes from another app; anything longer reads better as a note. */
@@ -28,7 +29,7 @@ public final class Notes {
             Pattern.DOTALL);
 
     private final Repo repo;
-    private List<Model.Note> cache, trash;
+    private List<Model.Note> cache, thoughts, trash;
     private int cached = -1;
 
     Notes(Repo repo) {
@@ -37,10 +38,23 @@ public final class Notes {
 
     // ================================================================ reading
 
-    /** Every note with its items: pinned ones first, then the newest. Don't change them. */
+    /** Every list and note with its items: pinned ones first, then the newest. Don't change them. */
     public List<Model.Note> all() {
         read();
         return cache;
+    }
+
+    /** Every thought, the latest first. {@link Model.Note#pinned} is its star. */
+    public List<Model.Note> thoughts() {
+        read();
+        return thoughts;
+    }
+
+    /** All of them that aren't in the trash, for the reminders. */
+    public List<Model.Note> every() {
+        List<Model.Note> out = new ArrayList<>(all());
+        out.addAll(thoughts());
+        return out;
     }
 
     /** Deleted notes, the latest first. */
@@ -51,7 +65,7 @@ public final class Notes {
 
     private void read() {
         if (cache != null && cached == repo.version()) return;
-        List<Model.Note> out = new ArrayList<>(), gone = new ArrayList<>();
+        List<Model.Note> out = new ArrayList<>(), minds = new ArrayList<>(), gone = new ArrayList<>();
         java.util.Map<Long, Model.Note> byId = new java.util.HashMap<>();
         try (Cursor c = repo.db().rawQuery("SELECT id, title, body, kind, pinned, created, updated, color, folder, deleted,"
                 + " remind_at, prices FROM notes ORDER BY pinned DESC, id DESC", null)) {
@@ -69,7 +83,7 @@ public final class Notes {
                 n.deleted = c.getLong(9);
                 n.remindAt = c.getLong(10);
                 n.prices = c.getInt(11) != 0;
-                (n.deleted == 0 ? out : gone).add(n);
+                (n.deleted != 0 ? gone : n.kind == KIND_THOUGHT ? minds : out).add(n);
                 byId.put(n.id, n);
             }
         }
@@ -96,7 +110,9 @@ public final class Notes {
             if (n != null) n.files.add(a);
         }
         gone.sort((x, y) -> Long.compare(y.deleted, x.deleted));
+        minds.sort((x, y) -> x.created != y.created ? Long.compare(y.created, x.created) : Long.compare(y.id, x.id));
         cache = Collections.unmodifiableList(out);
+        thoughts = Collections.unmodifiableList(minds);
         trash = Collections.unmodifiableList(gone);
         cached = repo.version();
     }
@@ -115,6 +131,7 @@ public final class Notes {
 
     public Model.Note get(long id) {
         for (Model.Note n : all()) if (n.id == id) return n;
+        for (Model.Note n : thoughts()) if (n.id == id) return n;
         return null;
     }
 
@@ -136,6 +153,87 @@ public final class Notes {
         if (folder != null && !folder.isEmpty()) folder(id, folder);
         else repo.notesChanged();
         return id;
+    }
+
+    /** Writes down a thought, with the time of now. Returns its id, or 0 when there is nothing in it. */
+    public long think(String text) {
+        text = text.trim();
+        return text.isEmpty() ? 0 : create(KIND_THOUGHT, "", text);
+    }
+
+    /** A thought to go on with becomes a plain note. */
+    public void keepAsNote(long id) {
+        ContentValues v = new ContentValues();
+        v.put("kind", KIND_TEXT);
+        // the star has no meaning there: pinned would put it on top
+        v.put("pinned", 0);
+        note(id, v);
+    }
+
+    private static final Pattern TAG = Pattern.compile("(?<![\\p{L}\\p{N}_&/#])#([\\p{L}_][\\p{L}\\p{N}_-]*)");
+
+    /** Where the #words in a text are: {from, to} each. */
+    public static List<int[]> tags(String text) {
+        List<int[]> out = new ArrayList<>();
+        Matcher m = TAG.matcher(text);
+        while (m.find()) out.add(new int[]{m.start(), m.end()});
+        return out;
+    }
+
+    /** Whether #tag (in small letters, without the #) is in a text. */
+    public static boolean tagged(String text, String tag) {
+        for (int[] t : tags(text)) if (low(text.substring(t[0] + 1, t[1])).equals(tag)) return true;
+        return false;
+    }
+
+    /** The #words of all thoughts in small letters, the most used first. */
+    public List<String> thoughtTags() {
+        java.util.Map<String, Integer> count = new java.util.TreeMap<>();
+        for (Model.Note n : thoughts()) {
+            java.util.Set<String> in = new java.util.HashSet<>();
+            for (int[] t : tags(n.body)) in.add(low(n.body.substring(t[0] + 1, t[1])));
+            for (String s : in) count.merge(s, 1, Integer::sum);
+        }
+        List<String> out = new ArrayList<>(count.keySet());
+        out.sort((x, y) -> count.get(y) - count.get(x));
+        return out;
+    }
+
+    private static String low(String s) {
+        return s.toLowerCase(java.util.Locale.getDefault());
+    }
+
+    private static long dayOf(Model.Note n) {
+        return Repo.dateTime(n.created).toLocalDate().toEpochDay();
+    }
+
+    /** The thoughts of some days (both included), the latest first. */
+    public List<Model.Note> thoughts(long from, long to) {
+        List<Model.Note> out = new ArrayList<>();
+        for (Model.Note n : thoughts()) {
+            long day = dayOf(n);
+            if (day >= from && day <= to) out.add(n);
+        }
+        return out;
+    }
+
+    /** A thought from this day some years ago, else half a year, a month or a week ago. Null: there is none. */
+    public Model.Note lookBack(java.time.LocalDate today) {
+        List<Long> days = new ArrayList<>();
+        for (int y = 1; y <= 20; y++) days.add(today.minusYears(y).toEpochDay());
+        days.add(today.minusMonths(6).toEpochDay());
+        days.add(today.minusMonths(1).toEpochDay());
+        days.add(today.minusWeeks(1).toEpochDay());
+        Model.Note best = null;
+        int at = days.size();
+        for (Model.Note n : thoughts()) {
+            int i = days.indexOf(dayOf(n));
+            if (i >= 0 && (i < at || i == at && n.pinned && !best.pinned)) {
+                best = n;
+                at = i;
+            }
+        }
+        return best;
     }
 
     private long insert(int kind, String title, String body, boolean pinned) {

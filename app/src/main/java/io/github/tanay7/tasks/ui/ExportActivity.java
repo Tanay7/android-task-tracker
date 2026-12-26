@@ -44,8 +44,8 @@ import io.github.tanay7.tasks.system.AttachmentProvider;
 public class ExportActivity extends BaseActivity {
 
     private static final String EXTRA_WHAT = "what", EXTRA_IDS = "ids", EXTRA_TITLE = "title", EXTRA_ID = "id", EXTRA_CSV = "csv";
-    static final int SHOWN = 0, TASKS = 1, REVIEW = 2, NOTE = 3, NOTES = 4, HABITS = 5, GOALS = 6;
-    private static final int[] NAMES = {0, R.string.all_tasks, R.string.weekly_review, R.string.this_note, R.string.notes_and_lists, R.string.habits, R.string.goals};
+    static final int SHOWN = 0, TASKS = 1, REVIEW = 2, NOTE = 3, NOTES = 4, HABITS = 5, GOALS = 6, THOUGHTS = 7;
+    private static final int[] NAMES = {0, R.string.all_tasks, R.string.weekly_review, R.string.this_note, R.string.notes_and_lists, R.string.habits, R.string.goals, R.string.thoughts};
     private static final int REQ_SAVE = 1;
 
     private final ExecutorService io = Executors.newSingleThreadExecutor();
@@ -107,7 +107,7 @@ public class ExportActivity extends BaseActivity {
         int from = getIntent().getIntExtra(EXTRA_WHAT, TASKS);
         list.addView(Kit.label(this, getString(R.string.export_what)));
         FlowLayout chips = Kit.flow(this);
-        for (int i = SHOWN; i <= GOALS; i++) {
+        for (int i = SHOWN; i <= THOUGHTS; i++) {
             if ((i == SHOWN || i == NOTE) && i != from) continue;
             final int k = i;
             String name = i == SHOWN ? getString(R.string.shown_n, getIntent().getLongArrayExtra(EXTRA_IDS).length) : getString(NAMES[i]);
@@ -215,6 +215,7 @@ public class ExportActivity extends BaseActivity {
             case NOTES: return Report.notes(this, title(), notes());
             case HABITS: return Report.habits(this, repo);
             case GOALS: return Report.goals(this, repo);
+            case THOUGHTS: return Report.thoughts(this, repo.notes().thoughts());
             default: return Report.tasks(this, repo, title(), tasks(), what == SHOWN, details);
         }
     }
@@ -235,6 +236,10 @@ public class ExportActivity extends BaseActivity {
                 return out -> Csv.notes(notes, out, header(R.array.csv_notes));
             }
             case HABITS: return out -> Csv.habits(repo.habits().all(), out, header(R.array.csv_habits));
+            case THOUGHTS: {
+                List<Model.Note> thoughts = repo.notes().thoughts();
+                return out -> Csv.thoughts(thoughts, out, header(R.array.csv_thoughts));
+            }
             case GOALS: return out -> Csv.goals(repo.goals().all(), out, header(R.array.csv_goals));
             default: {
                 List<Model.Task> tasks = tasks();
@@ -263,7 +268,8 @@ public class ExportActivity extends BaseActivity {
     private void preview() {
         final int mine = ++asked;
         if (csv) {
-            int n = what == TASKS || what == SHOWN ? tasks().size() : what == HABITS ? repo.habits().all().size() : what == GOALS ? repo.goals().all().size() : notes().size();
+            int n = what == TASKS || what == SHOWN ? tasks().size() : what == HABITS ? repo.habits().all().size() : what == GOALS ? repo.goals().all().size()
+                    : what == THOUGHTS ? repo.notes().thoughts().size() : notes().size();
             about.setText(getString(R.string.table_about, n));
             picture.setVisibility(View.GONE);
             return;

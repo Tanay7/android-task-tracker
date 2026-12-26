@@ -15,16 +15,17 @@ import io.github.tanay7.tasks.R;
 import io.github.tanay7.tasks.data.Prefs;
 import io.github.tanay7.tasks.system.AddTile;
 import io.github.tanay7.tasks.system.TaskWidget;
+import io.github.tanay7.tasks.system.ThoughtTile;
 
 /** Small hints on the Today page for what isn't seen at first, one a day until all were read. */
 final class Tips {
 
     static final int[] TEXTS = {R.string.tip_swipe, R.string.tip_quick_add, R.string.tip_share, R.string.tip_tile,
             R.string.tip_select, R.string.tip_views, R.string.tip_focus, R.string.tip_widget, R.string.tip_backup,
-            R.string.tip_habits, R.string.tip_plan, R.string.tip_rules, R.string.tip_search};
+            R.string.tip_habits, R.string.tip_plan, R.string.tip_rules, R.string.tip_search, R.string.tip_thoughts};
     /** What the guide says about each. */
     static final String[] TOPICS = {"rows", "quick", "fromapps", "widgets", "rows", "views", "focus", "widgets", "backup",
-            "habits", "day", "rules", "everything"};
+            "habits", "day", "rules", "everything", "thoughts"};
 
     private Tips() {}
 
@@ -51,7 +52,7 @@ final class Tips {
         };
         if (TEXTS[n] == R.string.tip_tile) {
             buttons.addView(Kit.chip(a, a.getString(R.string.add_tile), true, v -> {
-                addTile(a);
+                addTile(a, false);
                 read.run();
             }));
         } else if (TEXTS[n] == R.string.tip_widget && canPinWidget(a)) {
@@ -74,13 +75,14 @@ final class Tips {
         return card;
     }
 
-    /** Android asks whether to add the "Add task" tile to Quick Settings. */
-    static void addTile(BaseActivity a) {
+    /** Android asks whether to add the "Add task" tile (or the one for a thought) to Quick Settings. */
+    static void addTile(BaseActivity a, boolean thought) {
         StatusBarManager m = a.getSystemService(StatusBarManager.class);
         if (m == null) return;
         Context app = a.getApplicationContext();
-        m.requestAddTileService(new ComponentName(a, AddTile.class), a.getString(R.string.add_task),
-                Icon.createWithResource(a, R.drawable.ic_add), a.getMainExecutor(), result -> {
+        m.requestAddTileService(new ComponentName(a, thought ? ThoughtTile.class : AddTile.class),
+                a.getString(thought ? R.string.new_thought : R.string.add_task),
+                Icon.createWithResource(a, thought ? R.drawable.ic_thought : R.drawable.ic_add), a.getMainExecutor(), result -> {
                     if (result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED) {
                         Ui.toast(app, app.getString(R.string.tile_already));
                     }

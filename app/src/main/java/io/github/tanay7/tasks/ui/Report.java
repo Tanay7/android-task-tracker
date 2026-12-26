@@ -153,7 +153,7 @@ final class Report {
     // ---------------------------------------------------------------- notes, habits, goals
 
     static String name(Context c, Model.Note n) {
-        return !n.title.isEmpty() ? n.title : c.getString(n.kind == Notes.KIND_LIST ? R.string.checklist : R.string.note);
+        return NotesPage.name(c, n);
     }
 
     static Report notes(Context c, String title, Collection<Model.Note> notes) {
@@ -175,6 +175,24 @@ final class Report {
                 String total = c.getString(R.string.total_x, Ui.money(c, Notes.total(n)[0]));
                 r.add(p -> p.text(total));
             }
+        }
+        return r;
+    }
+
+    /** Day by day, the latest first. */
+    static Report thoughts(Context c, Collection<Model.Note> thoughts) {
+        Report r = new Report(c.getString(R.string.thoughts), today(c));
+        if (thoughts.isEmpty()) r.add(p -> p.text(c.getString(R.string.nothing_here)));
+        long day = Long.MIN_VALUE;
+        for (Model.Note n : thoughts) {
+            long d = Thoughts.day(n);
+            if (d != day) r.add(p -> p.heading(Ui.longDay(d)));
+            day = d;
+            r.add(p -> {
+                p.small(Thoughts.time(c, n) + (n.pinned ? " · ★" : ""));
+                p.text(n.body);
+                p.space(4);
+            });
         }
         return r;
     }

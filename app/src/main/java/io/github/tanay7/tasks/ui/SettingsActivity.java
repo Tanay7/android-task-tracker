@@ -111,7 +111,8 @@ public class SettingsActivity extends BaseActivity {
     /** Adding tasks from outside the app. */
     private void quickAccess() {
         LinearLayout card = section(R.string.quick_access);
-        row(card, R.drawable.ic_add, getString(R.string.add_tile), getString(R.string.add_tile_sub), null, () -> Tips.addTile(this));
+        row(card, R.drawable.ic_add, getString(R.string.add_tile), getString(R.string.add_tile_sub), null, () -> Tips.addTile(this, false));
+        row(card, R.drawable.ic_thought, getString(R.string.add_thought_tile), getString(R.string.add_thought_tile_sub), null, () -> Tips.addTile(this, true));
         row(card, R.drawable.ic_apps, getString(R.string.add_widget), getString(R.string.add_widget_sub), null, () -> Tips.addWidget(this));
     }
 
@@ -169,6 +170,7 @@ public class SettingsActivity extends BaseActivity {
                 }));
         toggle(card, getString(R.string.confirm_delete), getString(R.string.confirm_delete_sub), prefs.confirmDelete(), prefs::confirmDelete);
         toggle(card, getString(R.string.swipe_tasks), getString(R.string.swipe_tasks_sub), prefs.swipe(), prefs::swipe);
+        toggle(card, getString(R.string.thoughts_on_today), getString(R.string.thoughts_on_today_sub), prefs.thoughtsToday(), prefs::thoughtsToday);
         toggle(card, getString(R.string.suggest_title), getString(R.string.suggest_sub), prefs.suggest(), prefs::suggest);
         toggle(card, getString(R.string.haptics), getString(R.string.haptics_sub), prefs.haptics(), prefs::haptics);
         toggle(card, getString(R.string.board_cancelled), getString(R.string.board_cancelled_sub), prefs.showCancelledOnBoard(),

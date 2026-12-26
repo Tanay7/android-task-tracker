@@ -96,6 +96,16 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
+        <service
+            android:name=".system.ThoughtTile"
+            android:exported="true"
+            android:icon="@drawable/ic_thought"
+            android:label="@string/new_thought"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
         <activity
             android:name=".ui.TaskActivity"
             android:exported="false"
@@ -107,7 +117,7 @@
         <activity
             android:name=".ui.DrawActivity"
             android:exported="false" />
-        <!-- The notes widget's + and the choice of its checklist: a dialog over the home screen. -->
+        <!-- A thought, the notes widget's + and the choice of its checklist: a dialog over the home screen or an app. -->
         <activity
             android:name=".ui.AddItemActivity"
             android:excludeFromRecents="true"

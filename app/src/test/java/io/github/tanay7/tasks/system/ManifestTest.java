@@ -32,9 +32,10 @@ public class ManifestTest {
         }
         open.sort(null);
         assertEquals(Arrays.asList("AddActivity", "MainActivity", "SaveNoteActivity"), open);
-        // only Android itself can use the tile
-        assertEquals("android.permission.BIND_QUICK_SETTINGS_TILE",
-                pm.getServiceInfo(new ComponentName(c, AddTile.class), 0).permission);
+        // only Android itself can use the tiles
+        for (Class<?> tile : new Class<?>[]{AddTile.class, ThoughtTile.class}) {
+            assertEquals("android.permission.BIND_QUICK_SETTINGS_TILE", pm.getServiceInfo(new ComponentName(c, tile), 0).permission);
+        }
     }
 
     @Test

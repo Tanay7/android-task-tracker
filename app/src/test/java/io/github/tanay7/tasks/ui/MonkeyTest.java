@@ -48,7 +48,7 @@ public class MonkeyTest {
 
     @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
     public static Collection<Object[]> screens() {
-        String[] names = {"Main:0", "Main:1", "Main:2", "Main:3", "Main:4", "Main:5", "Calendar:1", "Calendar:2", "Calendar:3", "Note:new", "Note:existing", "Note:list", "Draw", "Habits", "Goals", "Goal:existing", "Review", "Search", "Guide:all", "Guide:quick", "Guide:search", "Guide:examples", "Export:0", "Export:1", "Export:3", "Edit:new", "Edit:existing", "Settings",
+        String[] names = {"Main:0", "Main:1", "Main:2", "Main:3", "Main:4", "Main:5", "Thoughts", "Calendar:1", "Calendar:2", "Calendar:3", "Note:new", "Note:existing", "Note:list", "Draw", "Habits", "Goals", "Goal:existing", "Review", "Search", "Guide:all", "Guide:quick", "Guide:search", "Guide:examples", "Export:0", "Export:1", "Export:3", "Edit:new", "Edit:existing", "Settings",
                 "Appearance", "Manage:0", "Manage:1", "Manage:2", "Manage:3", "Manage:4", "Manage:5", "Backup", "Restore", "Lock:set",
                 "Focus:task", "Focus:running"};
         List<String> all = new ArrayList<>(Arrays.asList(names));
@@ -140,6 +140,8 @@ public class MonkeyTest {
         String[] p = screen.split(":");
         switch (p[0]) {
             case "Main": return new Intent(c, MainActivity.class);
+            case "Thoughts": return new Intent(c, MainActivity.class).putExtra(MainActivity.EXTRA_TAB, Prefs.TAB_NOTES)
+                    .putExtra(MainActivity.EXTRA_GO, "thoughts");
             case "Calendar":
                 new Prefs(c).calendarView(Integer.parseInt(p[1]));
                 return new Intent(c, MainActivity.class).putExtra(MainActivity.EXTRA_TAB, Prefs.TAB_CALENDAR);
@@ -219,7 +221,7 @@ public class MonkeyTest {
             dismissAll();
         }
         int least = screen.equals("Search") ? empty ? 1 : 5 : screen.equals("Manage:3") || screen.equals("Restore") ? 2 : screen.startsWith("Focus:") ? 4 : screen.startsWith("Note:") || screen.startsWith("Export:") || screen.equals("Goals") || screen.equals("Review") || screen.matches("Manage:[45]") ? 3
-                : screen.equals("Main:5") && empty ? 9 : 10;
+                : (screen.equals("Main:5") || screen.equals("Thoughts")) && empty ? 9 : 10;
         if (taps < least) problems.add("only " + taps + " taps: the screen's controls weren't found");
         if (!problems.isEmpty()) {
             fail(screen + (empty ? "@empty" : "") + " (" + taps + " taps): " + problems.size() + " problem(s)\n  "

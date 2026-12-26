@@ -13,6 +13,19 @@
     </shortcut>
     <shortcut
         android:enabled="true"
+        android:icon="@drawable/shortcut_thought"
+        android:shortcutId="thought"
+        android:shortcutLongLabel="@string/new_thought"
+        android:shortcutShortLabel="@string/thought">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="io.github.tanay7.tasks.ui.AddItemActivity"
+            android:targetPackage="io.github.tanay7.tasks">
+            <extra android:name="thought" android:value="true" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:enabled="true"
         android:icon="@drawable/shortcut_notes"
         android:shortcutId="notes"
         android:shortcutLongLabel="@string/tab_notes"
@@ -22,6 +35,7 @@
             android:targetClass="io.github.tanay7.tasks.ui.MainActivity"
             android:targetPackage="io.github.tanay7.tasks">
             <extra android:name="tab" android:value="5" />
+            <extra android:name="go" android:value="notes" />
         </intent>
     </shortcut>
     <shortcut

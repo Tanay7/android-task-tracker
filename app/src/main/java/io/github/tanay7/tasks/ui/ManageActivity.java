@@ -299,9 +299,8 @@ public class ManageActivity extends BaseActivity implements Repo.Listener {
         }
         for (final Model.Note n : notes) {
             String text = n.title.isEmpty() ? io.github.tanay7.tasks.data.Notes.text(n).trim() : n.title;
-            String name = text.isEmpty() ? getString(R.string.note) : text.split("\\R")[0];
-            LinearLayout row = Kit.listRow(this, Kit.glyph(this, n.kind == io.github.tanay7.tasks.data.Notes.KIND_LIST
-                    ? R.drawable.ic_checklist : R.drawable.ic_note, getColor(R.color.text2), 32), name, deleted(n.deleted, days), null);
+            String name = text.isEmpty() ? NotesPage.name(this, n) : text.split("\\R")[0];
+            LinearLayout row = Kit.listRow(this, Kit.glyph(this, NotesPage.icon(n), getColor(R.color.text2), 32), name, deleted(n.deleted, days), null);
             row.setPadding(Ui.dp(this, 4), row.getPaddingTop(), 0, row.getPaddingBottom());
             row.addView(small(R.drawable.ic_undo, R.string.restore, v -> {
                 repo.notes().bringBack(n.id);

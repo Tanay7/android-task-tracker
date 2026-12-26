@@ -16,6 +16,7 @@ import io.github.tanay7.tasks.data.Model;
 import io.github.tanay7.tasks.data.Notes;
 import io.github.tanay7.tasks.data.Prefs;
 import io.github.tanay7.tasks.data.Repo;
+import io.github.tanay7.tasks.ui.MainActivity;
 import io.github.tanay7.tasks.ui.NoteActivity;
 
 /**
@@ -58,7 +59,7 @@ public final class NoteAlarms {
     /** The first reminder after {@code since}, or Long.MAX_VALUE. */
     static long next(Repo repo, long since, long now) {
         long next = Long.MAX_VALUE;
-        for (Model.Note n : repo.notes().all()) {
+        for (Model.Note n : repo.notes().every()) {
             if (n.remindAt > since) next = Math.min(next, n.remindAt);
             for (Model.NoteItem i : n.items) if (i.remindAt > since && !i.done()) next = Math.min(next, i.remindAt);
         }
@@ -79,7 +80,7 @@ public final class NoteAlarms {
     static void ring(Context c) {
         Repo repo = Repo.get(c);
         long now = System.currentTimeMillis(), since = since(c, now);
-        for (Model.Note n : repo.notes().all()) {
+        for (Model.Note n : repo.notes().every()) {
             if (n.remindAt > since && n.remindAt <= now) show(c, n);
             for (Model.NoteItem i : n.items) if (i.remindAt > since && i.remindAt <= now && !i.done()) show(c, n, i);
         }
@@ -115,7 +116,15 @@ public final class NoteAlarms {
     }
 
     private static String name(Context c, Model.Note n) {
-        return !n.title.isEmpty() ? n.title : c.getString(n.kind == Notes.KIND_LIST ? R.string.checklist : R.string.note);
+        return !n.title.isEmpty() ? n.title : c.getString(n.kind == Notes.KIND_LIST ? R.string.checklist
+                : n.kind == Notes.KIND_THOUGHT ? R.string.thought : R.string.note);
+    }
+
+    /** Opens the Notes page: its lists and "notes", or the "thoughts". */
+    static PendingIntent notes(Context c, String part) {
+        Intent i = new Intent(c, MainActivity.class).setAction("open-" + part).putExtra(MainActivity.EXTRA_TAB, Prefs.TAB_NOTES)
+                .putExtra(MainActivity.EXTRA_GO, part).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        return PendingIntent.getActivity(c, 1000 + Prefs.TAB_NOTES, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     private static void show(Context c, Model.Note n) {
@@ -125,7 +134,8 @@ public final class NoteAlarms {
             for (Model.NoteItem i : n.items) if (!i.done() && b.length() < 400) b.append(b.length() > 0 ? "\n" : "").append("• ").append(i.title);
             text = b.toString();
         }
-        PendingIntent open = Reminders.openApp(c, Prefs.TAB_NOTES);
+        PendingIntent open = notes(c, "notes");
+        if (n.kind == Notes.KIND_THOUGHT) open = notes(c, "thoughts");
         if (n.kind == Notes.KIND_TEXT) {
             open = PendingIntent.getActivity(c, (int) n.id, new Intent(c, NoteActivity.class).setAction("open-note")
                             .putExtra(NoteActivity.EXTRA_ID, n.id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
@@ -136,7 +146,7 @@ public final class NoteAlarms {
     }
 
     private static void show(Context c, Model.Note n, Model.NoteItem i) {
-        post(c, TAG_ITEM, i.id, builder(c, i.title, name(c, n)).setContentIntent(Reminders.openApp(c, Prefs.TAB_NOTES))
+        post(c, TAG_ITEM, i.id, builder(c, i.title, name(c, n)).setContentIntent(notes(c, "notes"))
                 .addAction(action(c, R.string.mark_done, AlarmReceiver.ACTION_ITEM_DONE, i.id))
                 .addAction(action(c, R.string.snooze_1h, AlarmReceiver.ACTION_ITEM_SNOOZE, i.id)));
     }

@@ -88,6 +88,15 @@ public final class Prefs {
 
     public String noteDrafts() { return sp.getString("note_drafts", ""); }
     public void noteDrafts(String v) { if (!v.equals(noteDrafts())) put("note_drafts", v); }
+    /** A thought that was typed and not saved yet. */
+    public String thoughtDraft() { return sp.getString("thought_draft", ""); }
+    public void thoughtDraft(String v) { if (!v.equals(thoughtDraft())) put("thought_draft", v); }
+    /** The Today page has a place to write down a thought. */
+    public boolean thoughtsToday() { return b("today_thoughts", true); }
+    public void thoughtsToday(boolean v) { put("today_thoughts", v); }
+    /** The part of the Notes page that is shown. */
+    public int notesPart() { return i("notes_part", 0); }
+    public void notesPart(int v) { put("notes_part", v); }
     public boolean confirmDelete() { return b("confirm_delete", false); }
     public void confirmDelete(boolean v) { put("confirm_delete", v); }
     public boolean haptics() { return b("haptics", true); }
@@ -216,14 +225,14 @@ public final class Prefs {
             {"theme", 'i', 0, THEME_COUNT - 1}, {"accent", 'i', 0, 51}, {"font", 's'}, {"text_size", 'i', 0, 4},
             {"compact", 'b'},
             // behaviour
-            {"start_tab", 'i', 0, 5}, {"week_sunday", 'b'}, {"confirm_delete", 'b'}, {"haptics", 'b'}, {"swipe", 'b'}, {"currency", 's'},
+            {"start_tab", 'i', 0, 5}, {"week_sunday", 'b'}, {"confirm_delete", 'b'}, {"haptics", 'b'}, {"swipe", 'b'}, {"today_thoughts", 'b'}, {"currency", 's'},
             {"board_cancelled", 'b'}, {"default_priority", 'i', 0, Model.P_URGENT}, {"trash_days", 'i', 0, 3650},
             // notifications
             {"remind_time", 'i', 0, 24 * 60 - 1}, {"digest", 'b'}, {"digest_time", 'i', 0, 24 * 60 - 1},
             // focus timer
             {"focus_work", 'i', 1, 180}, {"focus_break", 'i', 1, 60}, {"focus_long_break", 'i', 1, 120}, {"focus_rounds", 'i', 2, 12},
             // pages
-            {"templates", 's'}, {"views", 's'}, {"tip", 'i', 0, 1000}, {"tasks_query", 's'}, {"board_matrix", 'b'}, {"stats_period", 'i', 0, 3}, {"today_done_open", 'b'}, {"seen_welcome", 'b'},
+            {"templates", 's'}, {"views", 's'}, {"tip", 'i', 0, 1000}, {"tasks_query", 's'}, {"board_matrix", 'b'}, {"notes_part", 'i', 0, 2}, {"stats_period", 'i', 0, 3}, {"today_done_open", 'b'}, {"seen_welcome", 'b'},
             // backups
             {"backup_folder", 's'}, {"backup_days", 'i', 0, 366}, {"backup_keep", 'i', 1, 30}, {"backup_on_leave", 'b'},
             {"backup_password", 's'},
@@ -233,7 +242,7 @@ public final class Prefs {
     private static final List<String> SECRET = Arrays.asList("backup_password", "pin_hash", "pin_salt");
 
     /** Change by just using the app: not worth a backup of their own. */
-    public static final List<String> PAGE_STATE = Arrays.asList("tasks_query", "board_matrix", "stats_period", "today_done_open",
+    public static final List<String> PAGE_STATE = Arrays.asList("tasks_query", "board_matrix", "notes_part", "stats_period", "today_done_open",
             "tip");
 
     /** These hold what the user made (with notes, so they can be long); the others are a word or two. */

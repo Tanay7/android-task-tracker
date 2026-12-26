@@ -1397,6 +1397,7 @@ public final class Repo {
             notes.create(Notes.KIND_TEXT, app.getString(R.string.sample_note), app.getString(R.string.sample_note_text));
             notes.add(0, Notes.parse(app.getString(R.string.sample_list)));
         }
+        if (notes.thoughts().isEmpty()) notes.think(app.getString(R.string.sample_thought));
     }
 
     static String[] args(long id) {

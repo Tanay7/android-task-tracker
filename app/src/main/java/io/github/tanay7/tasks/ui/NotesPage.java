@@ -34,6 +34,8 @@ import io.github.tanay7.tasks.data.Model;
 import io.github.tanay7.tasks.data.Notes;
 
 /**
+ * Lists and notes, and the {@link Thoughts} of the day; the switch at the top changes between them.
+ *
  * Checklists and notes for small things that need no date or status ("buy a pen", "take a xerox").
  * Each checklist has its own field to add the next thing. A card stays the same view while its note
  * changes, so the keyboard stays open and what is typed stays typed.
@@ -44,7 +46,13 @@ final class NotesPage extends Page {
     static final int SEARCH_FROM = 6;
     private static final int OPEN_SHOWN = 100, DONE_SHOWN = 3, PREVIEW = 600;
 
+    static final int LISTS = 0, THOUGHTS = 1;
+
     private final Notes notes;
+    private LinearLayout column, lists;
+    private Thoughts thoughts;
+    /** The part that is shown; -1 before the first time. */
+    private int part = -1;
     private Grid grid;
     private LinearLayout folders;
     private View folderScroll;
@@ -68,12 +76,28 @@ final class NotesPage extends Page {
 
     @Override
     int addLabel() {
-        return R.string.new_note_or_list;
+        return a.prefs.notesPart() == THOUGHTS ? R.string.new_thought : R.string.new_note_or_list;
+    }
+
+    private void part(int which) {
+        if (which == part) return;
+        if (part >= 0) {
+            column.removeViewAt(0);
+            scroll.scrollTo(0, 0);
+        }
+        part = which;
+        View parts = Kit.segmented(c, new String[]{c.getString(R.string.lists_and_notes), c.getString(R.string.thoughts)}, which, i -> {
+            a.prefs.notesPart(i);
+            a.refreshNow();
+        });
+        column.addView(parts, 0, cardLp(c));
+        lists.setVisibility(which == LISTS ? View.VISIBLE : View.GONE);
+        thoughts.view.setVisibility(which == THOUGHTS ? View.VISIBLE : View.GONE);
     }
 
     @Override
     View create() {
-        LinearLayout column = Kit.column(c);
+        LinearLayout column = lists = Kit.column(c);
         search = Kit.field(c);
         search.setHint(R.string.search_notes);
         search.setSingleLine(true);
@@ -95,7 +119,11 @@ final class NotesPage extends Page {
         column.addView(nothing, Kit.lp(Kit.MATCH, Kit.WRAP));
         grid = new Grid(c, 340);
         column.addView(grid, Kit.lp(Kit.MATCH, Kit.WRAP));
-        return scrolling(column, 1280);
+        thoughts = new Thoughts(a);
+        this.column = Kit.column(c);
+        this.column.addView(lists, Kit.lp(Kit.MATCH, Kit.WRAP));
+        this.column.addView(thoughts.view, Kit.lp(Kit.MATCH, Kit.WRAP));
+        return scrolling(this.column, 1280);
     }
 
     @Override
@@ -130,6 +158,11 @@ final class NotesPage extends Page {
     @Override
     void refresh() {
         view();
+        part(a.prefs.notesPart() == THOUGHTS ? THOUGHTS : LISTS);
+        if (part == THOUGHTS) {
+            thoughts.refresh();
+            return;
+        }
         List<Model.Note> all = notes.all();
         String find = search.getText().toString().trim().toLowerCase(Locale.getDefault());
         search.setVisibility(all.size() >= SEARCH_FROM || !find.isEmpty() ? View.VISIBLE : View.GONE);
@@ -423,8 +456,17 @@ final class NotesPage extends Page {
     }
 
     private String name(Model.Note n) {
+        return name(c, n);
+    }
+
+    /** Its title, or what it is. */
+    static String name(android.content.Context c, Model.Note n) {
         if (!n.title.isEmpty()) return n.title;
-        return c.getString(n.kind == Notes.KIND_LIST ? R.string.checklist : R.string.note);
+        return c.getString(n.kind == Notes.KIND_LIST ? R.string.checklist : n.kind == Notes.KIND_THOUGHT ? R.string.thought : R.string.note);
+    }
+
+    static int icon(Model.Note n) {
+        return n.kind == Notes.KIND_LIST ? R.drawable.ic_checklist : n.kind == Notes.KIND_THOUGHT ? R.drawable.ic_thought : R.drawable.ic_note;
     }
 
     // ---------------------------------------------------------------- one line of a checklist
@@ -532,6 +574,11 @@ final class NotesPage extends Page {
 
     @Override
     void add() {
+        if (a.prefs.notesPart() == THOUGHTS) {
+            scrollToTop();
+            thoughts.write();
+            return;
+        }
         List<Pickers.Option> options = new ArrayList<>();
         options.add(new Pickers.Option(c.getString(R.string.checklist), c.getString(R.string.checklist_sub), 0, R.drawable.ic_checklist));
         options.add(new Pickers.Option(c.getString(R.string.note), c.getString(R.string.note_sub), 0, R.drawable.ic_note));
@@ -548,7 +595,8 @@ final class NotesPage extends Page {
 
     @Override
     void addInFull() {
-        edit(0);
+        if (a.prefs.notesPart() == THOUGHTS) add();
+        else edit(0);
     }
 
     private void edit(long id) {

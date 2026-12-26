@@ -26,6 +26,7 @@ public class WidgetAction extends Activity {
             repo.notes().tick(item, true);
         } else if (in.getBooleanExtra(EXTRA_NOTES, false)) {
             startActivity(new Intent(this, MainActivity.class).putExtra(MainActivity.EXTRA_TAB, io.github.tanay7.tasks.data.Prefs.TAB_NOTES)
+                    .putExtra(MainActivity.EXTRA_GO, "notes")
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
         } else if (t != null && in.getBooleanExtra(EXTRA_DONE, false)) {
             if (!Model.isClosed(repo.kind(t.statusId))) repo.toggleDone(id);

@@ -15,10 +15,13 @@ import io.github.tanay7.tasks.data.Notes;
 import io.github.tanay7.tasks.system.Lock;
 import io.github.tanay7.tasks.system.NotesWidget;
 
-/** Over the home screen: writes down something on the notes widget's checklist, or chooses which checklist it shows. */
+/**
+ * Over the home screen or another app: writes down a thought, or something on the notes widget's
+ * checklist, or chooses which checklist it shows.
+ */
 public class AddItemActivity extends BaseActivity {
 
-    public static final String EXTRA_LIST = "list";
+    public static final String EXTRA_LIST = "list", EXTRA_THOUGHT = "thought";
     private AlertDialog dialog;
 
     @Override
@@ -37,7 +40,9 @@ public class AddItemActivity extends BaseActivity {
         super.onResume();
         if (dialog != null || isFinishing() || Lock.needsUnlock(prefs)) return;
         if (choosing()) choose();
-        else add(getIntent().getLongExtra(EXTRA_LIST, 0));
+        else if (getIntent().getBooleanExtra(EXTRA_THOUGHT, false)) {
+            dialog = Thoughts.write(this, repo, () -> Ui.toast(getApplicationContext(), getString(R.string.thought_saved)));
+        } else add(getIntent().getLongExtra(EXTRA_LIST, 0));
         dialog.setOnDismissListener(d -> finish());
     }
 

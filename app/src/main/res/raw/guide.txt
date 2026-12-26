@@ -42,14 +42,14 @@ Six pages at the bottom (at the side on a tablet), one round button to add thing
 ## The six pages
 : {tab_today} | What needs you today: overdue, due today, habits, the next 7 days
 : {tab_tasks} | Every task, with search, filters, sorting and saved views
-: {tab_notes} | Quick lists, shopping lists, notes and drawings
+: {tab_notes} | Quick lists, shopping lists and notes, and {thoughts} at the top
 : {tab_board} | Your tasks as cards in columns, one for each status
 : {tab_calendar} | Month, week, day by the hour, and a timeline
 : {tab_stats} | How much you finish, streaks and charts
 ## The buttons at the top
 : Gear | {settings}, on every page
 : Magnifier | {search_all}, on {tab_today}
-: Squares | {more_tools}, on {tab_today}: habits, goals, weekly review, printing, the focus timer and this guide
+: Squares | {more_tools}, on {tab_today}: thoughts, habits, goals, weekly review, printing, the focus timer and this guide
 : Printer | {export_print}, on {tab_tasks}: what is shown now
 : Pencil | {manage_statuses}, on {tab_board}
 : Calendar | Your phone’s calendar events, on {tab_calendar}
@@ -68,6 +68,7 @@ Six pages at the bottom (at the side on a tablet), one round button to add thing
 2. “Dentist on Friday at 10”: it has a day. It is a task: tap + on any other page.
 3. “Drink more water”: every day, again and again. It is a habit: squares, {habits}.
 4. “Learn to swim”: something big. It is a goal, with a few tasks to get there: squares, {goals}.
+5. “Why is the sky blue?”: just a thought. {thoughts} on {tab_notes}, or the field on {tab_today}.
 
 ! You can choose which page opens first: {settings}, {start_screen}.
 & start, rows, settings
@@ -831,6 +832,50 @@ You wrote the ingredients in a note, one on each line. ⋮, {to_checklist}: now 
 
 & lists, drawing, savenote, everything
 
+# thoughts | ic_thought | Thoughts: whatever crosses your mind | idea random diary journal mind inspiration quote dream star hashtag
+Ideas, questions, something funny, a line from a song. Write it down in seconds; the app keeps the time with it.
+@ thoughts | Open {thoughts}
+@ thought_tile | Add the button for thoughts
+## Write one down
+Use whichever is closest:
+1. On {tab_today}, tap *{thought_hint}*, write, and tap {save}.
+2. On {tab_notes}, tap {thoughts} at the top. The field is always open there.
+3. *Over any other app*: pull down the notifications and tap {new_thought}. Add that button once, with the one above.
+4. *From the home screen*: hold the app’s icon and tap {thought}.
+Interrupted? What you typed is still there when you come back. Only {save} or Cancel empties the field.
+## Find it again
+They are listed by day, the latest first, each with its time.
+: #word | Write a word with # anywhere in a thought. A button for it appears at the top
+: ★ | Tap a thought, then {add_star}. The ★ at the top shows only those
+: {search_thoughts} | Appears once you have six
+: {search_all} | The magnifier on {tab_today} looks in them too
+Now and then *Looking back* shows one from this day a week, a month or a year ago.
+## Make something of it
+Tap a thought. You can change it there, or tap:
+: {make_task} | The first line is the task, the rest its notes. Words like “tomorrow” set the day
+: {put_on_list} | Each line becomes an item to tick
+: {to_note} | To write more, with photos, a colour or a folder
+: {remind_me} | It comes back as a notification
+: {share} | As text, to any app
+: {delete} | To the {trash}
+A task or a list item is a copy: the thought stays in your thoughts.
+* On the bus
+You think: “What if the balcony had a herb garden?” Pull down the notifications, tap {new_thought}, and write:
+1. `Herb garden on the balcony? Basil, mint #home #idea`
+2. Tap {save}. You are back where you were.
+3. On Sunday, open {thoughts} and tap #idea. The good ones are waiting.
+4. Tap this one, then {make_task}, and add `saturday 10am`.
+
+* A diary in one line a day
+Each evening write one sentence, with #diary. The button #diary shows only those, and in a year *Looking back* brings them up again.
+
+* An idea for each project
+Write `#shop paint the shutters green` when it comes to you. Before the next meeting tap #shop, and everything you thought of is there.
+
+! The {weekly_review} lists the week’s thoughts, a good moment to turn one into a task. To save or print all of them: {export_print}, {thoughts}.
+! Rather not have them on {tab_today}? {settings}, {thoughts_on_today}.
+& notes, quick, review
+
 # drawing | ic_draw | Draw, and add photos to notes | sketch handwriting pen picture photo
 Write by hand, sketch a plan, or keep a photo with your note.
 @ notes | Open {tab_notes}
@@ -1139,6 +1184,7 @@ What each switch does, and when you might want it.
 : {empty_trash_after} | When deleted things go for good
 : {confirm_delete} | One question more before deleting
 : {swipe_tasks} | Turn it off if you swipe by accident
+: {thoughts_on_today} | A place on {tab_today} to write down a thought
 : {suggest_title} | Offers what similar tasks had
 : {haptics} | A short tick in your hand
 : {board_cancelled} | Shows that column on the board

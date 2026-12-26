@@ -153,6 +153,13 @@ public class ReviewActivity extends TaskScreen {
             bar(goals, (g.emoji + " " + g.name).trim(), now > 0 ? getString(R.string.plus_this_week, now) : Ui.percent(g.progress()), g.progress(), g.color);
         }
 
+        List<Model.Note> thoughts = repo.notes().thoughts(first, first + 6);
+        if (!thoughts.isEmpty()) {
+            LinearLayout card = card(getString(R.string.thoughts_n, thoughts.size()), getString(R.string.see_all), () -> Thoughts.show(this));
+            for (Model.Note t : thoughts.subList(0, Math.min(6, thoughts.size()))) card.addView(Thoughts.row(this, repo, t, 3));
+            if (thoughts.size() > 6) card.addView(Kit.text(this, getString(R.string.and_n_more, thoughts.size() - 6), 13, R.color.text3));
+        }
+
         if (!r.next.isEmpty()) {
             LinearLayout next = card(getString(R.string.week_after_n, r.next.size()), null, null);
             rows(next, r.next, 10);

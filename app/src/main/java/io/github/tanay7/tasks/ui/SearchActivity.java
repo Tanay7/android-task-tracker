@@ -119,9 +119,10 @@ public class SearchActivity extends TaskScreen {
         List<List<View>> found = new ArrayList<>();
         found.add(tasks(text));
         found.add(notes(words));
+        found.add(thoughts(words));
         found.add(files(words));
         found.add(others(words));
-        int[] names = {R.string.tab_tasks, R.string.tab_notes, R.string.files, R.string.goals_and_habits};
+        int[] names = {R.string.tab_tasks, R.string.tab_notes, R.string.thoughts, R.string.files, R.string.goals_and_habits};
         int total = 0;
         for (List<View> f : found) total += f.size();
         chip(getString(R.string.all_n, total), 0);
@@ -212,6 +213,16 @@ public class SearchActivity extends TaskScreen {
             String title = n.title.isEmpty() ? all.trim().isEmpty() ? getString(R.string.note) : all.trim().split("\\R")[0] : n.title;
             out.add(row(n.kind == Notes.KIND_LIST ? R.drawable.ic_checklist : R.drawable.ic_note, n.color != 0 ? Appearance.ink(n.color)
                     : getColor(R.color.primary), lit(title, words, false), lit(all, words, true), () -> openNote(n)));
+        }
+        return out;
+    }
+
+    private List<View> thoughts(String[] words) {
+        List<View> out = new ArrayList<>();
+        for (Model.Note n : repo.notes().thoughts()) {
+            if (!has(n.body, words)) continue;
+            out.add(row(R.drawable.ic_thought, getColor(R.color.primary), lit(n.body, words, true), Ui.dateTime(this, n.created),
+                    () -> Thoughts.open(this, repo, n)));
         }
         return out;
     }
